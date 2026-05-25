@@ -1,0 +1,4 @@
+# HTTrack Website Copier Cookie File
+# This file format is compatible with Netscape cookies
+tramitedoc.munisanjeronimocusco.gob.pe	TRUE	/consulta	FALSE	1999999999	JSESSIONID	7480581ebd9296a8e6015ad919af
+
