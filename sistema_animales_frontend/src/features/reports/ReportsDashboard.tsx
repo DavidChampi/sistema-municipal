@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { BarChart3, PieChart, TrendingUp, Calendar, Activity, AlertCircle, HeartPulse, CheckCircle2, Dog, Printer, FileSpreadsheet, Filter, RefreshCw, ChevronDown, MapPin, Eye, Users, FileText } from 'lucide-react';
+import { BarChart3, PieChart, TrendingUp, Calendar, Activity, AlertCircle, HeartPulse, CheckCircle2, Dog, Printer, FileSpreadsheet, Filter, RefreshCw, ChevronDown, MapPin, Eye, Users, FileText, Search } from 'lucide-react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../shared/components/LoadingSpinner';
 import PageHeaderCard from '../../shared/components/PageHeaderCard';
@@ -22,7 +22,7 @@ interface MonthData { year: number; month: number; total: number }
 interface CampaignData { id: number; title: string; scheduled_at: string; status: string; participants_count: number; attended_count: number }
 interface StrayData { by_status: { status: string; total: number }[]; by_species: { species: string; total: number }[] }
 
-const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 export default function ReportsDashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -31,11 +31,29 @@ export default function ReportsDashboard() {
   const [campaigns, setCampaigns] = useState<CampaignData[]>([]);
   const [stray, setStray] = useState<StrayData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [speciesList, setSpeciesList] = useState<{id: number, name: string}[]>([]);
-  const [filters, setFilters] = useState({ type: 'animals', start_date: '', end_date: '', species_id: '', gender: '', status: '' });
-  
+  const [speciesList, setSpeciesList] = useState<{ id: number, name: string }[]>([]);
+  const [filters, setFilters] = useState({
+    type: 'animals',
+    start_date: '',
+    end_date: '',
+    species_id: '',
+    breed: '',
+    gender: '',
+    status: '',
+    user_group: 'all',
+    campaign_id: '',
+    health_type: 'all',
+    social_type: 'user_activity',
+    time_mode: 'general',
+    month: '',
+    year: ''
+  });
+
   const [selectedCampaignReport, setSelectedCampaignReport] = useState<any>(null);
   const [loadingReport, setLoadingReport] = useState(false);
+
+  const [previewData, setPreviewData] = useState<any[]>([]);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
   const handleViewCampaignReport = async (id: number) => {
     setLoadingReport(true);
@@ -126,36 +144,76 @@ export default function ReportsDashboard() {
   const fetchRawData = async () => {
     const query = new URLSearchParams();
     query.append('type', filters.type);
-    if (filters.start_date) query.append('start_date', filters.start_date);
-    if (filters.end_date) query.append('end_date', filters.end_date);
+
+    let computedStart = filters.start_date;
+    let computedEnd = filters.end_date;
+
+    if (filters.type === 'users') {
+      query.append('user_group', filters.user_group);
+    }
+
+    if (filters.time_mode === 'general') {
+      computedStart = '';
+      computedEnd = '';
+    } else if (filters.time_mode === 'month' && filters.month) {
+      computedStart = `${filters.month}-01`;
+      const [year, month] = filters.month.split('-');
+      const lastDay = new Date(Number(year), Number(month), 0);
+      computedEnd = `${filters.month}-${lastDay.getDate().toString().padStart(2, '0')}`;
+    } else if (filters.time_mode === 'year' && filters.year) {
+      computedStart = `${filters.year}-01-01`;
+      computedEnd = `${filters.year}-12-31`;
+    }
+
+    if (computedStart) query.append('start_date', computedStart);
+    if (computedEnd) query.append('end_date', computedEnd);
     if (filters.species_id) query.append('species_id', filters.species_id);
+    if (filters.breed) query.append('breed', filters.breed);
     if (filters.gender) query.append('gender', filters.gender);
     if (filters.status) query.append('status', filters.status);
+    if (filters.campaign_id) query.append('campaign_id', filters.campaign_id);
+    if (filters.health_type) query.append('health_type', filters.health_type);
+    if (filters.social_type) query.append('social_type', filters.social_type);
     const q = query.toString() ? `?${query.toString()}` : '';
-    
+
     const res = await api.get(`/reports/export${q}`);
     return res.data.data;
   };
 
-  const handleExportCSV = async () => {
+  const handlePreview = async () => {
+    setIsPreviewLoading(true);
+    setPreviewData([]);
     try {
       const data = await fetchRawData();
       if (!data || data.length === 0) {
-        alert('No hay datos para exportar con los filtros actuales.');
+        alert('No se encontraron registros con estos filtros.');
+      } else {
+        setPreviewData(data);
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error cargando la vista previa');
+    } finally {
+      setIsPreviewLoading(false);
+    }
+  };
+
+  const handleExportCSV = async () => {
+    try {
+      if (!previewData || previewData.length === 0) {
+        alert('No hay datos para exportar. Por favor visualiza el reporte primero.');
         return;
       }
-      
-      let csvContent = "data:text/csv;charset=utf-8,﻿"; // ﻿ for Excel UTF-8 BOM
-      
-      // Extract headers dynamically from the first object
-      const headers = Object.keys(data[0]);
+
+      let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; // BOM for Excel
+
+      const headers = Object.keys(previewData[0]);
       csvContent += headers.map(h => `"${h}"`).join(",") + "\n";
-      
-      // Extract rows dynamically
-      data.forEach((row: any) => {
+
+      previewData.forEach((row: any) => {
         csvContent += headers.map(h => `"${row[h] ?? ''}"`).join(",") + "\n";
       });
-      
+
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
       link.setAttribute("href", encodedUri);
@@ -171,16 +229,15 @@ export default function ReportsDashboard() {
 
   const handlePrint = async () => {
     try {
-      const data = await fetchRawData();
-      if (!data || data.length === 0) {
-        alert('No hay datos para imprimir con los filtros actuales.');
+      if (!previewData || previewData.length === 0) {
+        alert('No hay datos para imprimir. Por favor visualiza el reporte primero.');
         return;
       }
 
       let printWindow = window.open('', '', 'width=1000,height=600');
       if (!printWindow) return;
 
-      const headers = Object.keys(data[0]);
+      const headers = Object.keys(previewData[0]);
       const letterheadUrl = `${window.location.origin}/Menbrete.jpg`;
 
       let html = `
@@ -286,7 +343,7 @@ export default function ReportsDashboard() {
               <tbody>
       `;
 
-      data.forEach((row: any) => {
+      previewData.forEach((row: any) => {
         html += `
           <tr>
             ${headers.map(h => `<td>${row[h] ?? ''}</td>`).join('')}
@@ -331,32 +388,10 @@ export default function ReportsDashboard() {
         <div className="pointer-events-none absolute left-20 top-24 h-72 w-72 rounded-full bg-[#27C6B8]/10 blur-3xl" />
         <div className="pointer-events-none absolute bottom-10 right-24 h-80 w-80 rounded-full bg-[#B68D40]/10 blur-3xl" />
         <div className="relative z-10 max-w-7xl mx-auto space-y-6">
-          <PageHeaderCard 
-            title="Inteligencia Operativa" 
+          <PageHeaderCard
+            title="Inteligencia Operativa"
             subtitle="Cuadro de mando integral y KPIs del sistema"
             icon={Activity}
-            actionButton={
-              <div className="flex gap-3 print:hidden">
-                <button 
-                  onClick={handlePrint}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-white/50 bg-white/15 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-black/10 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/25"
-                >
-                  <Printer size={16} /> <span className="hidden sm:inline">Imprimir</span>
-                </button>
-                <button 
-                  onClick={handlePrint}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-white/50 bg-white/15 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-black/10 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/25"
-                >
-                  <FileText size={16} /> <span className="hidden sm:inline">Descargar PDF</span>
-                </button>
-                <button 
-                  onClick={handleExportCSV}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#08B3A5] to-[#3484A5] px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-[#3484A5]/25 transition hover:-translate-y-0.5 hover:shadow-xl"
-                >
-                  <FileSpreadsheet size={16} /> <span className="hidden sm:inline">Exportar Excel</span>
-                </button>
-              </div>
-            }
           />
 
           {/* Filtros Estructurados (Grid Clean) */}
@@ -373,69 +408,152 @@ export default function ReportsDashboard() {
                 </div>
               </div>
             </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               <div className="lg:col-span-2">
                 <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#156E83]">Módulo de Exportación</label>
                 <div className="relative">
-                  <select 
+                  <select
                     value={filters.type}
-                    onChange={e => setFilters(f => ({ ...f, type: e.target.value, species_id: '', gender: '', status: '' }))}
+                    onChange={e => setFilters(f => ({ ...f, type: e.target.value, species_id: '', gender: '', status: '', user_group: 'all', time_mode: 'general', month: '', year: '' }))}
                     className={selectClass}
                   >
-                    <option value="animals">Animales de Compañía (RF-51)</option>
-                    <option value="strays">Fauna Callejera (RF-54)</option>
+                    <option value="animals">Animales de Compañía</option>
+                    <option value="strays">Fauna Callejera </option>
                     <option value="campaigns">Campañas y Asistencias (RF-52)</option>
                     <option value="health">Salud y Vacunaciones (RF-53)</option>
                     <option value="users">Usuarios y Ciudadanos (RF-50)</option>
+                    <option value="social">Social e Interacciones (Adicional)</option>
                   </select>
                   <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
                 </div>
               </div>
 
-              <div>
-                <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Fecha Inicio</label>
-                <input 
-                  type="date" 
-                  value={filters.start_date}
-                  onChange={e => setFilters(f => ({ ...f, start_date: e.target.value }))}
-                  className={fieldClass}
-                />
-              </div>
-              
-              <div>
-                <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Fecha Fin</label>
-                <input 
-                  type="date" 
-                  value={filters.end_date}
-                  onChange={e => setFilters(f => ({ ...f, end_date: e.target.value }))}
-                  className={fieldClass}
-                />
-              </div>
-
-              {/* Filtros Condicionales */}
-              {(filters.type === 'animals' || filters.type === 'strays') && (
+              {filters.type === 'users' && (
                 <div>
-                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Especie</label>
+                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Grupo de Usuarios</label>
                   <div className="relative">
-                    <select 
-                      value={filters.species_id}
-                      onChange={e => setFilters(f => ({ ...f, species_id: e.target.value }))}
+                    <select
+                      value={filters.user_group}
+                      onChange={e => setFilters(f => ({ ...f, user_group: e.target.value }))}
                       className={selectClass}
                     >
-                      <option value="">Todas</option>
-                      {speciesList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      <option value="all">Todos</option>
+                      <option value="citizens">Ciudadanos</option>
+                      <option value="institutional">Personal Institucional</option>
                     </select>
                     <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
                   </div>
                 </div>
               )}
 
+              {/* Filtro de Periodo Global */}
+              <div>
+                <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Periodo</label>
+                <div className="relative">
+                  <select
+                    value={filters.time_mode}
+                    onChange={e => setFilters(f => ({ ...f, time_mode: e.target.value }))}
+                    className={selectClass}
+                  >
+                    <option value="general">General (Todo el tiempo)</option>
+                    <option value="month">Por Mes</option>
+                    <option value="year">Por Año</option>
+                    <option value="custom">Fechas Específicas</option>
+                  </select>
+                  <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
+                </div>
+              </div>
+
+              {filters.time_mode === 'month' && (
+                <div>
+                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Mes a Consultar</label>
+                  <input
+                    type="month"
+                    value={filters.month}
+                    onChange={e => setFilters(f => ({ ...f, month: e.target.value }))}
+                    className={fieldClass}
+                  />
+                </div>
+              )}
+
+              {filters.time_mode === 'year' && (
+                <div>
+                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Año</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 2026"
+                    min="2000"
+                    max="2100"
+                    value={filters.year}
+                    onChange={e => setFilters(f => ({ ...f, year: e.target.value }))}
+                    className={fieldClass}
+                  />
+                </div>
+              )}
+
+              {filters.time_mode === 'custom' && (
+                <>
+                  <div>
+                    <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Fecha Inicio</label>
+                    <input
+                      type="date"
+                      value={filters.start_date}
+                      onChange={e => setFilters(f => ({ ...f, start_date: e.target.value }))}
+                      className={fieldClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Fecha Fin</label>
+                    <input
+                      type="date"
+                      value={filters.end_date}
+                      onChange={e => setFilters(f => ({ ...f, end_date: e.target.value }))}
+                      className={fieldClass}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* Filtros Condicionales */}
+              {(filters.type === 'animals' || filters.type === 'strays') && (
+                <>
+                  <div>
+                    <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Especie</label>
+                    <div className="relative">
+                      <select
+                        value={filters.species_id}
+                        onChange={e => setFilters(f => ({ ...f, species_id: e.target.value }))}
+                        className={selectClass}
+                      >
+                        <option value="">Todas</option>
+                        {speciesList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      </select>
+                      <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {filters.type === 'animals' && (
+                    <div>
+                      <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Raza</label>
+                      <input
+                        type="text"
+                        placeholder="Ej. Bulldog, Persa..."
+                        value={filters.breed}
+                        onChange={e => setFilters(f => ({ ...f, breed: e.target.value }))}
+                        className={fieldClass}
+                      />
+                    </div>
+                  )}
+                </>
+              )}
+
               {filters.type === 'animals' && (
                 <div>
                   <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Sexo</label>
                   <div className="relative">
-                    <select 
+                    <select
                       value={filters.gender}
                       onChange={e => setFilters(f => ({ ...f, gender: e.target.value }))}
                       className={selectClass}
@@ -449,15 +567,69 @@ export default function ReportsDashboard() {
                 </div>
               )}
 
+              {filters.type === 'campaigns' && (
+                <div>
+                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Campaña a Consultar</label>
+                  <div className="relative">
+                    <select
+                      value={filters.campaign_id}
+                      onChange={e => setFilters(f => ({ ...f, campaign_id: e.target.value }))}
+                      className={selectClass}
+                    >
+                      <option value="">Todas (Resumen General)</option>
+                      {campaigns.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+                    </select>
+                    <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
+                  </div>
+                </div>
+              )}
+
+              {filters.type === 'health' && (
+                <div>
+                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Tipo de Registro</label>
+                  <div className="relative">
+                    <select
+                      value={filters.health_type}
+                      onChange={e => setFilters(f => ({ ...f, health_type: e.target.value }))}
+                      className={selectClass}
+                    >
+                      <option value="all">Todos (Vacunas y Procedimientos)</option>
+                      <option value="vaccines">Solo Vacunas</option>
+                      <option value="procedures">Solo Procedimientos</option>
+                    </select>
+                    <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
+                  </div>
+                </div>
+              )}
+
+              {filters.type === 'social' && (
+                <div>
+                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Métrica a Consultar</label>
+                  <div className="relative">
+                    <select 
+                      value={filters.social_type}
+                      onChange={e => setFilters(f => ({ ...f, social_type: e.target.value }))}
+                      className={selectClass}
+                    >
+                      <option value="user_activity">Actividad por Usuario (Likes, Posts, Comentarios)</option>
+                      <option value="post_impact">Impacto de Publicaciones (Viralidad)</option>
+                      <option value="traffic">Tráfico y Conexiones (Logins diarios)</option>
+                    </select>
+                    <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
+                  </div>
+                </div>
+              )}
+
               {filters.type !== 'health' && (
                 <div className="flex gap-2 lg:col-span-1">
                   <div className="flex-1">
                     <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Estado</label>
                     <div className="relative">
-                      <select 
+                      <select
                         value={filters.status}
                         onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}
                         className={selectClass}
+                        disabled={filters.type === 'social'}
                       >
                         <option value="">Todos</option>
                         {filters.type === 'animals' && (
@@ -491,29 +663,75 @@ export default function ReportsDashboard() {
                       <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
                     </div>
                   </div>
-                  <button 
-                    onClick={() => setFilters({ type: 'animals', start_date: '', end_date: '', species_id: '', gender: '', status: '' })}
-                    className="mt-auto flex h-[46px] w-[46px] flex-shrink-0 items-center justify-center rounded-2xl border border-[#B7D6E3]/75 bg-white/90 text-[#3484A5] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#EAF5FA]"
-                    title="Limpiar consulta"
-                  >
-                    <RefreshCw size={16} />
-                  </button>
                 </div>
               )}
-              
-              {filters.type === 'health' && (
-                <div className="flex justify-end lg:col-span-full">
-                  <button 
-                    onClick={() => setFilters({ type: 'animals', start_date: '', end_date: '', species_id: '', gender: '', status: '' })}
-                    className="flex items-center gap-2 rounded-2xl border border-[#B7D6E3]/75 bg-white/90 px-4 py-3 text-sm font-extrabold text-[#3484A5] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#EAF5FA]"
-                    title="Limpiar filtros"
-                  >
-                    <RefreshCw size={16} /> Limpiar Filtros
-                  </button>
-                </div>
-              )}
+
+              <div className="flex justify-end gap-2 lg:col-span-full mt-6">
+                <button
+                  onClick={() => {
+                    setFilters({ type: 'animals', start_date: '', end_date: '', species_id: '', breed: '', gender: '', status: '', user_group: 'all', campaign_id: '', health_type: 'all', social_type: 'user_activity', time_mode: 'general', month: '', year: '' });
+                    setPreviewData([]);
+                  }}
+                  className="flex items-center gap-2 rounded-2xl border border-[#B7D6E3]/75 bg-white/90 px-4 py-3 text-sm font-extrabold text-[#3484A5] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#EAF5FA]"
+                  title="Limpiar filtros"
+                >
+                  <RefreshCw size={16} /> <span className="hidden sm:inline">Limpiar</span>
+                </button>
+                <button
+                  onClick={handlePreview}
+                  disabled={isPreviewLoading}
+                  className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#08B3A5] to-[#3484A5] px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-[#3484A5]/25 transition hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isPreviewLoading ? <LoadingSpinner /> : <Search size={16} />}
+                  {isPreviewLoading ? 'Consultando...' : 'Visualizar Reporte'}
+                </button>
+              </div>
             </div>
           </div>
+
+          {/* Previsualización de Datos */}
+          {previewData.length > 0 && (
+            <div className={`${panelClass} p-5 print:hidden mt-2`}>
+              <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#D8EEF4] pb-4">
+                <h3 className="text-lg font-black text-[#156E83]">Vista Previa ({previewData.length} registros)</h3>
+                <div className="flex gap-3">
+                  <button
+                    onClick={handlePrint}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-[#3484A5]/30 bg-white px-4 py-2 text-sm font-extrabold text-[#3484A5] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#EAF5FA]"
+                  >
+                    <FileText size={16} /> <span className="hidden sm:inline">Exportar PDF</span>
+                  </button>
+                  <button
+                    onClick={handleExportCSV}
+                    className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#08B3A5] to-[#3484A5] px-4 py-2 text-sm font-extrabold text-white shadow-md shadow-[#3484A5]/25 transition hover:-translate-y-0.5 hover:shadow-lg"
+                  >
+                    <FileSpreadsheet size={16} /> <span className="hidden sm:inline">Exportar Excel</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-xl border border-[#B7D6E3]/50 bg-white">
+                <table className="w-full text-left text-sm text-slate-600">
+                  <thead className="bg-[#EAF5FA] text-xs uppercase text-[#156E83]">
+                    <tr>
+                      {Object.keys(previewData[0]).map(key => (
+                        <th key={key} className="px-4 py-3 font-bold whitespace-nowrap">{key}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#D8EEF4]">
+                    {previewData.map((row, idx) => (
+                      <tr key={idx} className="hover:bg-slate-50/50">
+                        {Object.values(row).map((val: any, colIdx) => (
+                          <td key={colIdx} className="px-4 py-3 whitespace-nowrap">{val}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
         </div>
       </div>

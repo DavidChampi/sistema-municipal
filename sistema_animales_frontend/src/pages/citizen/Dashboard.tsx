@@ -26,7 +26,7 @@ export default function CitizenDashboard() {
     const fetchStats = async () => {
       try {
         const [animalsRes, campaignsRes, straysRes, notifRes] = await Promise.allSettled([
-          api.get('/citizen/animals'),
+          api.get('/animals'),
           api.get('/campaigns', { params: { status: 'PUBLISHED', per_page: 1 } }),
           api.get('/stray-animals', { params: { status: 'OBSERVED', per_page: 1 } }),
           api.get('/notifications/unread-count'),

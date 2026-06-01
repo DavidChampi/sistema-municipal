@@ -953,19 +953,11 @@ export default function UserList() {
                               )}
 
                               {(isCurrentUserAdmin ||
-                                ((isCurrentUserCoordinator ||
-                                  isCurrentUserVeterinarian ||
-                                  isCurrentUserInspector) &&
+                                (isCurrentUserCoordinator &&
                                   (!u.roles ||
-                                    u.roles
-                                      .length ===
-                                    0 ||
-                                    (u.roles
-                                      .length ===
-                                      1 &&
-                                      u.roles[0]
-                                        .name ===
-                                      'CITIZEN')))) && (
+                                    u.roles.length === 0 ||
+                                    (u.roles.length === 1 &&
+                                      u.roles[0].name === 'CITIZEN')))) && (
                                   <>
                                     {isCurrentUserAdmin && (
                                       <>

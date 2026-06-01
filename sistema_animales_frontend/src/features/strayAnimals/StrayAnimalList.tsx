@@ -20,6 +20,7 @@ import {
   ShieldAlert,
   Calendar,
   Activity,
+  User,
 } from 'lucide-react';
 
 import { strayAnimalService } from './services';
@@ -289,49 +290,26 @@ function DetailActions({
   if (!isAdmin) return null;
 
   return (
-    <div className="flex flex-wrap gap-3">
-      {animal.status === 'OBSERVED' && (
-        <button
-          className="px-4 py-2.5 rounded-xl bg-[#3484A5] text-white text-sm font-bold shadow-lg hover:bg-[#2a6a85] transition"
-          onClick={() =>
-            onStatusChange(animal.id, 'RESCUED')
+    <div className="flex flex-col gap-2">
+      <label className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">
+        Cambiar Estado
+      </label>
+      <select
+        className="w-full rounded-xl border-slate-200 focus:border-[#3484A5] focus:ring focus:ring-[#3484A5]/20 font-bold text-slate-700 bg-slate-50"
+        value={animal.status}
+        onChange={(e) => {
+          if (confirm(`¿Estás seguro de cambiar el estado a ${e.target.options[e.target.selectedIndex].text}?`)) {
+            onStatusChange(animal.id, e.target.value);
           }
-        >
-          Rescatar
-        </button>
-      )}
-
-      {animal.status === 'RESCUED' && (
-        <button
-          className="px-4 py-2.5 rounded-xl border border-[#3484A5]/20 bg-[#3484A5]/10 text-[#3484A5] text-sm font-bold hover:bg-[#3484A5]/15 transition"
-          onClick={() =>
-            onStatusChange(animal.id, 'IN_TREATMENT')
-          }
-        >
-          Iniciar Tratamiento
-        </button>
-      )}
-
-      {animal.status === 'IN_TREATMENT' && (
-        <>
-          <button
-            className="px-4 py-2.5 rounded-xl bg-[#3484A5] text-white text-sm font-bold shadow-lg hover:bg-[#2a6a85] transition"
-            onClick={() =>
-              onStatusChange(animal.id, 'RELEASED')
-            }
-          >
-            Liberar
-          </button>
-          <button
-            className="px-4 py-2.5 rounded-xl border border-[#3484A5]/20 bg-[#3484A5]/10 text-[#3484A5] text-sm font-bold hover:bg-[#3484A5]/15 transition"
-            onClick={() =>
-              onStatusChange(animal.id, 'ADOPTED')
-            }
-          >
-            Adoptar
-          </button>
-        </>
-      )}
+        }}
+      >
+        <option value="OBSERVED">Observado</option>
+        <option value="RESCUED">Rescatado</option>
+        <option value="IN_TREATMENT">En tratamiento</option>
+        <option value="FOR_ADOPTION">En adopción</option>
+        <option value="DECEASED">Fallecido</option>
+        <option value="RELEASED">Liberado / Resuelto</option>
+      </select>
     </div>
   );
 }
@@ -839,10 +817,19 @@ export default function StrayAnimalList() {
                 />
                 <DetailItem
                   icon={Calendar}
-                  label="Reportado"
+                  label="Reportado en fecha"
                   value={new Date(
                     showDetail.created_at
                   ).toLocaleString('es-PE')}
+                />
+                <DetailItem
+                  icon={User}
+                  label="Responsable del registro"
+                  value={
+                    showDetail.reporter 
+                      ? `${showDetail.reporter.first_name} ${showDetail.reporter.last_name}`
+                      : 'Desconocido'
+                  }
                 />
               </div>
 

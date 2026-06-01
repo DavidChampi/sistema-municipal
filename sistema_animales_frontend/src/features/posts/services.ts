@@ -57,6 +57,8 @@ export const postService = {
     api.post(`/posts/${postId}/comments`, { content }),
   deleteComment: (postId: number, commentId: number) =>
     api.delete(`/posts/${postId}/comments/${commentId}`),
+  moderateComment: (postId: number, commentId: number, status: 'HIDDEN' | 'DELETED', moderation_reason?: string) =>
+    api.patch(`/posts/${postId}/comments/${commentId}/moderate`, { status, moderation_reason }),
   // Catalogs
   postTypes: () =>
     api.get('/catalogs/post-types'),

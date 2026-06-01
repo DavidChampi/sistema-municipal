@@ -5,7 +5,7 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import {
   Plus,
@@ -23,6 +23,7 @@ import {
   Share2,
   Link,
   Edit,
+  EyeOff,
   MoreHorizontal,
   MessageCircle,
   AlertTriangle,
@@ -48,6 +49,7 @@ import {
   Palette,
   Maximize,
   VenusAndMars,
+  ArrowUp,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -144,7 +146,7 @@ type FeedItem =
       created_at: string;
     };
 
-type FeedFilter = 'all' | 'posts' | 'campaigns' | 'alerts';
+type FeedFilter = 'all' | 'posts' | 'campaigns' | 'alerts' | 'adoptions';
 
 type ApiError = {
   response?: {
@@ -240,6 +242,9 @@ const emptyCitizenForm = {
   lost_location: '',
   contact: '',
   content: '',
+  reason: '',
+  description: '',
+  requirements: '',
   selected_photos: [] as string[],
 };
 
@@ -266,10 +271,11 @@ const timeAgo = (date?: string) => {
   return `Hace ${Math.floor(diff / 86400)} d`;
 };
 
-const RichPostContent = ({ content }: { content: string }) => {
+const RichPostContent = ({ content, isInstitutional = false }: { content: string, isInstitutional?: boolean }) => {
   if (!content) return null;
 
-  const lines = content.split('\n');
+  const contentToParse = content.replace(/\*\*/g, '');
+  const lines = contentToParse.split('\n');
   const attributes: { key: string; value: string }[] = [];
   let description = '';
   let motivo = '';
@@ -277,7 +283,7 @@ const RichPostContent = ({ content }: { content: string }) => {
   let contacto = '';
   const otherText: string[] = [];
 
-  const regex = /^(Motivo|Descripción|Requisitos|Contacto|Número de Contacto|Especie|Raza|Sexo|Color|Tamaño|Señas particulares):\s*(.*)/i;
+  const regex = /^(Motivo de Adopción|Motivo|Descripción del Animal|Descripción|Requisitos o Condiciones|Requisitos|Datos de Contacto|Contacto|Número de Contacto|Especie|Raza|Sexo|Color|Tamaño|Señas particulares):\s*(.*)/i;
 
   let currentSection = 'other';
 
@@ -337,17 +343,18 @@ const RichPostContent = ({ content }: { content: string }) => {
   };
 
   const renderTextBlock = (label: string, text: string) => (
-    <div className="mt-4">
-      <p className="text-[14px] font-medium text-slate-500 mb-0.5">{label}:</p>
-      <p className="text-[15px] leading-relaxed text-slate-600 font-normal whitespace-pre-wrap">{text.trim()}</p>
+    <div className="mt-3">
+      <p className="text-[14px] font-semibold text-slate-700 mb-0.5">{label}:</p>
+      <p className="text-[14px] leading-relaxed text-slate-600 font-normal whitespace-pre-wrap">{text.trim()}</p>
     </div>
   );
 
   const isAdoption = Boolean(requisitos) || content.toLowerCase().includes('adopc');
+  const showBanner = isAdoption && isInstitutional;
 
   return (
-    <div className="space-y-4 font-sans tracking-wide">
-      {isAdoption && (
+    <div className="space-y-3 font-sans tracking-wide">
+      {showBanner && (
         <div className="mb-2 bg-gradient-to-br from-[#F0C84F]/15 via-[#F0C84F]/5 to-transparent border border-[#F0C84F]/40 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm shadow-[#F0C84F]/20">
           <h3 className="text-[18px] sm:text-[20px] font-black text-[#C9A028] tracking-wide mb-0.5 flex items-center gap-2">
              ¡Adóptame y cambia mi vida! <span className="text-2xl">🐾</span>
@@ -357,19 +364,24 @@ const RichPostContent = ({ content }: { content: string }) => {
       )}
 
       {otherText.length > 0 && otherText.join('\n').trim() && (
-        <p className="text-[15px] leading-relaxed text-slate-600 whitespace-pre-wrap font-normal">
+        <p className="text-[14.5px] leading-relaxed text-slate-600 whitespace-pre-wrap font-normal">
           {otherText.join('\n').trim()}
         </p>
       )}
 
+      {motivo && renderTextBlock('Motivo de adopción', motivo)}
+      {description && renderTextBlock('Descripción del animal', description)}
+      {requisitos && renderTextBlock('Requisitos o condiciones', requisitos)}
+
       {attributes.length > 0 && (
-        <div className="mt-4 pl-1">
-          <ul className="space-y-0.5 list-none">
+        <div className="mt-3 bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+          <p className="text-[13px] font-bold text-slate-500 uppercase tracking-wider mb-2">Detalles de la mascota</p>
+          <ul className="space-y-1.5 list-none">
             {attributes.map((attr, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span className="mt-[7px] w-1 h-1 rounded-full bg-slate-400/80 shrink-0" />
+                <span className="mt-[7px] w-1 h-1 rounded-full bg-[#3484A5]/60 shrink-0" />
                 <p className="text-[13.5px] leading-relaxed text-slate-500">
-                  <span className="font-medium">{attr.key}: </span>
+                  <span className="font-semibold text-slate-700">{attr.key}: </span>
                   <span className="font-normal text-slate-600">{attr.value}</span>
                 </p>
               </li>
@@ -378,15 +390,11 @@ const RichPostContent = ({ content }: { content: string }) => {
         </div>
       )}
 
-      {motivo && renderTextBlock('Motivo', motivo)}
-      {description && renderTextBlock('Descripción', description)}
-      {requisitos && renderTextBlock('Requisitos', requisitos)}
-      
       {contacto && (
-        <div className="mt-4">
-          <p className="text-[15px] leading-relaxed">
-            <span className="font-medium text-slate-500">Contacto: </span>
-            <span className="text-slate-600 font-normal">{contacto.trim()}</span>
+        <div className="mt-3 p-3 bg-[#3484A5]/5 rounded-xl border border-[#3484A5]/10">
+          <p className="text-[14.5px] leading-relaxed flex items-center gap-2">
+            <span className="font-semibold text-[#2a6a85]">Contacto: </span>
+            <span className="font-medium text-slate-700">{contacto.trim()}</span>
           </p>
         </div>
       )}
@@ -493,6 +501,12 @@ export default function PostList() {
   const [activeFilter, setActiveFilter] =
     useState<FeedFilter>('all');
   const [searchTerm, setSearchTerm] = useState('');
+
+  const [pendingFeed, setPendingFeed] = useState<FeedItem[] | null>(null);
+  const feedRef = useRef(feed);
+  useEffect(() => {
+    feedRef.current = feed;
+  }, [feed]);
 
   const [showForm, setShowForm] =
     useState(false);
@@ -783,12 +797,69 @@ export default function PostList() {
     }
   }, [page]);
 
+  const fetchSilentUpdate = useCallback(async () => {
+    try {
+      const [postsResult, straysResult, campaignsResult] = await Promise.allSettled([
+        postService.list({ page: 1 }),
+        api.get<StrayFeed[] | { data: StrayFeed[] }>('/stray-animals', { params: { per_page: 10 } }),
+        api.get<CampaignFeed[] | { data: CampaignFeed[] }>('/campaigns', { params: { per_page: 10 } })
+      ]);
+
+      let postsData: PaginatedResponse<PostView> = { data: [], current_page: 1, last_page: 1, total: 0 };
+      if (postsResult.status === 'fulfilled') postsData = postsResult.value.data as PaginatedResponse<PostView>;
+
+      let strays: StrayFeed[] = [];
+      if (straysResult.status === 'fulfilled') {
+        const data = straysResult.value.data;
+        strays = Array.isArray(data) ? data : data.data || [];
+      }
+
+      let campaigns: CampaignFeed[] = [];
+      if (campaignsResult.status === 'fulfilled') {
+        const data = campaignsResult.value.data;
+        campaigns = Array.isArray(data) ? data : data.data || [];
+      }
+
+      const unified: FeedItem[] = [
+        ...postsData.data.map((post) => ({ kind: 'post' as const, data: post, created_at: post.created_at })),
+        ...strays.map((stray) => ({ kind: 'stray' as const, data: stray, created_at: stray.created_at })),
+        ...campaigns.map((campaign) => ({ kind: 'campaign' as const, data: campaign, created_at: campaign.created_at || campaign.scheduled_at || '' })),
+      ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      const currentFeed = feedRef.current;
+      if (currentFeed.length > 0 && unified.length > 0) {
+        const currentNewest = new Date(currentFeed[0].created_at).getTime();
+        const fetchedNewest = new Date(unified[0].created_at).getTime();
+        
+        if (fetchedNewest > currentNewest) {
+          setPendingFeed(unified);
+        }
+      }
+    } catch (err) {
+      console.error('Error in fetchSilentUpdate:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(fetchSilentUpdate, 45000);
+    return () => clearInterval(interval);
+  }, [fetchSilentUpdate]);
+
+  const handleShowNewPosts = () => {
+    if (pendingFeed) {
+      setFeed(pendingFeed);
+      setPendingFeed(null);
+      setVisibleCount(3);
+      setPage(1);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   useEffect(() => {
     // The feed reloads when the current page changes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchPosts();
   }, [fetchPosts]);
-
   useEffect(() => {
     postService
       .postTypes()
@@ -803,9 +874,17 @@ export default function PostList() {
       campaigns: feed.filter((item) => item.kind === 'campaign')
         .length,
       alerts: feed.filter((item) => item.kind === 'stray').length,
+      adoptions: feed.filter((item) => item.kind === 'post' && (item.data as Post).title?.toLowerCase().includes('adopci')).length,
     }),
     [feed]
   );
+
+  const [visibleCount, setVisibleCount] = useState(3);
+  const observer = useRef<IntersectionObserver | null>(null);
+
+  useEffect(() => {
+    setVisibleCount(3);
+  }, [activeFilter, searchTerm]);
 
   const filteredFeed = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -815,7 +894,8 @@ export default function PostList() {
         activeFilter === 'all' ||
         (activeFilter === 'posts' && item.kind === 'post') ||
         (activeFilter === 'campaigns' && item.kind === 'campaign') ||
-        (activeFilter === 'alerts' && item.kind === 'stray');
+        (activeFilter === 'alerts' && item.kind === 'stray') ||
+        (activeFilter === 'adoptions' && item.kind === 'post' && (item.data as Post).title?.toLowerCase().includes('adopci'));
 
       if (!matchesFilter) return false;
       if (!normalizedSearch) return true;
@@ -862,6 +942,18 @@ export default function PostList() {
         .includes(normalizedSearch);
     });
   }, [activeFilter, feed, searchTerm]);
+
+  const lastElementRef = useCallback((node: HTMLDivElement | null) => {
+    if (observer.current) observer.current.disconnect();
+    
+    observer.current = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && visibleCount < filteredFeed.length) {
+        setVisibleCount((prev) => prev + 3);
+      }
+    }, { threshold: 0.1 });
+
+    if (node) observer.current.observe(node);
+  }, [filteredFeed.length, visibleCount]);
 
   const processImageFile = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -1134,6 +1226,32 @@ export default function PostList() {
     fetchPosts();
   };
 
+  const handleDeleteStray = async (id: number) => {
+    if (!confirm('¿Eliminar este reporte de animal callejero?')) return;
+    await strayAnimalService.delete(id);
+    fetchPosts();
+  };
+
+  const handleModerateComment = async (postId: number, commentId: number, status: 'HIDDEN' | 'DELETED') => {
+    const actionName = status === 'HIDDEN' ? 'ocultar' : 'eliminar';
+    if (!confirm(`¿Estás seguro de ${actionName} este comentario?`)) return;
+    
+    try {
+      await postService.moderateComment(postId, commentId, status, `Moderado por administrador (${status})`);
+      
+      // Actualizar la lista de comentarios en el modal abierto
+      if (showDetail?.id === postId) {
+        const res = await postService.comments(postId);
+        const data = res.data as any;
+        setComments(Array.isArray(data) ? data : data.data || []);
+      }
+      // Actualizar posts de fondo para los contadores si es necesario
+      fetchPosts();
+    } catch (err) {
+      alert('Error al moderar el comentario');
+    }
+  };
+
   const handleResolveLostNotice = async (
     postId: number
   ) => {
@@ -1331,13 +1449,15 @@ export default function PostList() {
       const animalDetails = animalDetailsArr.join('\n');
 
       const contentLines = [];
-      if (citizenForm.content) contentLines.push(citizenForm.content);
+      if (citizenForm.reason) contentLines.push(`**Motivo de Adopción:** ${citizenForm.reason}`);
+      if (citizenForm.description) contentLines.push(`**Descripción del Animal:** ${citizenForm.description}`);
+      if (citizenForm.requirements) contentLines.push(`**Requisitos o Condiciones:** ${citizenForm.requirements}`);
       contentLines.push('');
-      contentLines.push('DETALLES DE LA MASCOTA:');
+      contentLines.push('**DETALLES DE LA MASCOTA:**');
       contentLines.push(animalDetails);
       if (citizenForm.contact) {
         contentLines.push('');
-        contentLines.push(`Número de Contacto: ${citizenForm.contact}`);
+        contentLines.push(`**Datos de Contacto:** ${citizenForm.contact}`);
       }
 
       await postService.create({
@@ -1571,11 +1691,38 @@ export default function PostList() {
                 active={activeFilter === 'alerts'}
                 onClick={() => setActiveFilter('alerts')}
               />
+              <FeedFilterButton
+                icon={HeartHandshake}
+                label="Adopciones"
+                count={feedStats.adoptions}
+                active={activeFilter === 'adoptions'}
+                onClick={() => setActiveFilter('adoptions')}
+              />
             </div>
           </div>
         </section>
 
-        {feedLoading ? (
+        {/* Botón flotante de Nuevas Publicaciones */}
+        <AnimatePresence>
+          {pendingFeed && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="fixed top-[100px] left-1/2 -translate-x-1/2 z-50 flex justify-center"
+            >
+              <button
+                onClick={handleShowNewPosts}
+                className="bg-[#3484A5] hover:bg-[#2b6d8a] text-white px-6 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 transition-all transform hover:scale-105"
+              >
+                <ArrowUp size={18} />
+                Nuevas Publicaciones
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {feedLoading && feed.length === 0 ? (
           <LoadingSpinner />
         ) : filteredFeed.length === 0 ? (
           <div className="bg-white/85 backdrop-blur-xl border border-white/70 rounded-3xl p-8 shadow-xl shadow-[#3484A5]/10">
@@ -1588,7 +1735,7 @@ export default function PostList() {
             animate="visible"
             className="max-w-[520px] mx-auto flex flex-col gap-6"
           >
-            {filteredFeed.map((item) => {
+            {filteredFeed.slice(0, visibleCount).map((item) => {
               if (item.kind === 'campaign') {
                 const campaign = item.data;
                 const campaignPhoto = getCampaignPhoto(campaign);
@@ -1857,8 +2004,18 @@ export default function PostList() {
                         </div>
                         </div>
                         <span className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-black text-orange-700">
-                          Reporte #{stray.id}
+                          Callejero
                         </span>
+                        {(isAdmin || hasRole('COORDINATOR')) && (
+                          <button
+                            type="button"
+                            className="rounded-lg p-1.5 text-rose-500 transition hover:bg-rose-50 hover:text-rose-700"
+                            onClick={() => handleDeleteStray(stray.id)}
+                            title="Eliminar Reporte"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
                       </div>
                       {photoUrl && (
                         <img
@@ -1954,14 +2111,14 @@ export default function PostList() {
                               <Megaphone size={12} /> Callejero
                             </span>
                           )}
-                          {canManagePost ? (
+                          {canManagePost && (
                             <div className="flex items-center gap-1 bg-slate-50 border border-slate-100 rounded-xl p-1">
                               {post.lost_notice?.status === 'ACTIVE' && (
                                 <button
                                   type="button"
                                   className="rounded-lg p-2 text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-700"
                                   onClick={() =>
-                                    handleResolveLostNotice(post.id)
+                            handleResolveLostNotice(post.id)
                                   }
                                   title="Marcar como encontrado"
                                 >
@@ -1987,20 +2144,12 @@ export default function PostList() {
                                 </button>
                               )}
                             </div>
-                          ) : (
-                            <button
-                              type="button"
-                              className="text-slate-400 hover:text-slate-600"
-                              onClick={() => openDetail(post)}
-                            >
-                              <MoreHorizontal size={24} />
-                            </button>
                           )}
                         </div>
                       </div>
 
                       <div className="mb-4">
-                        <RichPostContent content={post.content || ''} />
+                        <RichPostContent content={post.content?.replace(/\*/g, '') || ''} isInstitutional={post.author?.roles?.some((r: any) => ['ADMIN', 'COORDINATOR', 'VET'].includes(r.name))} />
                       </div>
 
                       {post.photos && post.photos.length > 1 ? (
@@ -2033,6 +2182,18 @@ export default function PostList() {
                           </p>
                           <p className="mt-1 text-xs text-amber-700/80 font-bold uppercase tracking-wider">
                             Visto en: {post.lost_notice.lost_location}
+                          </p>
+                        </div>
+                      )}
+
+                      {post.lost_notice?.status === 'FOUND' && (
+                        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 shadow-inner">
+                          <p className="text-sm font-black text-emerald-800 flex items-center gap-2">
+                            <CheckCircle2 size={16} />
+                            ¡Mascota Encontrada!
+                          </p>
+                          <p className="mt-1 text-xs text-emerald-700/80 font-bold uppercase tracking-wider">
+                            Este aviso ha sido resuelto por su dueño
                           </p>
                         </div>
                       )}
@@ -2152,7 +2313,9 @@ export default function PostList() {
                                     <p className="text-[11px] font-bold text-slate-800">
                                       {comment.user?.first_name} {comment.user?.last_name || ''}
                                     </p>
-                                    <p className="text-sm text-slate-600 mt-0.5 whitespace-pre-wrap">{comment.content}</p>
+                                    <p className={`text-sm mt-0.5 whitespace-pre-wrap ${comment.status === 'HIDDEN' ? 'text-slate-400 italic' : 'text-slate-600'}`}>
+                                      {comment.status === 'HIDDEN' ? '[Comentario ocultado]' : comment.content}
+                                    </p>
                                   </div>
                                 </div>
                               ))}
@@ -2213,6 +2376,22 @@ export default function PostList() {
               );
             })}
 
+            {/* Elemento de carga para el IntersectionObserver */}
+            {visibleCount < filteredFeed.length && (
+              <div ref={lastElementRef} className="py-8 flex justify-center items-center">
+                <div className="flex items-center gap-3 px-6 py-3 rounded-full bg-white/80 border border-slate-100 shadow-sm">
+                  <div className="w-5 h-5 rounded-full border-2 border-[#3484A5] border-t-transparent animate-spin"></div>
+                  <span className="text-sm font-bold text-slate-500">Cargando más publicaciones...</span>
+                </div>
+              </div>
+            )}
+            
+            {visibleCount >= filteredFeed.length && filteredFeed.length > 0 && (
+              <div className="py-8 flex justify-center items-center">
+                <span className="text-xs font-bold text-slate-400 bg-slate-100 px-4 py-2 rounded-full">Has llegado al final del muro</span>
+              </div>
+            )}
+
             {pagination.last_page > 1 && (
               <button
                 className="mx-auto inline-flex items-center justify-center px-5 py-3 rounded-2xl bg-white/80 border border-white/60 text-slate-700 font-bold shadow-lg hover:bg-white transition"
@@ -2238,9 +2417,12 @@ export default function PostList() {
           {showDetail && (
             <div className="space-y-5">
               <div>
-                <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
-                  {showDetail.content}
-                </p>
+                  <div className="mb-2">
+                    <RichPostContent 
+                      content={showDetail.content?.replace(/\*/g, '') || ''} 
+                      isInstitutional={showDetail.author?.roles?.some((r: any) => ['ADMIN', 'COORDINATOR', 'VET'].includes(r.name))} 
+                    />
+                  </div>
                 {getPostPhoto(showDetail) && (
                   <img
                     src={getPostPhoto(showDetail)}
@@ -2264,10 +2446,13 @@ export default function PostList() {
               )}
 
               {isAdmin && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 mb-4 bg-slate-50 p-2 rounded-xl border border-slate-100">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center w-full mb-1">
+                    Gestión Administrativa
+                  </span>
                   {showDetail.status !== 'PUBLISHED' && (
                     <button
-                      className="px-4 py-2.5 rounded-xl bg-[#3484A5] text-white text-sm font-bold shadow-lg hover:bg-[#2a6a85] transition"
+                      className="px-3 py-2 rounded-lg bg-[#3484A5] text-white text-[13px] font-bold shadow-sm hover:bg-[#2a6a85] transition"
                       onClick={() =>
                         handleStatusChange(
                           showDetail.id,
@@ -2275,12 +2460,12 @@ export default function PostList() {
                         )
                       }
                     >
-                      Publicar
+                      Aprobar / Publicar
                     </button>
                   )}
                   {showDetail.status !== 'FEATURED' && (
                     <button
-                      className="px-4 py-2.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 text-sm font-bold hover:bg-amber-100 transition"
+                      className="px-3 py-2 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[13px] font-bold hover:bg-amber-100 transition flex items-center gap-1"
                       onClick={() =>
                         handleStatusChange(
                           showDetail.id,
@@ -2288,8 +2473,24 @@ export default function PostList() {
                         )
                       }
                     >
-                      <Star size={14} className="inline mr-1" />
+                      <Star size={14} className="inline" />
                       Destacar
+                    </button>
+                  )}
+                  {showDetail.status !== 'DISABLED' && (
+                    <button
+                      className="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[13px] font-bold hover:bg-rose-100 transition flex items-center gap-1"
+                      onClick={() => {
+                        if (confirm('¿Estás seguro de ocultar/observar esta publicación? Dejará de ser visible en el muro.')) {
+                          handleStatusChange(
+                            showDetail.id,
+                            'DISABLED'
+                          );
+                        }
+                      }}
+                    >
+                      <AlertTriangle size={14} className="inline" />
+                      Observar / Ocultar
                     </button>
                   )}
                 </div>
@@ -2311,21 +2512,52 @@ export default function PostList() {
                       comments.map((comment) => (
                         <div
                           key={comment.id}
-                          className="bg-slate-50 rounded-2xl p-3 border border-slate-100"
+                          className={`rounded-2xl p-3 border ${
+                            comment.status === 'HIDDEN' 
+                              ? 'bg-slate-100 border-slate-200 opacity-70' 
+                              : 'bg-slate-50 border-slate-100'
+                          }`}
                         >
                           <div className="flex justify-between items-center mb-1 gap-2">
                             <span className="font-bold text-xs text-slate-800">
                               {comment.user?.first_name}{' '}
                               {comment.user?.last_name}
+                              {comment.status === 'HIDDEN' && (
+                                <span className="ml-2 text-[10px] text-slate-500 font-bold uppercase tracking-wider bg-slate-200 px-1.5 py-0.5 rounded">Oculto</span>
+                              )}
                             </span>
-                            <span className="text-[10px] font-medium text-slate-400">
-                              {new Date(
-                                comment.created_at
-                              ).toLocaleDateString('es-PE')}
-                            </span>
+                            <div className="flex items-center gap-3">
+                              <span className="text-[10px] font-medium text-slate-400">
+                                {new Date(
+                                  comment.created_at
+                                ).toLocaleDateString('es-PE')}
+                              </span>
+                              {(isAdmin || hasRole('COORDINATOR')) && (
+                                <div className="flex items-center gap-1.5">
+                                  {comment.status !== 'HIDDEN' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleModerateComment(showDetail.id, comment.id, 'HIDDEN')}
+                                      className="text-slate-400 hover:text-orange-500 transition"
+                                      title="Ocultar comentario"
+                                    >
+                                      <EyeOff size={14} />
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleModerateComment(showDetail.id, comment.id, 'DELETED')}
+                                    className="text-slate-400 hover:text-rose-500 transition"
+                                    title="Eliminar comentario"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-xs text-slate-600 leading-relaxed">
-                            {comment.content}
+                          <p className={`text-xs leading-relaxed ${comment.status === 'HIDDEN' ? 'text-slate-500 italic' : 'text-slate-600'}`}>
+                            {comment.status === 'HIDDEN' ? 'Este comentario ha sido ocultado por un moderador.' : comment.content}
                           </p>
                         </div>
                       ))
@@ -2931,21 +3163,55 @@ function CitizenModals({
               </CitizenField>
             );
           })()}
-          <CitizenField label="Motivo y Detalles *">
-            <textarea
-              className="form-control"
-              rows={3}
-              placeholder="Escribe por qué lo das en adopción y qué requisitos pides..."
-              required
-              value={citizenForm.content}
-              onChange={(e) =>
-                setCitizenForm((current) => ({
-                  ...current,
-                  content: e.target.value,
-                }))
-              }
-            />
-          </CitizenField>
+          <div className="space-y-4">
+            <CitizenField label="Motivo de adopción *">
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Ej. Falta de espacio, rescate temporal..."
+                required
+                value={citizenForm.reason}
+                onChange={(e) =>
+                  setCitizenForm((current) => ({
+                    ...current,
+                    reason: e.target.value,
+                  }))
+                }
+              />
+            </CitizenField>
+
+            <CitizenField label="Descripción del animal *">
+              <textarea
+                className="form-control"
+                rows={3}
+                placeholder="Cuenta su personalidad, nivel de energía..."
+                required
+                value={citizenForm.description}
+                onChange={(e) =>
+                  setCitizenForm((current) => ({
+                    ...current,
+                    description: e.target.value,
+                  }))
+                }
+              />
+            </CitizenField>
+
+            <CitizenField label="Requisitos o condiciones *">
+              <textarea
+                className="form-control"
+                rows={2}
+                placeholder="Ej. Casa con patio cerrado, familia sin otros perros..."
+                required
+                value={citizenForm.requirements}
+                onChange={(e) =>
+                  setCitizenForm((current) => ({
+                    ...current,
+                    requirements: e.target.value,
+                  }))
+                }
+              />
+            </CitizenField>
+          </div>
           <CitizenField label="Número de Contacto *">
             <input
               className="form-control"
@@ -2988,8 +3254,9 @@ function CitizenModals({
             </div>
           )}
 
-          <div className="bg-orange-50 p-4 rounded-2xl text-sm text-orange-800 border border-orange-200">
-            Esta alerta sera revisada por el personal municipal.
+          <div className="bg-rose-50 p-4 rounded-2xl text-[13px] leading-relaxed text-rose-800 border border-rose-200 font-medium">
+            <strong className="text-rose-900 block mb-1 text-sm">Aviso Legal Importante:</strong>
+            El reporte de animales callejeros es una herramienta oficial. El uso indebido, la publicación de contenido inapropiado, difamatorio o información falsa resultará en la <strong>suspensión permanente</strong> de su cuenta y se reportará a las autoridades municipales correspondientes para acciones legales.
           </div>
           <div className="border-2 border-dashed border-slate-200 bg-slate-50 rounded-2xl p-4 relative flex items-center gap-3">
             <input

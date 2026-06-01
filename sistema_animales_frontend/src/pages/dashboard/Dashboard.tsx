@@ -52,7 +52,6 @@ interface DashboardStats {
     finished: number;
   };
   vaccinations_pending: number;
-  vaccinations_pending: number;
   users_total: number;
   citizens_total?: number;
 }

@@ -6,6 +6,8 @@ import type { User } from '../../types/auth';
 
 import {
   ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
   Eye,
   EyeOff,
   Heart,
@@ -44,7 +46,29 @@ function getRegisterPayload(responseData: RegisterResponse) {
   return 'data' in responseData ? responseData.data : responseData;
 }
 
+const MOCK_SECURITY_QUESTIONS = [
+  { id: '1', text: '¿Cuál fue el nombre de tu primera mascota?' },
+  { id: '2', text: '¿En qué ciudad nació tu madre?' },
+  { id: '3', text: '¿Cuál es tu color favorito?' },
+  { id: '4', text: '¿Cuál es el nombre de tu mejor amigo de la infancia?' },
+  { id: '5', text: '¿En qué colegio estudiaste primaria?' },
+  { id: '6', text: '¿Cuál es tu plato de comida favorito?' },
+];
+
 export default function Register() {
+  const features = [
+    { icon: Shield, title: 'Datos Seguros', desc: 'Tu información está protegida bajo estándares de seguridad.' },
+    { icon: Monitor, title: 'Trámites Rápidos', desc: 'Accede a los servicios municipales desde cualquier lugar.' },
+    { icon: PawPrint, title: 'Bienestar Animal', desc: 'Gestiona la salud de tus mascotas fácilmente.' }
+  ];
+
+  const [step, setStep] = useState(1);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
+
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -54,26 +78,114 @@ export default function Register() {
     password_confirmation: '',
     phone: '',
     sector: '',
+    birth_date: '',
+    gender: '',
+    address: '',
+    security_questions: [
+      { question_id: '', answer: '' },
+      { question_id: '', answer: '' },
+      { question_id: '', answer: '' },
+    ],
   });
 
-  const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showPasswordConfirmation, setShowPasswordConfirmation] =
-    useState(false);
+  const maxDate = new Date(
+    new Date().getFullYear() - 18,
+    new Date().getMonth(),
+    new Date().getDate()
+  ).toISOString().split('T')[0];
 
   const { login } = useAuth();
 
+  const validateStep1 = () => {
+    const errs: Record<string, string> = {};
+    if (!formData.first_name.trim()) errs.first_name = "Nombres son requeridos";
+    if (!formData.last_name.trim()) errs.last_name = "Apellidos son requeridos";
+    if (formData.identity_document.length !== 8) errs.identity_document = "DNI debe tener exactamente 8 dígitos numéricos";
+    
+    if (formData.birth_date) {
+      const birthDate = new Date(formData.birth_date);
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+      if (age < 18) errs.birth_date = "Debes ser mayor de 18 años para registrarte";
+    } else {
+      errs.birth_date = "Fecha de nacimiento es requerida";
+    }
+    
+    if (!formData.gender) errs.gender = "Selecciona un sexo";
+    
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const validateStep2 = () => {
+    const errs: Record<string, string> = {};
+    if (formData.phone.length !== 9) errs.phone = "Celular debe tener exactamente 9 dígitos numéricos";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) errs.email = "Formato de correo inválido";
+    if (!formData.address.trim()) errs.address = "Dirección domiciliaria es requerida";
+    if (!formData.sector.trim()) errs.sector = "Sector / Junta Vecinal es requerido";
+    
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const validateStep3 = () => {
+    const errs: Record<string, string> = {};
+    const filledQuestions = formData.security_questions.filter(q => q.question_id && q.answer.trim());
+    if (filledQuestions.length < 3) errs.security_questions = "Responde las 3 preguntas de seguridad";
+    const uniqueIds = new Set(filledQuestions.map(q => q.question_id));
+    if (uniqueIds.size < 3 && filledQuestions.length === 3) errs.security_questions = "Las 3 preguntas deben ser diferentes";
+    
+    const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(formData.password)) errs.password = "Mínimo 8 caracteres, al menos una letra y un número";
+    if (formData.password !== formData.password_confirmation) errs.password_confirmation = "Las contraseñas no coinciden";
+    if (!formData.password_confirmation) errs.password_confirmation = "Confirma tu contraseña";
+    
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleNext = () => {
+    if (step === 1 && validateStep1()) setStep(2);
+    else if (step === 2 && validateStep2()) setStep(3);
+  };
+
+  const handlePrev = () => {
+    if (step > 1) setStep(step - 1);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (step === 1) {
+      if (validateStep1()) setStep(2);
+      return;
+    }
+    
+    if (step === 2) {
+      if (validateStep2()) setStep(3);
+      return;
+    }
+
+    if (!validateStep3()) return;
 
     setError('');
     setIsLoading(true);
 
+    const normalizedData = {
+      ...formData,
+      security_questions: formData.security_questions.map(q => ({
+        ...q,
+        answer: q.answer.toLowerCase().trim()
+      }))
+    };
+
     try {
       const response = await api.post<RegisterResponse>(
         '/auth/register',
-        formData
+        normalizedData
       );
 
       const { token, user } = getRegisterPayload(response.data);
@@ -82,7 +194,6 @@ export default function Register() {
       window.location.replace('/app/posts');
     } catch (err) {
       const registerError = err as RegisterError;
-
       setError(
         registerError.response?.data?.message ||
         'Error al registrar. Verifica los datos.'
@@ -92,66 +203,72 @@ export default function Register() {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => ({ ...prev, [name]: '' }));
+    }
 
-    const upperValue = ['first_name', 'last_name', 'sector'].includes(name)
+    const upperValue = ['first_name', 'last_name', 'sector', 'address'].includes(name)
       ? value.toUpperCase()
       : value;
 
     if (name === 'identity_document') {
-      setFormData({
-        ...formData,
-        [name]: value.replace(/\D/g, '').slice(0, 8),
-      });
-
+      setFormData({ ...formData, [name]: value.replace(/\D/g, '').slice(0, 8) });
       return;
     }
 
     if (name === 'phone') {
-      setFormData({
-        ...formData,
-        [name]: value.replace(/\D/g, '').slice(0, 9),
-      });
-
+      setFormData({ ...formData, [name]: value.replace(/\D/g, '').slice(0, 9) });
       return;
     }
 
-    setFormData({
-      ...formData,
-      [name]: upperValue,
-    });
+    setFormData({ ...formData, [name]: upperValue });
+  };
+
+  const handleSecurityQuestionChange = (index: number, field: 'question_id' | 'answer', value: string) => {
+    if (fieldErrors['security_questions']) {
+      setFieldErrors(prev => ({ ...prev, security_questions: '' }));
+    }
+    const newQuestions = [...formData.security_questions];
+    newQuestions[index] = { ...newQuestions[index], [field]: value };
+    setFormData({ ...formData, security_questions: newQuestions });
+  };
+
+  const calculatePasswordStrength = (pass: string) => {
+    let score = 0;
+    if (pass.length >= 8) score += 1;
+    if (/[A-Z]/.test(pass) || /[a-z]/.test(pass)) score += 1;
+    if (/\d/.test(pass)) score += 1;
+    if (/[^A-Za-z0-9]/.test(pass)) score += 1;
+    return score;
+  };
+
+  const getStrengthColor = (score: number) => {
+    if (score === 0) return 'bg-white/10';
+    if (score <= 1) return 'bg-red-400';
+    if (score === 2) return 'bg-orange-400';
+    if (score === 3) return 'bg-yellow-400';
+    return 'bg-green-400';
+  };
+
+  const getStrengthLabel = (score: number) => {
+    if (score === 0) return 'Ingresa tu contraseña';
+    if (score <= 1) return 'Muy Débil';
+    if (score === 2) return 'Débil';
+    if (score === 3) return 'Buena';
+    return 'Fuerte';
   };
 
   const fadeUp = {
-    initial: {
-      opacity: 0,
-      y: 32,
-    },
-    animate: {
-      opacity: 1,
-      y: 0,
-    },
+    initial: { opacity: 0, y: 15 },
+    animate: { opacity: 1, y: 0 },
   };
 
-  const features = [
-    {
-      icon: Shield,
-      text: 'Registro seguro de mascotas',
-    },
-    {
-      icon: Users,
-      text: 'Gestion de propietarios',
-    },
-    {
-      icon: Heart,
-      text: 'Campañas de vacunación',
-    },
-  ];
-
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row overflow-hidden bg-[#0B1E2A]">
-      <motion.div
+    <div className="h-screen flex flex-col lg:flex-row overflow-hidden bg-[#0B1E2A]">
+<motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8 }}
@@ -337,8 +454,7 @@ export default function Register() {
           </div>
         </motion.div>
       </motion.div>
-
-      <div className="w-full lg:w-[45%] relative flex items-center justify-center overflow-y-auto min-h-screen">
+      <div className="w-full lg:w-[45%] relative flex items-center justify-center overflow-y-auto overflow-x-hidden h-full">
         <img
           src={loginBg}
           alt="Background"
@@ -350,47 +466,41 @@ export default function Register() {
         <div className="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-[#3484A5]/35 to-transparent" />
 
         <motion.div
-          {...fadeUp}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.15 }}
-          className="relative z-10 w-full max-w-2xl mx-5 my-8"
+          className="relative z-10 w-full max-w-2xl mx-5 my-8 sm:my-10"
         >
-          <div className="bg-white/[0.06] backdrop-blur-2xl rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-6 sm:p-8">
-            <motion.div
-              {...fadeUp}
-              transition={{ delay: 0.25, duration: 0.7 }}
-              className="flex justify-center mb-5"
-            >
+          <div className="bg-white/[0.06] backdrop-blur-2xl rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-5 sm:p-8">
+            <div className="flex justify-center mb-4">
               <img
                 src={logoMunicipalidad}
                 alt="Municipalidad"
-                className="w-[150px] h-auto object-contain"
+                className="w-[110px] h-auto object-contain"
               />
-            </motion.div>
+            </div>
 
-            <div className="mb-7 text-center">
-              <motion.div
-                {...fadeUp}
-                transition={{ delay: 0.35, duration: 0.7 }}
-                className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-[#3484A5] to-[#2CA792] mb-4 shadow-lg shadow-[#3484A5]/30"
-              >
-                <UserPlus size={31} className="text-white" />
-              </motion.div>
-
-              <motion.h2
-                {...fadeUp}
-                transition={{ delay: 0.45, duration: 0.7 }}
-                className="text-3xl sm:text-4xl font-black text-white mb-3 tracking-tight"
-              >
+            <div className="mb-6 text-center">
+              <h2 className="text-2xl sm:text-3xl font-black text-white mb-2 tracking-tight">
                 Registro Ciudadano
-              </motion.h2>
-
-              <motion.p
-                {...fadeUp}
-                transition={{ delay: 0.55, duration: 0.7 }}
-                className="text-[#DDEEF5]/70 font-medium leading-relaxed"
-              >
-                Completa tus datos para crear tu cuenta en SIRACOM.
-              </motion.p>
+              </h2>
+            </div>
+            
+            {/* Stepper Visual */}
+            <div className="flex items-center justify-center gap-2 mb-8">
+              {[1, 2, 3].map((s) => (
+                <div key={s} className="flex items-center">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${step === s ? 'bg-[#2CA792] text-white shadow-[0_0_15px_rgba(44,167,146,0.5)]' : step > s ? 'bg-[#3484A5] text-white' : 'bg-white/10 text-white/40'}`}>
+                    {step > s ? <CheckCircle2 size={16} /> : s}
+                  </div>
+                  {s < 3 && (
+                    <div className={`w-8 sm:w-12 h-px mx-1 ${step > s ? 'bg-[#3484A5]' : 'bg-white/10'}`} />
+                  )}
+                </div>
+              ))}
+              <div className="ml-2 text-white/50 text-xs font-bold uppercase tracking-wider">
+                Paso {step} de 3
+              </div>
             </div>
 
             {error && (
@@ -405,264 +515,302 @@ export default function Register() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.6, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Nombres
-                  </label>
-                  <input
-                    type="text"
-                    name="first_name"
-                    required
-                    onChange={handleChange}
-                    value={formData.first_name}
-                    placeholder="Tus nombres"
-                    className="w-full px-5 py-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
-                  />
-                </motion.div>
+              
+              {/* Paso 1: Datos Personales */}
+              {step === 1 && (
+                <motion.div key="step1" {...fadeUp} transition={{ duration: 0.4 }} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Nombres</label>
+                      <input
+                        type="text"
+                        name="first_name"
+                        onChange={handleChange}
+                        value={formData.first_name}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.first_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                      />
+                      {fieldErrors.first_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.first_name}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Apellidos</label>
+                      <input
+                        type="text"
+                        name="last_name"
+                        onChange={handleChange}
+                        value={formData.last_name}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.last_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                      />
+                      {fieldErrors.last_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.last_name}</p>}
+                    </div>
+                  </div>
 
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.65, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Apellidos
-                  </label>
-                  <input
-                    type="text"
-                    name="last_name"
-                    required
-                    onChange={handleChange}
-                    value={formData.last_name}
-                    placeholder="Tus apellidos"
-                    className="w-full px-5 py-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
-                  />
-                </motion.div>
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">DNI</label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          name="identity_document"
+                          inputMode="numeric"
+                          onChange={handleChange}
+                          value={formData.identity_document}
+                          className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-xs font-bold">
+                          {formData.identity_document.length}/8
+                        </span>
+                      </div>
+                      {fieldErrors.identity_document && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.identity_document}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Fecha de Nacimiento</label>
+                      <input
+                        type="date"
+                        name="birth_date"
+                        max={maxDate}
+                        onChange={handleChange}
+                        value={formData.birth_date}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.birth_date ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert`}
+                      />
+                      {fieldErrors.birth_date && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.birth_date}</p>}
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.7, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Documento de Identidad
-                  </label>
-                  <div className="relative">
+                  <div>
+                    <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Sexo</label>
+                    <div className="relative">
+                      <select
+                        name="gender"
+                        onChange={handleChange}
+                        value={formData.gender}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.gender ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold appearance-none`}
+                      >
+                        <option value="" className="bg-[#0B1E2A]">Seleccionar</option>
+                        <option value="M" className="bg-[#0B1E2A]">Masculino</option>
+                        <option value="F" className="bg-[#0B1E2A]">Femenino</option>
+                        <option value="O" className="bg-[#0B1E2A]">Otro</option>
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-white/50">
+                        <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                      </div>
+                    </div>
+                    {fieldErrors.gender && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.gender}</p>}
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Paso 2: Datos de Contacto */}
+              {step === 2 && (
+                <motion.div key="step2" {...fadeUp} transition={{ duration: 0.4 }} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Celular</label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          name="phone"
+                          inputMode="numeric"
+                          onChange={handleChange}
+                          value={formData.phone}
+                          className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.phone ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-xs font-bold">
+                          {formData.phone.length}/9
+                        </span>
+                      </div>
+                      {fieldErrors.phone && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.phone}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Correo Electrónico</label>
+                      <input
+                        type="email"
+                        name="email"
+                        onChange={handleChange}
+                        value={formData.email}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                      />
+                      {fieldErrors.email && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.email}</p>}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Dirección Domiciliaria</label>
                     <input
                       type="text"
-                      name="identity_document"
-                      required
-                      inputMode="numeric"
-                      maxLength={8}
+                      name="address"
                       onChange={handleChange}
-                      value={formData.identity_document}
-                      placeholder="Ingresa tu DNI"
-                      className="w-full px-5 py-4 pr-16 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
+                      value={formData.address}
+                      placeholder="Ej: Av. Principal 123"
+                      className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.address ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                     />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/35 text-sm font-bold">
-                      {formData.identity_document.length}/8
-                    </span>
+                    {fieldErrors.address && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.address}</p>}
                   </div>
-                </motion.div>
 
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.75, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Celular
-                  </label>
-                  <div className="relative">
+                  <div>
+                    <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Sector / Junta Vecinal</label>
                     <input
-                      type="tel"
-                      name="phone"
-                      inputMode="numeric"
-                      maxLength={9}
+                      type="text"
+                      name="sector"
                       onChange={handleChange}
-                      value={formData.phone}
-                      pattern="^9\d{8}$"
-                      title="Debe empezar con 9 y tener 9 dígitos"
-                      placeholder="Numero de contacto"
-                      className="w-full px-5 py-4 pr-16 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
+                      value={formData.sector}
+                      placeholder="Ej: Larapa, Santa Rosa..."
+                      className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.sector ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                     />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/35 text-sm font-bold">
-                      {formData.phone.length}/9
-                    </span>
+                    {fieldErrors.sector && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.sector}</p>}
                   </div>
                 </motion.div>
-              </div>
+              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.8, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Correo Electronico
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    onChange={handleChange}
-                    value={formData.email}
-                    placeholder="ejemplo@gmail.com"
-                    className="w-full px-5 py-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
-                  />
-                </motion.div>
+              {/* Paso 3: Seguridad de tu Cuenta */}
+              {step === 3 && (
+                <motion.div key="step3" {...fadeUp} transition={{ duration: 0.4 }} className="space-y-4">
+                  
+                  <div className={`p-3 bg-white/5 rounded-2xl border ${fieldErrors.security_questions ? 'border-red-400/50' : 'border-white/10'}`}>
+                    <p className="text-[#DDEEF5]/85 font-bold mb-3 text-sm flex items-center gap-2">
+                      <Shield size={16} className="text-[#2CA792]" />
+                      Preguntas de Seguridad
+                    </p>
+                    
+                    {formData.security_questions.map((q, index) => (
+                      <div key={index} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <div>
+                          <label className="block text-xs font-bold text-[#DDEEF5]/85 mb-1">
+                            Pregunta {index + 1}
+                          </label>
+                          <div className="relative">
+                            <select
+                              value={q.question_id}
+                              onChange={(e) => handleSecurityQuestionChange(index, 'question_id', e.target.value)}
+                              className={`w-full px-3 py-2 bg-white/5 backdrop-blur-md border ${fieldErrors.security_questions && !q.question_id ? 'border-red-400' : 'border-white/10'} rounded-xl text-white focus:outline-none focus:border-[#2CA792] focus:ring-2 focus:ring-[#2CA792]/20 transition-all font-semibold appearance-none text-xs`}
+                            >
+                              <option value="" className="bg-[#0B1E2A]">Selecciona...</option>
+                              {MOCK_SECURITY_QUESTIONS.map(mq => {
+                                const isSelectedByOther = formData.security_questions.some((sq, i) => i !== index && sq.question_id === mq.id);
+                                return (
+                                  <option key={mq.id} value={mq.id} disabled={isSelectedByOther} className="bg-[#0B1E2A]">
+                                    {mq.text}
+                                  </option>
+                                )
+                              })}
+                            </select>
+                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-white/50">
+                              <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                            </div>
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#DDEEF5]/85 mb-1">
+                            Respuesta
+                          </label>
+                          <input
+                            type="text"
+                            value={q.answer}
+                            onChange={(e) => handleSecurityQuestionChange(index, 'answer', e.target.value)}
+                            placeholder="Tu respuesta"
+                            className={`w-full px-3 py-2 bg-white/5 backdrop-blur-md border ${fieldErrors.security_questions && !q.answer.trim() ? 'border-red-400' : 'border-white/10'} rounded-xl text-white focus:outline-none focus:border-[#2CA792] focus:ring-2 focus:ring-[#2CA792]/20 transition-all font-semibold text-xs`}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    {fieldErrors.security_questions && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.security_questions}</p>}
+                  </div>
 
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.85, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Sector / Junta Vecinal
-                  </label>
-                  <input
-                    type="text"
-                    name="sector"
-                    onChange={handleChange}
-                    value={formData.sector}
-                    placeholder="Ej: San Jeronimo"
-                    className="w-full px-5 py-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
-                  />
-                </motion.div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.9, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Contrasena
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      name="password"
-                      required
-                      minLength={8}
-                      onChange={handleChange}
-                      value={formData.password}
-                      placeholder="Minimo 8 caracteres"
-                      className="w-full px-5 py-4 pr-14 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-medium"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((current) => !current)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white/45 hover:text-white/80 transition-colors"
-                      aria-label={
-                        showPassword
-                          ? 'Ocultar contrasena'
-                          : 'Mostrar contrasena'
-                      }
-                    >
-                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                    </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Contraseña</label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          name="password"
+                          onChange={handleChange}
+                          value={formData.password}
+                          className={`w-full px-4 py-2.5 pr-10 bg-white/5 backdrop-blur-md border ${fieldErrors.password ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-white/45 hover:text-white transition-colors"
+                        >
+                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                      
+                      <div className="mt-2 flex gap-1">
+                        {[1, 2, 3, 4].map(s => (
+                          <div 
+                            key={s} 
+                            className={`h-1 flex-1 rounded-full transition-colors duration-500 ${calculatePasswordStrength(formData.password) >= s ? getStrengthColor(calculatePasswordStrength(formData.password)) : 'bg-white/10'}`} 
+                          />
+                        ))}
+                      </div>
+                      <p className={`text-[10px] font-bold mt-1 text-right transition-colors ${getStrengthColor(calculatePasswordStrength(formData.password)).replace('bg-', 'text-')}`}>
+                        {getStrengthLabel(calculatePasswordStrength(formData.password))}
+                      </p>
+                      
+                      {fieldErrors.password && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.password}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Confirmar</label>
+                      <div className="relative">
+                        <input
+                          type={showPasswordConfirmation ? 'text' : 'password'}
+                          name="password_confirmation"
+                          onChange={handleChange}
+                          value={formData.password_confirmation}
+                          className={`w-full px-4 py-2.5 pr-10 bg-white/5 backdrop-blur-md border ${fieldErrors.password_confirmation ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPasswordConfirmation(!showPasswordConfirmation)}
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-white/45 hover:text-white transition-colors"
+                        >
+                          {showPasswordConfirmation ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                      {fieldErrors.password_confirmation && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.password_confirmation}</p>}
+                    </div>
                   </div>
                 </motion.div>
+              )}
 
-                <motion.div
-                  {...fadeUp}
-                  transition={{ delay: 0.95, duration: 0.7 }}
-                >
-                  <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-2">
-                    Confirmar Contrasena
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPasswordConfirmation ? 'text' : 'password'}
-                      name="password_confirmation"
-                      required
-                      minLength={8}
-                      onChange={handleChange}
-                      value={formData.password_confirmation}
-                      placeholder="Repite tu contrasena"
-                      className="w-full px-5 py-4 pr-14 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-medium"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPasswordConfirmation((current) => !current)
-                      }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white/45 hover:text-white/80 transition-colors"
-                      aria-label={
-                        showPasswordConfirmation
-                          ? 'Ocultar confirmacion'
-                          : 'Mostrar confirmacion'
-                      }
-                    >
-                      {showPasswordConfirmation ? (
-                        <EyeOff size={20} />
-                      ) : (
-                        <Eye size={20} />
-                      )}
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
-
-              <motion.button
-                {...fadeUp}
-                transition={{ delay: 1, duration: 0.7 }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-gradient-to-r from-[#3484A5] to-[#2CA792] hover:from-[#2F7695] hover:to-[#26917E] text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-[0_10px_30px_rgba(52,132,165,0.35)] hover:shadow-[0_12px_40px_rgba(52,132,165,0.45)] flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group mt-2"
-              >
-                {isLoading ? (
-                  <>
-                    <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Registrando...
-                  </>
-                ) : (
-                  <>
-                    Crear mi cuenta
-                    <ArrowRight
-                      size={20}
-                      className="group-hover:translate-x-1 transition-transform"
-                    />
-                  </>
+              {/* Botones de Navegación */}
+              <div className="flex gap-3 pt-6 mt-6 border-t border-white/10">
+                {step > 1 && (
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    className="flex-[1] bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold py-3.5 px-4 rounded-2xl transition-all flex justify-center items-center gap-2"
+                  >
+                    <ArrowLeft size={18} />
+                    <span className="hidden sm:inline">Anterior</span>
+                  </button>
                 )}
-              </motion.button>
+                
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className={`flex-[2] bg-gradient-to-r from-[#3484A5] to-[#2CA792] hover:from-[#2F7695] hover:to-[#26917E] text-white font-bold py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed ${Object.keys(fieldErrors).length > 0 ? 'opacity-70 shadow-none' : 'shadow-[0_10px_30px_rgba(52,132,165,0.35)] hover:shadow-[0_12px_40px_rgba(52,132,165,0.45)]'}`}
+                >
+                  {isLoading ? (
+                    <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Creando...</>
+                  ) : step < 3 ? (
+                    <>Siguiente <ArrowRight size={18} /></>
+                  ) : (
+                    <>Crear mi cuenta <ArrowRight size={18} /></>
+                  )}
+                </button>
+              </div>
             </form>
 
-            <div className="flex items-center gap-4 my-6">
-              <div className="flex-1 h-px bg-white/10" />
-              <span className="text-white/35 text-sm font-bold">o</span>
-              <div className="flex-1 h-px bg-white/10" />
-            </div>
-
-            <motion.div
-              {...fadeUp}
-              transition={{ delay: 1.08, duration: 0.7 }}
-              className="text-center"
-            >
-              <p className="text-white/70 font-medium">
+            <div className="text-center mt-6">
+              <p className="text-[#DDEEF5]/60 text-sm font-medium">
                 ¿Ya tienes una cuenta?{' '}
-                <Link
-                  to="/login"
-                  className="text-[#F0C84F] font-bold hover:text-[#FFD76A] hover:underline transition-all"
-                >
-                  Inicia sesion
+                <Link to="/login" className="text-[#2CA792] font-bold hover:underline">
+                  Inicia Sesión
                 </Link>
               </p>
-            </motion.div>
+            </div>
           </div>
-
-          <motion.p
-            {...fadeUp}
-            transition={{ delay: 1.15, duration: 0.7 }}
-            className="text-center text-white/35 text-xs mt-6 font-medium"
-          >
-            SIRACOM - Municipalidad. Registro ciudadano seguro.
-          </motion.p>
         </motion.div>
       </div>
     </div>

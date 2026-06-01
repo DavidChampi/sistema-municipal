@@ -23,7 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // SEC-09: Security headers for all API responses
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->api(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\CheckUserStatus::class,
+        ]);
     })
     ->booting(function () {
         // SEC-04: Rate limiters for auth endpoints

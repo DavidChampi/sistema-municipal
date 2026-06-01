@@ -111,7 +111,7 @@ export default function Login() {
   ];
 
   return (
-    <div className="h-screen w-full flex flex-col lg:flex-row bg-[#0B1E2A] overflow-hidden">
+    <div className="h-screen flex flex-col lg:flex-row overflow-hidden bg-[#0B1E2A]">
       {/* LEFT PANEL */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -299,7 +299,7 @@ export default function Login() {
       </motion.div>
 
       {/* RIGHT PANEL */}
-      <div className="w-full lg:w-[45%] h-full relative flex flex-col overflow-hidden bg-[#0B1E2A]">
+      <div className="w-full lg:w-[45%] relative flex items-center justify-center overflow-hidden h-full bg-[#0B1E2A]">
         {/* Fixed Background for smooth scrolling */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <img
@@ -318,18 +318,18 @@ export default function Login() {
           <motion.div
             {...fadeUp}
             transition={{ duration: 0.8, delay: 0.15 }}
-            className="w-full max-w-[380px] shrink-0"
+            className="relative z-10 w-full max-w-xl mx-5 my-2"
           >
-            <div className="bg-white/[0.06] backdrop-blur-2xl rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-6 sm:p-8">
+            <div className="bg-white/[0.06] backdrop-blur-2xl rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-6 sm:p-8">
               <motion.div
                 {...fadeUp}
                 transition={{ delay: 0.25, duration: 0.7 }}
-                className="flex justify-center mb-5"
+                className="flex justify-center mb-4"
               >
                 <img
                   src={logoMunicipalidad}
                   alt="Municipalidad"
-                  className="w-[130px] sm:w-[150px] h-auto object-contain"
+                  className="w-[120px] h-auto object-contain"
                 />
               </motion.div>
 
@@ -337,15 +337,15 @@ export default function Login() {
                 <motion.div
                   {...fadeUp}
                   transition={{ delay: 0.35, duration: 0.7 }}
-                  className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#3484A5] to-[#2CA792] mb-3 shadow-lg shadow-[#3484A5]/30"
+                  className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#3484A5] to-[#2CA792] mb-3 shadow-lg shadow-[#3484A5]/30"
                 >
-                  <Shield size={22} className="text-white" />
+                  <Shield size={26} className="text-white" />
                 </motion.div>
 
                 <motion.h2
                   {...fadeUp}
                   transition={{ delay: 0.45, duration: 0.7 }}
-                  className="text-2xl sm:text-3xl font-black text-white mb-2 tracking-tight"
+                  className="text-3xl sm:text-4xl font-black text-white mb-2 tracking-tight"
                 >
                   Bienvenido
                 </motion.h2>
@@ -353,9 +353,9 @@ export default function Login() {
                 <motion.p
                   {...fadeUp}
                   transition={{ delay: 0.55, duration: 0.7 }}
-                  className="text-[#DDEEF5]/70 text-xs sm:text-sm font-medium leading-relaxed"
+                  className="text-[#DDEEF5]/70 font-medium leading-relaxed"
                 >
-                  Ingresa tus credenciales para acceder al portal ciudadano.
+                  Inicia sesion para continuar en SIRACOM.
                 </motion.p>
               </div>
 
@@ -391,7 +391,7 @@ export default function Login() {
                       inputMode="numeric"
                       maxLength={8}
                       placeholder="Ingresa tu DNI"
-                      className="w-full px-4 py-3 pr-14 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl text-white text-sm sm:text-base tracking-wide placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
+                      className="w-full px-5 py-3.5 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl text-white text-sm sm:text-base tracking-wide placeholder:text-white/35 focus:outline-none focus:border-[#2CA792] focus:ring-4 focus:ring-[#2CA792]/20 transition-all font-semibold"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-xs font-bold">
                       {identifier.length}/8
@@ -438,12 +438,12 @@ export default function Login() {
 
                 <motion.button
                   {...fadeUp}
-                  transition={{ delay: 0.85, duration: 0.7 }}
+                  transition={{ delay: 0.9, duration: 0.7 }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-[#3484A5] to-[#2CA792] hover:from-[#2F7695] hover:to-[#26917E] text-white font-bold py-3 px-6 rounded-xl transition-all shadow-[0_8px_25px_rgba(52,132,165,0.30)] hover:shadow-[0_10px_30px_rgba(52,132,165,0.40)] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed group text-sm"
+                  className="w-full bg-gradient-to-r from-[#3484A5] to-[#2CA792] hover:from-[#2F7695] hover:to-[#26917E] text-white font-bold py-3.5 px-6 rounded-2xl transition-all shadow-[0_10px_30px_rgba(52,132,165,0.35)] hover:shadow-[0_12px_40px_rgba(52,132,165,0.45)] flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group mt-2"
                 >
                   {isLoading ? (
                     <>
@@ -460,11 +460,24 @@ export default function Login() {
                     </>
                   )}
                 </motion.button>
+
+                <motion.div
+                  {...fadeUp}
+                  transition={{ delay: 0.95, duration: 0.7 }}
+                  className="text-center mt-3"
+                >
+                  <Link 
+                    to="/forgot-password" 
+                    className="text-[#DDEEF5]/60 hover:text-white text-xs font-semibold transition-colors"
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </Link>
+                </motion.div>
               </form>
 
-              <div className="flex items-center gap-4 my-5">
+              <div className="flex items-center gap-4 my-6">
                 <div className="flex-1 h-px bg-white/10" />
-                <span className="text-white/35 text-xs font-bold">o</span>
+                <span className="text-white/35 text-sm font-bold">o</span>
                 <div className="flex-1 h-px bg-white/10" />
               </div>
 

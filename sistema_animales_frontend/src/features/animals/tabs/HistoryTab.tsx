@@ -3,7 +3,7 @@ import { animalService } from '../services';
 import type { AnimalHistory } from '../types';
 import LoadingSpinner from '../../../shared/components/LoadingSpinner';
 import EmptyState from '../../../shared/components/EmptyState';
-import { Clock, Info, User, Activity, FileText, Heart, Syringe, Stethoscope } from 'lucide-react';
+import { Clock, Info, User, Activity, FileText, Heart, Syringe, Stethoscope, CalendarHeart } from 'lucide-react';
 
 const typeConfig: Record<string, { label: string, color: string, bg: string, icon: any }> = {
   DATA: { label: 'Datos', color: 'text-indigo-600', bg: 'bg-indigo-50', icon: FileText },
@@ -22,11 +22,7 @@ export default function HistoryTab({ animalId }: { animalId: number }) {
     animalService.history(animalId)
       .then(r => {
         const allHistory = Array.isArray(r.data) ? r.data : r.data.data || [];
-        // Filtramos las asistencias generales a campañas para que solo salgan en 'Atención Mascota'
-        const filteredHistory = allHistory.filter(h => 
-          !(h.change_type === 'DATA' && h.description.startsWith('Asistió a la campaña:'))
-        );
-        setHistory(filteredHistory);
+        setHistory(allHistory);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -39,7 +35,12 @@ export default function HistoryTab({ animalId }: { animalId: number }) {
     <div className="bg-white rounded-2xl border border-slate-100 p-4 md:p-5 shadow-sm">
       <div className="relative border-l-2 border-slate-100 ml-3 space-y-2 pb-2">
         {history.map(h => {
-          const config = typeConfig[h.change_type] || { label: h.change_type, color: 'text-slate-600', bg: 'bg-slate-50', icon: Info };
+          let config = typeConfig[h.change_type] || { label: h.change_type, color: 'text-slate-600', bg: 'bg-slate-50', icon: Info };
+          
+          if (h.change_type === 'DATA' && h.description.startsWith('Asistió a la campaña:')) {
+            config = { label: 'Campaña', color: 'text-violet-600', bg: 'bg-violet-50', icon: CalendarHeart };
+          }
+          
           const Icon = config.icon;
           
           return (

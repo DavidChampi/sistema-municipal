@@ -85,7 +85,10 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         Gate::authorize('update', $user);
-        $data = $request->validate([
+        
+        $isSelfUpdate = auth()->id() === $user->id;
+
+        $rules = [
             'first_name'  => 'sometimes|string|max:100',
             'last_name'   => 'sometimes|string|max:100',
             'birth_date'  => 'nullable|date',
@@ -96,9 +99,28 @@ class UserController extends Controller
             'email'       => ['nullable','email', Rule::unique('users')->ignore($user->id)],
             'username'    => ['nullable','string','max:50', Rule::unique('users')->ignore($user->id), 'regex:/^[a-z]+\.[a-z]+$/'],
             'identity_document' => ['sometimes','string','max:20', Rule::unique('users')->ignore($user->id)],
-        ], [
+            'password'          => 'sometimes|string|min:6|confirmed',
+        ];
+
+        if ($isSelfUpdate) {
+            $rules['current_password'] = 'required|string';
+        }
+
+        $data = $request->validate($rules, [
             'username.regex' => 'El usuario debe tener el formato inicial.apellido (ejemplo: j.mamani) en minúsculas.',
         ]);
+
+        if ($isSelfUpdate) {
+            // Verificar la contraseña actual antes de permitir cualquier cambio
+            if (!Hash::check($data['current_password'], $user->password)) {
+                return response()->json(['message' => 'La contraseña actual es incorrecta.'], 403);
+            }
+            unset($data['current_password']);
+        }
+
+        if (isset($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        }
 
         $user->update($data);
 

@@ -120,4 +120,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Comment::class);
     }
+
+    public function securityQuestions(): HasMany
+    {
+        return $this->hasMany(UserSecurityQuestion::class);
+    }
 }

@@ -200,8 +200,7 @@ export default function AnimalDetail() {
 
   const isCitizen = basePath === '/app';
 
-  const { hasRole } = useAuth();
-
+  const { user, hasRole } = useAuth();
   const isAdmin = hasRole('ADMIN');
 
   const [animal, setAnimal] =
@@ -240,12 +239,22 @@ export default function AnimalDetail() {
 
   const [adoptionForm, setAdoptionForm] =
     useState({
-      content: '',
+      reason: '',
+      description: '',
+      requirements: '',
       contact: '',
     });
 
   const [isSubmitting, setIsSubmitting] =
     useState(false);
+
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const [statusForm, setStatusForm] = useState({
+    status: 'ACTIVE',
+    death_date: '',
+    death_reason: '',
+    password: '',
+  });
 
   // ---------------------------------------------------------------
   // FETCH
@@ -334,6 +343,11 @@ export default function AnimalDetail() {
         allow_comments: true,
       });
 
+      await animalService.updateStatus(
+        animal!.id,
+        'LOST'
+      );
+
       setShowLostModal(false);
 
       setLostForm({
@@ -384,11 +398,7 @@ export default function AnimalDetail() {
 
         title: `En Adopción: ${animal?.name}`,
 
-        content:
-          adoptionForm.content +
-          (adoptionForm.contact
-            ? `\n\nContacto: ${adoptionForm.contact}`
-            : ''),
+        content: `**Motivo de Adopción:** ${adoptionForm.reason}\n\n**Descripción del Animal:** ${adoptionForm.description}\n\n**Requisitos o Condiciones:** ${adoptionForm.requirements}\n\n**Datos de Contacto:** ${adoptionForm.contact}`,
 
         photos: animal?.cover_photo
           ? [animal.cover_photo.url]
@@ -407,7 +417,9 @@ export default function AnimalDetail() {
       setShowAdoptionModal(false);
 
       setAdoptionForm({
-        content: '',
+        reason: '',
+        description: '',
+        requirements: '',
         contact: '',
       });
 
@@ -420,6 +432,29 @@ export default function AnimalDetail() {
       alert(
         'Error al publicar adopción.'
       );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleUpdateStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      await animalService.updateStatus(
+        animal!.id,
+        statusForm.status,
+        {
+          death_date: statusForm.status === 'DECEASED' ? statusForm.death_date : undefined,
+          death_reason: statusForm.status === 'DECEASED' ? statusForm.death_reason : undefined,
+          password: statusForm.status === 'DECEASED' ? statusForm.password : undefined,
+        }
+      );
+      setShowStatusModal(false);
+      fetchAnimal();
+      alert('Estado del animal actualizado correctamente.');
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Error al actualizar el estado.');
     } finally {
       setIsSubmitting(false);
     }
@@ -482,6 +517,8 @@ export default function AnimalDetail() {
   const currentStatus =
     statusConfig[animal.status] ||
     statusConfig.ACTIVE;
+
+  const isOwner = Boolean(user && (animal.user_id === user.id || animal.owner?.id === user.id));
 
   const photoUrl =
     animal.cover_photo?.url ||
@@ -706,6 +743,26 @@ export default function AnimalDetail() {
                       Editar
                     </motion.button>
 
+                    <motion.button
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => {
+                        setStatusForm({
+                          status: animal.status,
+                          death_date: animal.death_date || '',
+                          death_reason: animal.death_reason || '',
+                          password: '',
+                        });
+                        setShowStatusModal(true);
+                      }}
+                      className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold shadow-sm hover:bg-slate-50 transition"
+                      disabled={isCitizen && animal.status === 'DECEASED'}
+                      title={isCitizen && animal.status === 'DECEASED' ? 'No se puede modificar un animal fallecido' : ''}
+                    >
+                      <Info size={18} />
+                      Cambiar Estado
+                    </motion.button>
+
                     {isAdmin && (
                       <motion.button
                         whileHover={{
@@ -862,11 +919,8 @@ export default function AnimalDetail() {
             />
           )}
 
-          {activeTab ===
-            'medical' && (
-            <MedicalTab
-              animalId={animal.id}
-            />
+          {activeTab === 'medical' && (
+            <MedicalTab animalId={animal.id} isOwner={isOwner} />
           )}
 
           {activeTab ===
@@ -1089,49 +1143,62 @@ export default function AnimalDetail() {
               </p>
             </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Descripcion para la publicacion *
-              </label>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Motivo de adopción *
+                </label>
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
+                  required
+                  placeholder="Ej. Falta de espacio, rescate temporal..."
+                  value={adoptionForm.reason}
+                  onChange={(e) => setAdoptionForm({ ...adoptionForm, reason: e.target.value })}
+                />
+              </div>
 
-              <textarea
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
-                rows={4}
-                required
-                placeholder="Cuenta su personalidad, cuidados y el tipo de hogar que necesita..."
-                value={
-                  adoptionForm.content
-                }
-                onChange={(e) =>
-                  setAdoptionForm({
-                    ...adoptionForm,
-                    content:
-                      e.target.value,
-                  })
-                }
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Descripción del animal *
+                </label>
+                <textarea
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
+                  rows={3}
+                  required
+                  placeholder="Cuenta su personalidad, nivel de energia..."
+                  value={adoptionForm.description}
+                  onChange={(e) => setAdoptionForm({ ...adoptionForm, description: e.target.value })}
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Contacto
-              </label>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Requisitos o condiciones *
+                </label>
+                <textarea
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
+                  rows={2}
+                  required
+                  placeholder="Ej. Casa con patio cerrado, familia sin otros perros..."
+                  value={adoptionForm.requirements}
+                  onChange={(e) => setAdoptionForm({ ...adoptionForm, requirements: e.target.value })}
+                />
+              </div>
 
-              <input
-                type="text"
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
-                placeholder="Telefono o correo"
-                value={
-                  adoptionForm.contact
-                }
-                onChange={(e) =>
-                  setAdoptionForm({
-                    ...adoptionForm,
-                    contact:
-                      e.target.value,
-                  })
-                }
-              />
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Datos de contacto *
+                </label>
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
+                  placeholder="Telefono, WhatsApp o correo electronico"
+                  required
+                  value={adoptionForm.contact}
+                  onChange={(e) => setAdoptionForm({ ...adoptionForm, contact: e.target.value })}
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
@@ -1159,6 +1226,94 @@ export default function AnimalDetail() {
             </div>
           </form>
         </Modal>
+
+        {/* STATUS MODAL */}
+        <Modal
+          isOpen={showStatusModal}
+          onClose={() => setShowStatusModal(false)}
+          title={`Cambiar Estado de ${animal.name}`}
+          size="sm"
+        >
+          <form onSubmit={handleUpdateStatus} className="space-y-5 py-2">
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">Estado del animal</label>
+              <select
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
+                value={statusForm.status}
+                onChange={(e) => setStatusForm({ ...statusForm, status: e.target.value })}
+                required
+              >
+                <option value="ACTIVE">Activo / Encontrado</option>
+                <option value="LOST">Perdido</option>
+                <option value="FOR_ADOPTION">En Adopcion</option>
+                <option value="DECEASED">Fallecido</option>
+              </select>
+            </div>
+
+            {statusForm.status === 'DECEASED' && (
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl bg-red-50 border border-red-200">
+                  <p className="text-sm font-bold text-red-800 mb-1 flex items-center gap-2">
+                    <AlertTriangle size={16} /> ¡Accion Irreversible!
+                  </p>
+                  <p className="text-xs text-red-700/90 font-medium">
+                    Al marcar a tu mascota como fallecida, el sistema bloqueara permanentemente el cambio de estado de este expediente. Ya no podras hacer nuevas publicaciones sobre esta mascota ni modificar su condicion.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">Fecha de fallecimiento</label>
+                  <input
+                    type="date"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
+                    value={statusForm.death_date}
+                    onChange={(e) => setStatusForm({ ...statusForm, death_date: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">Motivo o causa</label>
+                  <textarea
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[#3484A5]/40 focus:border-[#3484A5]"
+                    rows={3}
+                    placeholder="Detalles sobre el fallecimiento..."
+                    value={statusForm.death_reason}
+                    onChange={(e) => setStatusForm({ ...statusForm, death_reason: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">Contraseña actual *</label>
+                  <input
+                    type="password"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-red-400 focus:border-red-500"
+                    placeholder="Ingresa tu contraseña por seguridad"
+                    value={statusForm.password}
+                    onChange={(e) => setStatusForm({ ...statusForm, password: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-medium hover:bg-slate-100 transition"
+                onClick={() => setShowStatusModal(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-5 py-2.5 rounded-xl bg-[#3484A5] text-white font-semibold shadow-lg hover:bg-[#2a6a85] transition disabled:opacity-50"
+              >
+                {isSubmitting ? 'Guardando...' : 'Guardar Estado'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+
       </div>
     </div>
   );

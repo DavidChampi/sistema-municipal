@@ -88,19 +88,37 @@ class AnimalController extends Controller
     public function updateStatus(Request $request, Animal $animal)
     {
         Gate::authorize('updateStatus', $animal);
+
+        $previous = $animal->status;
+
+        // Prevent citizens from changing the status of a deceased animal
+        if ($previous === 'DECEASED' && $request->user()->hasRole('CITIZEN')) {
+            abort(403, 'No se puede modificar el estado de un animal fallecido.');
+        }
         $request->validate([
             'status'       => ['required', Rule::in(['ACTIVE','LOST','FOR_ADOPTION','DECEASED'])],
             'death_date'   => 'required_if:status,DECEASED|nullable|date',
             'death_reason' => 'nullable|string',
+            'password'     => 'required_if:status,DECEASED',
         ]);
 
-        $previous = $animal->status;
+        if ($request->status === 'DECEASED') {
+            if (!\Illuminate\Support\Facades\Hash::check($request->password, $request->user()->password)) {
+                return response()->json(['message' => 'La contraseña ingresada es incorrecta.'], 403);
+            }
+        }
 
         $animal->update([
             'status'       => $request->status,
             'death_date'   => $request->death_date,
             'death_reason' => $request->death_reason,
         ]);
+
+        if ($request->status === 'ACTIVE') {
+            \App\Models\LostNotice::where('animal_id', $animal->id)
+                ->where('status', 'ACTIVE')
+                ->update(['status' => 'FOUND']);
+        }
 
         AnimalHistory::create([
             'animal_id'     => $animal->id,

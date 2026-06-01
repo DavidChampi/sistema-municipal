@@ -1,4 +1,4 @@
-import type { User } from '../../types/auth';
+export type { User } from '../../types/auth';
 
 export interface UserFilters {
   search?: string;

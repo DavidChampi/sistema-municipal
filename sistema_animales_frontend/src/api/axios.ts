@@ -27,6 +27,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Check if account was suspended or inactive
+    if (error.response?.status === 403 && (error.response?.data?.code === 'ACCOUNT_SUSPENDED' || error.response?.data?.code === 'ACCOUNT_INACTIVE')) {
+      sessionStorage.removeItem('token');
+      alert(error.response.data.message);
+      window.location.href = '/login';
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401) {
       sessionStorage.removeItem('token');
       // Only redirect if not already on login page

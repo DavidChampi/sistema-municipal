@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -15,30 +16,51 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $data = $request->validate([
-            'first_name'        => 'required|string|max:100',
-            'last_name'         => 'required|string|max:100',
-            'identity_document' => 'required|string|max:20|unique:users',
-            'birth_date'        => 'nullable|date|before:today',
-            'gender'            => ['nullable', Rule::in(['M', 'F', 'O'])],
-            'phone'             => ['nullable', 'string', 'regex:/^9[0-9]{8}$/'],
-            'email'             => 'nullable|email|max:150|unique:users',
-            'address'           => 'nullable|string|max:255',
-            'sector'            => 'nullable|string|max:100',
-            'password'          => 'required|string|min:8|confirmed',
+            'first_name'                   => 'required|string|max:100',
+            'last_name'                    => 'required|string|max:100',
+            'identity_document'            => 'required|string|max:20|unique:users',
+            'birth_date'                   => 'nullable|date|before:today',
+            'gender'                       => ['nullable', Rule::in(['M', 'F', 'O'])],
+            'phone'                        => ['nullable', 'string', 'regex:/^9[0-9]{8}$/'],
+            'email'                        => 'nullable|email|max:150|unique:users',
+            'address'                      => 'nullable|string|max:255',
+            'sector'                       => 'nullable|string|max:100',
+            'password'                     => 'required|string|min:8|confirmed',
+            'security_questions'           => 'required|array|size:3',
+            'security_questions.*.question_id' => 'required|string|max:50|distinct',
+            'security_questions.*.answer'  => 'required|string|max:255',
         ]);
 
-        $data['password'] = Hash::make($data['password']);
-        $data['status']   = 'ACTIVE';
+        DB::beginTransaction();
+        try {
+            $userData = collect($data)->except('security_questions')->toArray();
+            $userData['password'] = Hash::make($userData['password']);
+            $userData['status']   = 'ACTIVE';
 
-        $user = User::create($data);
-        $user->assignRole('CITIZEN');
+            $user = User::create($userData);
+            $user->assignRole('CITIZEN');
 
-        $token = $user->createToken('citizen-token', ['portal:citizen'])->plainTextToken;
+            foreach ($data['security_questions'] as $sq) {
+                $normalizedAnswer = strtolower(trim($sq['answer']));
+                $user->securityQuestions()->create([
+                    'question_id' => $sq['question_id'],
+                    'answer_hash' => Hash::make($normalizedAnswer),
+                ]);
+            }
 
-        return response()->json([
-            'user'  => new UserResource($user->load('roles')),
-            'token' => $token,
-        ], 201);
+            DB::commit();
+
+            $token = $user->createToken('citizen-token', ['portal:citizen'])->plainTextToken;
+
+            return response()->json([
+                'user'  => new UserResource($user->load('roles')),
+                'token' => $token,
+            ], 201);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'Error al registrar el usuario', 'error' => $e->getMessage()], 500);
+        }
     }
 
     public function loginCitizen(Request $request)
@@ -139,42 +161,86 @@ class AuthController extends Controller
         return new UserResource($request->user()->load('roles'));
     }
 
-    public function forgotPassword(Request $request)
+    public function forgotPasswordVerifyDni(Request $request)
     {
-        $request->validate(['email' => 'required|email']);
+        $request->validate(['identity_document' => 'required|string']);
 
-        // SEC-05: Never reveal whether the email exists
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('identity_document', $request->identity_document)->first();
 
-        if ($user) {
-            $token = Str::random(64);
-
-            $user->update([
-                'recovery_token'            => Hash::make($token),
-                'recovery_token_expires_at' => now()->addHour(),
-            ]);
-
-            // TODO: dispatch(new SendPasswordResetMail($user, $token));
+        if (!$user) {
+            return response()->json(['message' => 'El Documento de Identidad no está registrado en el sistema.'], 404);
         }
 
-        // Always return same response regardless of email existence
-        return response()->json(['message' => 'Si el correo está registrado, recibirás un enlace de recuperación.']);
+        $questions = $user->securityQuestions()->pluck('question_id');
+
+        if ($questions->isEmpty()) {
+            return response()->json(['message' => 'El usuario no tiene preguntas de seguridad configuradas.'], 400);
+        }
+
+        return response()->json([
+            'message' => 'Usuario encontrado.',
+            'questions' => $questions
+        ]);
+    }
+
+    public function forgotPasswordVerifyAnswers(Request $request)
+    {
+        $request->validate([
+            'identity_document' => 'required|string',
+            'answers'           => 'required|array|size:3',
+            'answers.*.question_id' => 'required|string',
+            'answers.*.answer'      => 'required|string',
+        ]);
+
+        $user = User::where('identity_document', $request->identity_document)->first();
+
+        if (!$user) {
+            return response()->json(['message' => 'El Documento de Identidad no está registrado en el sistema.'], 404);
+        }
+
+        $userQuestions = $user->securityQuestions()->get()->keyBy('question_id');
+
+        if ($userQuestions->count() !== 3) {
+            return response()->json(['message' => 'Configuración de seguridad incompleta para este usuario.'], 400);
+        }
+
+        foreach ($request->answers as $ansData) {
+            $qId = $ansData['question_id'];
+            $normalizedAns = strtolower(trim($ansData['answer']));
+
+            if (!isset($userQuestions[$qId]) || !Hash::check($normalizedAns, $userQuestions[$qId]->answer_hash)) {
+                return response()->json(['message' => 'No pudimos verificar tu identidad. Las respuestas no coinciden con nuestros registros.'], 401);
+            }
+        }
+
+        // All answers match. Generate a recovery token.
+        $token = Str::random(64);
+
+        $user->update([
+            'recovery_token'            => Hash::make($token),
+            'recovery_token_expires_at' => now()->addMinutes(15),
+        ]);
+
+        return response()->json([
+            'message' => 'Identidad verificada correctamente.',
+            'reset_token' => $token
+        ]);
     }
 
     public function resetPassword(Request $request)
     {
         $request->validate([
-            'email'    => 'required|email|exists:users,email',
+            'identity_document' => 'required|string',
             'token'    => 'required|string',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = User::where('email', $request->email)
+        $user = User::where('identity_document', $request->identity_document)
             ->where('recovery_token_expires_at', '>', now())
             ->first();
 
         if (! $user || ! Hash::check($request->token, $user->recovery_token)) {
-            return response()->json(['message' => 'Token inválido o expirado.'], 422);
+            return response()->json(['message' => 'Token inválido o expirado. Por favor, intenta el proceso de nuevo.'], 422);
         }
 
         $user->update([

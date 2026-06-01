@@ -136,7 +136,9 @@ export default function AnimalList() {
   });
   const [adoptionForm, setAdoptionForm] =
     useState({
-      content: '',
+      reason: '',
+      description: '',
+      requirements: '',
       contact: '',
     });
   const [isSubmitting, setIsSubmitting] =
@@ -246,6 +248,11 @@ export default function AnimalList() {
         allow_comments: true,
       });
 
+      await animalService.updateStatus(
+        selectedAnimal.id,
+        'LOST'
+      );
+
       setShowLostModal(false);
       setSelectedAnimal(null);
       setLostForm({
@@ -289,11 +296,7 @@ export default function AnimalList() {
       await postService.create({
         post_type_id: type.id,
         title: `En Adopcion: ${selectedAnimal.name}`,
-        content:
-          adoptionForm.content +
-          (adoptionForm.contact
-            ? `\n\nNumero de Contacto: ${adoptionForm.contact}`
-            : ''),
+        content: `**Motivo de Adopción:** ${adoptionForm.reason}\n\n**Descripción del Animal:** ${adoptionForm.description}\n\n**Requisitos o Condiciones:** ${adoptionForm.requirements}\n\n**Datos de Contacto:** ${adoptionForm.contact}`,
         photos: getAnimalPhoto(selectedAnimal)
           ? [getAnimalPhoto(selectedAnimal)]
           : [],
@@ -308,7 +311,9 @@ export default function AnimalList() {
       setShowAdoptionModal(false);
       setSelectedAnimal(null);
       setAdoptionForm({
-        content: '',
+        reason: '',
+        description: '',
+        requirements: '',
         contact: '',
       });
       fetchAnimals();
@@ -820,33 +825,63 @@ export default function AnimalList() {
                   la mascota cambiara a adopcion.
                 </div>
 
-                <textarea
-                  className="form-control"
-                  rows={4}
-                  placeholder="Motivo, cuidados y requisitos para adoptar..."
-                  required
-                  value={adoptionForm.content}
-                  onChange={(e) =>
-                    setAdoptionForm({
-                      ...adoptionForm,
-                      content: e.target.value,
-                    })
-                  }
-                />
+                <div className="space-y-4">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Motivo de adopción (Ej. Falta de espacio, rescate temporal...)"
+                    required
+                    value={adoptionForm.reason}
+                    onChange={(e) =>
+                      setAdoptionForm({
+                        ...adoptionForm,
+                        reason: e.target.value,
+                      })
+                    }
+                  />
 
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Numero de contacto"
-                  required
-                  value={adoptionForm.contact}
-                  onChange={(e) =>
-                    setAdoptionForm({
-                      ...adoptionForm,
-                      contact: e.target.value,
-                    })
-                  }
-                />
+                  <textarea
+                    className="form-control"
+                    rows={3}
+                    placeholder="Descripción del animal (Personalidad, energia...)"
+                    required
+                    value={adoptionForm.description}
+                    onChange={(e) =>
+                      setAdoptionForm({
+                        ...adoptionForm,
+                        description: e.target.value,
+                      })
+                    }
+                  />
+
+                  <textarea
+                    className="form-control"
+                    rows={2}
+                    placeholder="Requisitos o condiciones (Ej. Casa con patio cerrado...)"
+                    required
+                    value={adoptionForm.requirements}
+                    onChange={(e) =>
+                      setAdoptionForm({
+                        ...adoptionForm,
+                        requirements: e.target.value,
+                      })
+                    }
+                  />
+
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Datos de contacto (Teléfono o correo)"
+                    required
+                    value={adoptionForm.contact}
+                    onChange={(e) =>
+                      setAdoptionForm({
+                        ...adoptionForm,
+                        contact: e.target.value,
+                      })
+                    }
+                  />
+                </div>
 
                 <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
                   <button

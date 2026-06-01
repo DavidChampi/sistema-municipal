@@ -39,7 +39,8 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('register',        [AuthController::class, 'register'])->name('register')->middleware('throttle:register');
     Route::post('login/citizen',   [AuthController::class, 'loginCitizen'])->name('login.citizen')->middleware('throttle:login');
     Route::post('login/admin',     [AuthController::class, 'loginAdmin'])->name('login.admin')->middleware('throttle:login');
-    Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('password.forgot')->middleware('throttle:forgot-password');
+    Route::post('forgot-password/verify-dni', [AuthController::class, 'forgotPasswordVerifyDni'])->name('password.verify-dni')->middleware('throttle:forgot-password');
+    Route::post('forgot-password/verify-answers', [AuthController::class, 'forgotPasswordVerifyAnswers'])->name('password.verify-answers')->middleware('throttle:forgot-password');
     Route::post('reset-password',  [AuthController::class, 'resetPassword'])->name('password.reset')->middleware('throttle:forgot-password');
 
     // Requieren usuario autenticado

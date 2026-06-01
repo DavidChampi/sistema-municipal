@@ -48,7 +48,7 @@ class UserPolicy
     /** Suspender / desactivar cuenta */
     public function updateStatus(User $user, User $model): bool
     {
-        if ($user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR'])) {
+        if ($user->hasRole('COORDINATOR')) {
             return $model->hasRole('CITIZEN');
         }
         return false;
@@ -63,7 +63,7 @@ class UserPolicy
     /** Eliminar: no se elimina, se desactiva → mismo permiso que updateStatus */
     public function delete(User $user, User $model): bool
     {
-        if ($user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR'])) {
+        if ($user->hasRole('COORDINATOR')) {
             return $model->hasRole('CITIZEN');
         }
         return false;

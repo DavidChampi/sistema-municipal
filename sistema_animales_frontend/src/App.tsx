@@ -15,6 +15,7 @@ import CitizenProfile from './pages/citizen/Profile';
 const Login            = lazy(() => import('./pages/auth/Login'));
 const AdminLogin       = lazy(() => import('./pages/auth/AdminLogin'));
 const Register         = lazy(() => import('./pages/auth/Register'));
+const ForgotPassword   = lazy(() => import('./pages/auth/ForgotPassword'));
 const Dashboard        = lazy(() => import('./pages/dashboard/Dashboard'));
 const UserList         = lazy(() => import('./features/users/UserList'));
 const AnimalForm       = lazy(() => import('./features/animals/AnimalForm'));
@@ -29,6 +30,7 @@ const ReportsDashboard = lazy(() => import('./features/reports/ReportsDashboard'
 const HealthDashboard  = lazy(() => import('./features/health/HealthDashboard'));
 const Unauthorized     = lazy(() => import('./pages/errors/Unauthorized'));
 const CatalogDashboard = lazy(() => import('./features/catalogs/CatalogDashboard'));
+const LandingPage      = lazy(() => import('./pages/public/LandingPage'));
 
 const ADMIN_ROLES = ['ADMIN', 'COORDINATOR', 'VETERINARIAN', 'INSPECTOR'];
 
@@ -89,14 +91,11 @@ function App() {
           <Routes>
             {/* ═══ Public Routes ═══ */}
             <Route element={<PublicLayout />}>
+              <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/register" element={<Register />} />
-            </Route>
-
-            {/* ═══ Root → redirect by role ═══ */}
-            <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<RoleRedirect />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
 
             {/* ═══ Admin Routes ═══ */}

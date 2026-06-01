@@ -328,6 +328,7 @@ class ReportController extends Controller
                 ->when($start, fn($q) => $q->where('created_at', '>=', $start))
                 ->when($end, fn($q) => $q->where('created_at', '<=', $end))
                 ->when($species, fn($q) => $q->where('species_id', $species))
+                ->when($request->breed, fn($q) => $q->whereHas('breed', fn($rq) => $rq->where('name', 'like', '%' . $request->breed . '%')))
                 ->when($gender, fn($q) => $q->where('gender', $gender))
                 ->when($status, fn($q) => $q->where('status', $status))
                 ->get()
@@ -341,14 +342,21 @@ class ReportController extends Controller
                     'Estado' => $a->status,
                     'Propietario' => $a->owner ? ($a->owner->first_name . ' ' . $a->owner->last_name) : 'Sin registro',
                     'DNI Propietario' => $a->owner->identity_document ?? '',
-                    'Ubicacion (Sector)' => $a->owner->sector ?? 'No especificado',
                     'Fecha Registro' => $a->created_at->format('Y-m-d')
                 ]);
         } elseif ($type === 'users') {
+            $userGroup = $request->get('user_group', 'all');
+            
             $data = User::with('roles')
                 ->when($start, fn($q) => $q->where('created_at', '>=', $start))
                 ->when($end, fn($q) => $q->where('created_at', '<=', $end))
                 ->when($status, fn($q) => $q->where('status', $status))
+                ->when($userGroup === 'citizens', function($q) {
+                    $q->whereHas('roles', fn($rq) => $rq->where('name', 'CITIZEN'));
+                })
+                ->when($userGroup === 'institutional', function($q) {
+                    $q->whereHas('roles', fn($rq) => $rq->whereIn('name', ['ADMIN', 'VETERINARIAN', 'COORDINATOR', 'INSPECTOR']));
+                })
                 ->get()
                 ->map(fn($u) => [
                     'DNI' => $u->identity_document,
@@ -379,35 +387,133 @@ class ReportController extends Controller
                     'Fecha Reporte' => $a->created_at->format('Y-m-d')
                 ]);
         } elseif ($type === 'campaigns') {
-            $data = Campaign::withCount(['participants', 'participants as attended_count' => fn($q) => $q->where('attended', true)])
-                ->when($start, fn($q) => $q->where('scheduled_at', '>=', $start))
-                ->when($end, fn($q) => $q->where('scheduled_at', '<=', $end))
-                ->when($status, fn($q) => $q->where('status', $status))
-                ->get()
-                ->map(fn($c) => [
-                    'Titulo' => $c->title,
-                    'Ubicacion' => $c->location,
-                    'Fecha Programada' => \Carbon\Carbon::parse($c->scheduled_at)->format('Y-m-d H:i'),
-                    'Estado' => $c->status,
-                    'Inscritos' => $c->participants_count,
-                    'Asistencias' => $c->attended_count,
-                    'Tasa Asistencia (%)' => $c->participants_count > 0 ? round(($c->attended_count / $c->participants_count) * 100, 2) : 0
-                ]);
+            $campaignId = $request->get('campaign_id');
+            if ($campaignId) {
+                $data = \App\Models\CampaignParticipant::with(['user', 'animal.species', 'animal.breed'])
+                    ->where('campaign_id', $campaignId)
+                    ->get()
+                    ->map(fn($p) => [
+                        'DNI Propietario' => $p->user->identity_document ?? '',
+                        'Nombre Propietario' => $p->user ? ($p->user->first_name . ' ' . $p->user->last_name) : '',
+                        'Nombre Animal' => $p->animal->name ?? 'N/A',
+                        'Especie' => $p->animal->species->name ?? 'N/A',
+                        'Raza' => $p->animal->breed->name ?? 'N/A',
+                        'Asistio' => $p->attended ? 'SI' : 'NO',
+                        'Notas / Atencion' => $p->notes ?? '',
+                        'Fecha Inscripcion' => $p->created_at->format('Y-m-d H:i')
+                    ]);
+            } else {
+                $data = Campaign::withCount(['participants', 'participants as attended_count' => fn($q) => $q->where('attended', true)])
+                    ->when($start, fn($q) => $q->where('scheduled_at', '>=', $start))
+                    ->when($end, fn($q) => $q->where('scheduled_at', '<=', $end))
+                    ->when($status, fn($q) => $q->where('status', $status))
+                    ->get()
+                    ->map(fn($c) => [
+                        'Titulo' => $c->title,
+                        'Ubicacion' => $c->location,
+                        'Fecha Programada' => \Carbon\Carbon::parse($c->scheduled_at)->format('Y-m-d H:i'),
+                        'Estado' => $c->status,
+                        'Inscritos' => $c->participants_count,
+                        'Asistencias' => $c->attended_count,
+                        'Tasa Asistencia (%)' => $c->participants_count > 0 ? round(($c->attended_count / $c->participants_count) * 100, 2) : 0
+                    ]);
+            }
         } elseif ($type === 'health') {
-            $data = Vaccination::with(['animal:id,municipal_code,name', 'vaccineType'])
-                ->when($start, fn($q) => $q->where('vaccination_date', '>=', $start))
-                ->when($end, fn($q) => $q->where('vaccination_date', '<=', $end))
-                ->get()
-                ->map(fn($v) => [
-                    'Codigo Animal' => $v->animal->municipal_code ?? '',
-                    'Nombre Animal' => $v->animal->name ?? '',
-                    'Tipo Procedimiento' => 'Vacunación',
-                    'Detalle' => $v->vaccineType->name ?? 'Vacuna',
-                    'Lote' => $v->lot_number ?? '',
-                    'Fecha Aplicacion' => \Carbon\Carbon::parse($v->vaccination_date)->format('Y-m-d'),
-                    'Proxima Dosis' => $v->next_dose_at ? \Carbon\Carbon::parse($v->next_dose_at)->format('Y-m-d') : 'No requiere',
-                    'Observaciones' => $v->notes ?? ''
-                ]);
+            $healthType = $request->get('health_type', 'all');
+            $data = collect([]);
+
+            if ($healthType === 'all' || $healthType === 'vaccines') {
+                $vaccines = Vaccination::with(['animal:id,municipal_code,name', 'vaccine'])
+                    ->when($start, fn($q) => $q->where('applied_at', '>=', $start))
+                    ->when($end, fn($q) => $q->where('applied_at', '<=', $end))
+                    ->get()
+                    ->map(fn($v) => [
+                        'Codigo Animal' => $v->animal->municipal_code ?? '',
+                        'Nombre Animal' => $v->animal->name ?? '',
+                        'Tipo Procedimiento' => 'Vacunación',
+                        'Detalle' => $v->vaccine->name ?? $v->vaccine_name ?? 'Vacuna',
+                        'Fecha Aplicacion' => $v->applied_at ? \Carbon\Carbon::parse($v->applied_at)->format('Y-m-d') : '',
+                        'Proxima Dosis' => $v->next_dose_at ? \Carbon\Carbon::parse($v->next_dose_at)->format('Y-m-d') : 'No requiere',
+                        'Observaciones' => $v->notes ?? ''
+                    ]);
+                $data = $data->merge($vaccines);
+            }
+
+            if ($healthType === 'all' || $healthType === 'procedures') {
+                $procedures = \App\Models\HealthProcedure::with(['animal:id,municipal_code,name', 'procedureType'])
+                    ->when($start, fn($q) => $q->where('performed_at', '>=', $start))
+                    ->when($end, fn($q) => $q->where('performed_at', '<=', $end))
+                    ->get()
+                    ->map(fn($p) => [
+                        'Codigo Animal' => $p->animal->municipal_code ?? '',
+                        'Nombre Animal' => $p->animal->name ?? '',
+                        'Tipo Procedimiento' => 'Procedimiento Médico',
+                        'Detalle' => $p->procedureType->name ?? $p->type_detail ?? 'Procedimiento',
+                        'Fecha Aplicacion' => $p->performed_at ? \Carbon\Carbon::parse($p->performed_at)->format('Y-m-d') : '',
+                        'Proxima Dosis' => '-',
+                        'Observaciones' => trim(($p->description ?? '') . ' ' . ($p->notes ?? ''))
+                    ]);
+                $data = $data->merge($procedures);
+            }
+        } elseif ($type === 'social') {
+            $socialType = $request->get('social_type', 'user_activity');
+            
+            if ($socialType === 'user_activity') {
+                $data = \App\Models\User::withCount(['posts', 'comments'])
+                    ->addSelect([
+                        'likes_dados' => \App\Models\PostLike::selectRaw('count(*)')
+                            ->whereColumn('user_id', 'users.id'),
+                        'likes_recibidos' => \App\Models\PostLike::selectRaw('count(*)')
+                            ->join('posts', 'posts.id', '=', 'post_likes.post_id')
+                            ->whereColumn('posts.author_id', 'users.id')
+                    ])
+                    ->when($start, fn($q) => $q->where('created_at', '>=', $start))
+                    ->when($end, fn($q) => $q->where('created_at', '<=', $end))
+                    ->get()
+                    ->map(fn($u) => [
+                        'DNI' => $u->identity_document ?? 'N/A',
+                        'Nombre Usuario' => $u->first_name . ' ' . $u->last_name,
+                        'Rol' => $u->roles->first()->name ?? 'CITIZEN',
+                        'Publicaciones Creadas' => $u->posts_count,
+                        'Comentarios Realizados' => $u->comments_count,
+                        'Me Gustas (Likes) Dados' => $u->likes_dados ?? 0,
+                        'Me Gustas (Likes) Recibidos' => $u->likes_recibidos ?? 0,
+                    ]);
+            } elseif ($socialType === 'post_impact') {
+                $data = \App\Models\Post::with(['author', 'postType'])
+                    ->withCount(['comments', 'likes'])
+                    ->when($start, fn($q) => $q->where('created_at', '>=', $start))
+                    ->when($end, fn($q) => $q->where('created_at', '<=', $end))
+                    ->get()
+                    ->map(fn($p) => [
+                        'Titulo' => $p->title,
+                        'Tipo de Publicacion' => $p->postType->name ?? 'General',
+                        'Autor' => $p->author ? ($p->author->first_name . ' ' . $p->author->last_name) : 'Anónimo',
+                        'Total Comentarios' => $p->comments_count,
+                        'Total Likes' => $p->likes_count,
+                        'Estado' => $p->status,
+                        'Fecha Creacion' => $p->created_at->format('Y-m-d H:i')
+                    ]);
+            } elseif ($socialType === 'traffic') {
+                $data = \App\Models\AuditLog::selectRaw('DATE(created_at) as date')
+                    ->selectRaw('count(*) as total_logins')
+                    ->selectRaw('SUM(CASE WHEN action = "LOGIN_CITIZEN" THEN 1 ELSE 0 END) as citizen_logins')
+                    ->selectRaw('SUM(CASE WHEN action = "LOGIN_ADMIN" THEN 1 ELSE 0 END) as admin_logins')
+                    ->whereIn('action', ['LOGIN_CITIZEN', 'LOGIN_ADMIN'])
+                    ->when($start, fn($q) => $q->whereRaw('DATE(created_at) >= ?', [$start]))
+                    ->when($end, fn($q) => $q->whereRaw('DATE(created_at) <= ?', [$end]))
+                    ->groupBy('date')
+                    ->orderBy('date', 'desc')
+                    ->get()
+                    ->map(fn($l) => [
+                        'Fecha' => $l->date,
+                        'Logins Totales' => $l->total_logins,
+                        'Logins Ciudadanos' => $l->citizen_logins,
+                        'Logins Institucionales' => $l->admin_logins,
+                    ]);
+            } else {
+                $data = collect([]);
+            }
         }
 
         return response()->json(['data' => $data]);
