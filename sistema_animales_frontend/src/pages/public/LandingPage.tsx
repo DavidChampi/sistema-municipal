@@ -101,13 +101,13 @@ export default function LandingPage() {
   const fetchCampaigns = async (page: number) => {
     try {
       setLoadingCampaigns(true);
-      const res = await api.get('/campaigns', { params: { page, per_page: 6 } });
+      const res = await api.get('/campaigns', { params: { page, per_page: 2 } });
       const newCampaigns = res.data.data || res.data;
       
       if (Array.isArray(newCampaigns)) {
         if (page === 1) setCampaigns(newCampaigns);
         else setCampaigns(prev => [...prev, ...newCampaigns]);
-        setHasMoreCampaigns(newCampaigns.length === 6);
+        setHasMoreCampaigns(newCampaigns.length === 2);
       }
       setCampaignsError(false);
     } catch (err) {
@@ -320,21 +320,7 @@ export default function LandingPage() {
                 </motion.div>
               ))}
 
-              {hasMoreCampaigns && (
-                <div className="sm:col-span-2 lg:col-span-1 text-center pt-2">
-                  <button
-                    onClick={() => {
-                      const nextPage = campaignsPage + 1;
-                      setCampaignsPage(nextPage);
-                      fetchCampaigns(nextPage);
-                    }}
-                    disabled={loadingCampaigns}
-                    className="w-full px-6 py-2.5 bg-[#EAF5FA] hover:bg-[#3484A5]/15 text-[#3484A5] font-bold rounded-xl transition-colors disabled:opacity-50 text-sm"
-                  >
-                    {loadingCampaigns ? 'Cargando...' : 'Ver más campañas'}
-                  </button>
-                </div>
-              )}
+              {/* Se eliminó el botón de 'Ver más campañas' por solicitud del cliente */}
             </motion.div>
           )}
         </div>

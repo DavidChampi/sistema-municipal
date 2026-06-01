@@ -2,4 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn() => response()->json(['status' => 'ok', 'app' => config('app.name')]));
+Route::get('/', function () {
+    return view('welcome');
+});
