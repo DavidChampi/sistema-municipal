@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { notificationService } from '../features/notifications/services';
-import { 
+import {
   PawPrint, Menu, HelpCircle, LogOut, FileText, X,
-  ShieldCheck, AlertTriangle, MessageSquare, Bell, HeartHandshake, Megaphone,
+  AlertTriangle, MessageSquare, Bell, HeartHandshake, Megaphone,
   Syringe, Users, LayoutDashboard, Dog, Database
 } from 'lucide-react';
 
+
 const menuItems = [
-  { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN', 'INSPECTOR'] },
-  { name: 'Usuarios', path: '/admin/users', icon: Users, roles: ['ADMIN', 'COORDINATOR', 'INSPECTOR'] },
+  { name: 'Inicio', path: '/admin/dashboard', icon: LayoutDashboard, roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN', 'INSPECTOR'] },
+  { name: 'Usuarios', path: '/admin/users', icon: Users, roles: ['ADMIN', 'COORDINATOR', 'INSPECTOR', 'VETERINARIAN'] },
   { name: 'Catálogos y Tipos', path: '/admin/catalogs', icon: Database, roles: ['ADMIN', 'COORDINATOR'] },
   { name: 'Animales', path: '/admin/animals', icon: Dog, roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN', 'INSPECTOR'] },
   { name: 'Salud Animal', path: '/admin/health', icon: Syringe, roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN'] },
@@ -21,20 +22,6 @@ const menuItems = [
   { name: 'Notificaciones', path: '/admin/notifications', icon: Bell, roles: ['ADMIN', 'COORDINATOR'] },
   { name: 'Reportes', path: '/admin/reports', icon: FileText, roles: ['ADMIN', 'COORDINATOR'] },
 ];
-
-const sectionDescriptions: Record<string, string> = {
-  Dashboard: 'Vista general del sistema municipal.',
-  Usuarios: 'Gestión de cuentas, roles y accesos.',
-  'Catálogos y Tipos': 'Gestión de especies, razas, tipos de campaña y configuraciones.',
-  Animales: 'Registro y seguimiento de mascotas.',
-  'Salud Animal': 'Controles, vacunas y procedimientos.',
-  Adopciones: 'Solicitudes y procesos de adopción.',
-  'Campañas': 'Actividades, cupos y asistencia.',
-  Callejeros: 'Reportes y seguimiento en campo.',
-  Publicaciones: 'Comunicación y avisos ciudadanos.',
-  Notificaciones: 'Alertas y mensajes del sistema.',
-  Reportes: 'Indicadores e informes operativos.',
-};
 
 export default function AdminLayout() {
   const { user, logout, hasRole } = useAuth();
@@ -82,10 +69,6 @@ export default function AdminLayout() {
     if (path === '/admin/dashboard') return location.pathname === '/admin/dashboard';
     return location.pathname.startsWith(path);
   };
-
-  const currentSection =
-    filteredMenu.find(item => isActive(item.path)) ||
-    filteredMenu[0];
 
   const isFieldRole = hasRole('INSPECTOR') || hasRole('VETERINARIAN');
 
@@ -174,28 +157,29 @@ export default function AdminLayout() {
           <PawPrint size={20} />
           <h2 className="font-bold tracking-wider">SIRACOM</h2>
         </div>
-        {!isFieldRole ? (
+        <div className="flex gap-2">
+          {isFieldRole && (
+            <button onClick={handleLogout} className="p-2 bg-white/10 rounded-lg hover:bg-red-500 transition text-white shadow-sm" title="Cerrar Sesión">
+              <LogOut size={20} />
+            </button>
+          )}
           <button onClick={() => setIsMobileOpen(true)} className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition">
             <Menu size={20} />
           </button>
-        ) : (
-          <button onClick={handleLogout} className="p-2 bg-white/10 rounded-lg hover:bg-red-500 transition text-white shadow-sm" title="Cerrar Sesión">
-            <LogOut size={20} />
-          </button>
-        )}
+        </div>
       </div>
 
       {/* MOBILE OVERLAY */}
       {isMobileOpen && (
-        <div 
-          className="fixed inset-0 bg-slate-900/60 z-[45] md:hidden backdrop-blur-sm transition-opacity" 
+        <div
+          className="fixed inset-0 bg-slate-900/60 z-[45] md:hidden backdrop-blur-sm transition-opacity"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
       {/* ── PANEL 1: SIDEBAR (Collapsible) ── */}
-      <aside 
-        className={`sidebar fixed md:relative z-50 h-[100dvh] md:h-auto transition-transform duration-300 ease-in-out md:translate-x-0 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`} 
+      <aside
+        className={`sidebar fixed md:relative z-50 h-[100dvh] md:h-auto transition-transform duration-300 ease-in-out md:translate-x-0 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
         style={{ width: isCollapsed ? '76px' : '240px', transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease-in-out' }}
       >
         <div className="sidebar-header" style={{ justifyContent: isCollapsed ? 'center' : 'space-between', padding: isCollapsed ? '0' : '0 16px', transition: 'all 0.3s' }}>
@@ -205,20 +189,23 @@ export default function AdminLayout() {
               <h2>SIRACOM</h2>
             </div>
           )}
-          <button 
+          <button
             onClick={() => {
               if (window.innerWidth < 768) {
                 setIsMobileOpen(false);
               } else {
                 setIsCollapsed(!isCollapsed);
               }
-            }} 
+            }}
             className="p-1.5 text-white/70 hover:text-white rounded-lg hover:bg-white/10 transition-colors flex-shrink-0"
           >
             <Menu size={18} className="hidden md:block" />
             <X size={18} className="md:hidden" />
           </button>
         </div>
+
+
+
         <nav className="sidebar-nav">
           <ul>
             {filteredMenu.map(item => (
@@ -332,52 +319,43 @@ export default function AdminLayout() {
           </div>
         )}
 
-        {/* If we are NOT in the 3-column animal layout, we show the global topbar */}
-        {!location.pathname.includes('/animals') && (
-          <header className="topbar">
-            <div className="topbar-context">
-              <div className="topbar-icon">
-                {currentSection ? (
-                  <currentSection.icon size={18} />
-                ) : (
-                  <ShieldCheck size={18} />
-                )}
-              </div>
-              <div>
-                <p className="topbar-kicker">Administración</p>
-                <h1 className="topbar-title">
-                  {currentSection?.name || 'Panel'}
-                </h1>
-                <p className="topbar-subtitle">
-                  {sectionDescriptions[currentSection?.name || ''] ||
-                    'Gestión del sistema.'}
+
+
+        <div className={`flex-1 overflow-y-auto relative ${isFieldRole ? 'pb-24' : ''} ${(!location.pathname.includes('/animals') && location.pathname !== '/admin/dashboard') ? 'p-8' : ''}`}>
+          
+          {/* STATIC USER BADGE (TOP RIGHT) */}
+          {user && (
+            <div className="w-full flex justify-end px-4 sm:px-6 pt-4 pb-2 relative z-[60]">
+              <div className="hidden md:flex items-center gap-3 px-2 py-2 transition-all duration-300 opacity-90 hover:opacity-100 group cursor-default">
+              <div className="text-right min-w-0">
+                <p className="text-[13px] font-bold text-slate-700 group-hover:text-slate-900 transition-colors truncate leading-tight">
+                  {user.first_name} {user.last_name || user.name?.split(' ')[1] || ''}
+                </p>
+                <p className="text-[10px] text-[#3484A5]/80 font-bold tracking-wider uppercase truncate mt-0.5 group-hover:text-[#3484A5] transition-colors">
+                  {user.roles?.[0]?.name === 'ADMIN' ? 'Administrador' :
+                   user.roles?.[0]?.name === 'COORDINATOR' ? 'Coordinador' :
+                   user.roles?.[0]?.name === 'VETERINARIAN' ? 'Veterinario' :
+                   user.roles?.[0]?.name === 'INSPECTOR' ? 'Inspector' :
+                   user.roles?.[0]?.name === 'CITIZEN' ? 'Ciudadano' : 'Activo'}
                 </p>
               </div>
-            </div>
-
-            <div className="user-profile">
-              <div className="user-avatar">
-                {(user?.first_name || user?.name || 'A')
-                  .charAt(0)
-                  .toUpperCase()}
+              <div className="relative shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#3484A5] to-[#21586E] flex items-center justify-center text-white font-black text-base shadow-sm ring-2 ring-white/50 group-hover:ring-white">
+                  {user.first_name?.[0]?.toUpperCase() || user.name?.[0]?.toUpperCase() || 'U'}
+                </div>
+                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#F8FCFD] shadow-sm"></span>
               </div>
-              <div className="user-meta">
-                <span className="user-name">{user?.first_name || user?.name}</span>
-                <span className="user-role">{user?.roles?.[0]?.name || 'ADMIN'}</span>
               </div>
             </div>
-          </header>
-        )}
+          )}
 
-        {/* El Layout de 3 columnas (AnimalsLayout) o el de 2 columnas clásico */}
-        <div className={`flex-1 overflow-y-auto ${isFieldRole ? 'pb-24' : ''} ${(!location.pathname.includes('/animals') && location.pathname !== '/admin/dashboard') ? 'p-8' : ''}`}>
           <Outlet />
         </div>
       </div>
 
       {/* MOBILE BOTTOM NAVIGATION FOR FIELD ROLES */}
       {isFieldRole && (
-        <nav 
+        <nav
           className="md:hidden fixed bottom-0 left-0 right-0 flex items-center bg-[#21586E] shadow-[0_-10px_20px_rgba(0,0,0,0.15)] z-[100] pb-[env(safe-area-inset-bottom)] overflow-x-auto overflow-y-hidden no-scrollbar"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
@@ -391,12 +369,11 @@ export default function AdminLayout() {
                   className="relative group flex flex-col items-center justify-center flex-shrink-0 w-12 h-12"
                   title={item.name}
                 >
-                  <div 
-                    className={`flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 ${
-                      active 
-                        ? 'bg-gradient-to-br from-[#2CA792] to-[#3484A5] text-white shadow-lg shadow-[#2CA792]/40 scale-110' 
+                  <div
+                    className={`flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 ${active
+                        ? 'bg-gradient-to-br from-[#2CA792] to-[#3484A5] text-white shadow-lg shadow-[#2CA792]/40 scale-110'
                         : 'text-white/60 hover:text-white/90 hover:bg-white/10'
-                    }`}
+                      }`}
                   >
                     <item.icon size={20} strokeWidth={active ? 2.5 : 2} />
                   </div>
@@ -407,6 +384,7 @@ export default function AdminLayout() {
           </div>
         </nav>
       )}
+
     </div>
   );
 }

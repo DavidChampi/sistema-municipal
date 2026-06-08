@@ -120,20 +120,20 @@ export default function Login() {
         className="hidden lg:flex lg:flex-col lg:w-[55%] relative h-full overflow-hidden"
       >
         {/* Background Effects */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#3484A5] via-[#2F6F8D] to-[#1F4F66] -z-10" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#3484A5] via-[#2F6F8D] to-[#1F4F66]" />
         <div
-          className="absolute inset-0 opacity-10 -z-10"
+          className="absolute inset-0 opacity-10"
           style={{
             backgroundImage:
               "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.42'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
           }}
         />
-        <div className="absolute top-16 left-16 w-64 h-64 bg-[#2CA792]/25 rounded-full blur-[100px] -z-10" />
-        <div className="absolute bottom-12 right-14 w-96 h-96 bg-[#F0C84F]/20 rounded-full blur-[120px] -z-10" />
-        <div className="absolute top-1/2 left-1/3 w-56 h-56 bg-white/10 rounded-full blur-[90px] -z-10" />
+        <div className="absolute top-16 left-16 w-64 h-64 bg-[#2CA792]/25 rounded-full blur-[100px]" />
+        <div className="absolute bottom-12 right-14 w-96 h-96 bg-[#F0C84F]/20 rounded-full blur-[120px]" />
+        <div className="absolute top-1/2 left-1/3 w-56 h-56 bg-white/10 rounded-full blur-[90px]" />
 
         {/* Top Header */}
-        <div className="w-full flex justify-between items-start p-6 xl:p-10 z-20 shrink-0">
+        <div className="w-full flex justify-between items-start p-6 xl:p-10 relative z-20 shrink-0">
           <motion.div
             {...fadeUp}
             transition={{ delay: 0.25, duration: 0.7 }}
@@ -172,7 +172,7 @@ export default function Login() {
         </div>
 
         {/* Center Content */}
-        <div className="flex-1 flex flex-col justify-center items-center z-10 text-center px-6 min-h-0">
+        <div className="flex-1 flex flex-col justify-center items-center relative z-10 text-center px-6 min-h-0">
           <motion.div
             {...fadeUp}
             transition={{ delay: 0.45, duration: 0.7 }}
@@ -226,7 +226,7 @@ export default function Login() {
         <motion.div
           {...fadeUp}
           transition={{ delay: 1.05, duration: 0.7 }}
-          className="w-full flex flex-col items-center z-20 p-6 xl:p-10 shrink-0"
+          className="w-full flex flex-col items-center relative z-20 p-6 xl:p-10 shrink-0"
         >
           <div className="grid grid-cols-3 w-full max-w-[500px] divide-x divide-white/15 mb-4 xl:mb-6">
             {features.map((feature) => (

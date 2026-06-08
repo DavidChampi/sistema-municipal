@@ -28,6 +28,9 @@ type VaccineItem = {
   id?: number;
   name: string;
   description?: string;
+  species?: {
+    name: string;
+  };
 };
 
 type ProcedureItem = {
@@ -117,7 +120,7 @@ export default function HealthDashboard() {
 
   if (!canAccess) {
     return (
-      <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-[#3484A5]/5 to-slate-100 p-4 sm:p-6 flex items-center justify-center">
+      <div className="relative min-h-screen bg-transparent p-4 sm:p-6 flex items-center justify-center">
         <div className="bg-white/85 backdrop-blur-xl rounded-3xl shadow-xl shadow-slate-200/40 border border-white/60 p-10 text-center max-w-sm">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-5">
             <ShieldAlert size={34} />
@@ -140,7 +143,7 @@ export default function HealthDashboard() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#F8FCFD] via-white to-[#EAF5FA] p-4 sm:p-6">
+    <div className="relative min-h-screen bg-gradient-to-br from-[#F8FCFD] via-white to-[#EAF5FA] p-4 sm:p-6">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-20 right-0 w-[30rem] h-[30rem] bg-[#27C6B8]/12 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#3484A5]/12 rounded-full blur-3xl" />
@@ -311,7 +314,7 @@ export default function HealthDashboard() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <QuickAction
                       icon={ClipboardList}
                       title="Padrón Animal"
@@ -325,12 +328,6 @@ export default function HealthDashboard() {
                       onClick={() =>
                         navigate('/admin/campaigns')
                       }
-                    />
-                    <QuickAction
-                      icon={Search}
-                      title="Reportes Callejeros"
-                      text="Animales reportados"
-                      onClick={() => navigate('/admin/stray')}
                     />
                   </div>
                 </div>
@@ -385,9 +382,10 @@ export default function HealthDashboard() {
                       tone="emerald"
                       count={stats.vaccines.length}
                       emptyText="Sin vacunas registradas"
-                      headers={['Nombre', 'Descripción']}
+                      headers={['Nombre', 'Especie', 'Descripción']}
                       rows={stats.vaccines.map((vaccine) => [
                         vaccine.name,
+                        vaccine.species?.name || 'Todas',
                         vaccine.description || '-',
                       ])}
                     />
@@ -524,8 +522,8 @@ function CatalogTable({
       </div>
 
       <div className="border border-[#D8EEF4] rounded-2xl overflow-hidden bg-white/90 shadow-sm">
-        <div className="max-h-[380px] overflow-y-auto">
-          <table className="w-full text-left text-xs text-slate-600">
+        <div className="max-h-[380px] overflow-auto">
+          <table className="w-full min-w-[600px] text-left text-xs text-slate-600">
             <thead className="bg-[#EAF5FA]/90 border-b border-[#D8EEF4] text-[#6C8296] font-black uppercase text-[10px] tracking-wider sticky top-0 z-10 backdrop-blur-sm">
               <tr>
                 {headers.map((header) => (

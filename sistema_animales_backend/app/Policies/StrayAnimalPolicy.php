@@ -34,22 +34,22 @@ class StrayAnimalPolicy
         return true;
     }
 
-    /** Editar datos: solo staff */
+    /** Editar datos: solo staff o reportero */
     public function update(User $user, StrayAnimal $strayAnimal): bool
     {
-        return $user->hasAnyRole(['VETERINARIAN', 'INSPECTOR', 'COORDINATOR']);
+        return $user->hasAnyRole(['INSPECTOR', 'COORDINATOR']) || $strayAnimal->reported_by === $user->id;
     }
 
-    /** Cambiar estado (RESCUED, IN_TREATMENT, etc.): solo staff */
+    /** Cambiar estado (RESCUED, IN_TREATMENT, etc.): solo staff o reportero */
     public function updateStatus(User $user, StrayAnimal $strayAnimal): bool
     {
-        return $user->hasAnyRole(['VETERINARIAN', 'INSPECTOR', 'COORDINATOR']);
+        return $user->hasAnyRole(['INSPECTOR', 'COORDINATOR']) || $strayAnimal->reported_by === $user->id;
     }
 
     /** Agregar fotos: quien lo reportó o staff */
     public function addPhotos(User $user, StrayAnimal $strayAnimal): bool
     {
-        return $user->hasAnyRole(['VETERINARIAN', 'INSPECTOR', 'COORDINATOR'])
+        return $user->hasAnyRole(['INSPECTOR', 'COORDINATOR'])
             || $strayAnimal->reported_by === $user->id;
     }
 

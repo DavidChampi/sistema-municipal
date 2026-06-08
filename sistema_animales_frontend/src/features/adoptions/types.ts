@@ -15,7 +15,7 @@ export interface Adoption {
   reviewed_at?: string;
   created_at: string;
   animal?: { id: number; name: string; municipal_code: string; species?: { name: string }; breed?: { name: string }; photos?: { url: string; is_cover: boolean }[] };
-  adopter?: { id: number; first_name: string; last_name: string };
+  adopter?: { id: number; first_name: string; last_name: string; identity_document?: string; phone?: string; email?: string };
   reviewer?: { id: number; first_name: string; last_name: string };
 }
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Megaphone, CalendarHeart, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Megaphone, CalendarHeart, AlertCircle, Bell, X } from 'lucide-react';
 import api from '../../api/axios';
 
 import PublicPostCard from '../../components/public/PublicPostCard';
@@ -53,6 +53,7 @@ export default function LandingPage() {
   const [hasMoreCampaigns, setHasMoreCampaigns] = useState(true);
 
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+  const [showMobileCampaigns, setShowMobileCampaigns] = useState(false);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -285,8 +286,8 @@ export default function LandingPage() {
           )}
         </div>
 
-        {/* Sidebar (Campaigns) - Right */}
-        <div className="w-full lg:w-[320px] shrink-0 space-y-6 lg:sticky lg:top-8">
+        {/* Sidebar (Campaigns) - Desktop */}
+        <div className="hidden lg:block w-[320px] shrink-0 space-y-6 sticky top-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-[#2CA792]/15 text-[#2CA792] rounded-xl">
               <CalendarHeart size={24} />
@@ -330,6 +331,88 @@ export default function LandingPage() {
         isOpen={showAuthPrompt} 
         onClose={() => setShowAuthPrompt(false)} 
       />
+
+      {/* Floating Button for Mobile */}
+      <button
+        onClick={() => setShowMobileCampaigns(true)}
+        className="lg:hidden fixed bottom-6 right-6 z-40 bg-gradient-to-r from-[#2CA792] to-[#087C90] text-white p-4 rounded-full shadow-2xl hover:brightness-110 transition-transform hover:scale-105 active:scale-95"
+      >
+        <div className="relative">
+          <Bell size={28} />
+          {campaigns.length > 0 && (
+            <span className="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full border-2 border-[#2CA792]">
+              {campaigns.length}
+            </span>
+          )}
+        </div>
+      </button>
+
+      {/* Mobile Campaigns Bottom Sheet */}
+      <AnimatePresence>
+        {showMobileCampaigns && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowMobileCampaigns(false)}
+              className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 lg:hidden"
+            />
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-slate-50 rounded-t-3xl shadow-2xl z-50 lg:hidden flex flex-col"
+            >
+              <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-white rounded-t-3xl">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-[#2CA792]/15 text-[#2CA792] rounded-xl">
+                    <CalendarHeart size={22} />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-[700] text-[#0B1E2A]">Campañas</h2>
+                    <p className="text-[#0B1E2A]/70 font-medium text-xs">Eventos vigentes</p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => setShowMobileCampaigns(false)}
+                  className="p-2 text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              
+              <div className="p-5 overflow-y-auto overscroll-contain">
+                {loadingCampaigns && campaigns.length === 0 ? (
+                  <div className="space-y-5">
+                    {[1, 2].map(i => (
+                      <div key={i} className="animate-pulse bg-white rounded-2xl border border-slate-200 h-72" />
+                    ))}
+                  </div>
+                ) : campaignsError ? (
+                  <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-600">
+                    <AlertCircle size={24} className="mx-auto mb-2 opacity-80" />
+                    <p className="font-medium text-sm">Error cargando campañas.</p>
+                  </div>
+                ) : campaigns.length === 0 ? (
+                  <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                    <p className="text-slate-500 text-sm">No hay campañas vigentes por ahora.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-5 pb-10">
+                    {campaigns.map(camp => (
+                      <div key={camp.id} className="h-full">
+                        <PublicCampaignCard campaign={camp} onInteract={handleInteract} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

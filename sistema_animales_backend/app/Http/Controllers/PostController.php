@@ -70,12 +70,15 @@ class PostController extends Controller
 
         // A-10 FIX: Capture the transaction return value properly
         $post = DB::transaction(function () use ($data, $request) {
+            $user = Auth::user();
+            $initialStatus = 'PUBLISHED';
+
             $post = Post::create([
                 'post_type_id' => $data['post_type_id'],
                 'title'        => $data['title'],
                 'content'      => $data['content'] ?? null,
-                'author_id'    => Auth::id(),
-                'status'       => 'PUBLISHED',
+                'author_id'    => $user->id,
+                'status'       => $initialStatus,
                 'allow_comments' => $data['allow_comments'] ?? true,
             ]);
 
@@ -113,11 +116,14 @@ class PostController extends Controller
         });
 
         // R-01/S-13 FIX: Use centralized notification service with chunked queries
-        \App\Services\NotificationService::broadcastToActiveUsers(
-            'Nueva Publicación: ' . mb_substr($post->title, 0, 40),
-            'Revisa el muro para ver esta nueva actualización.',
-            $post,
-        );
+        // Solo notificar si el post se publicó inmediatamente
+        if ($post->status === 'PUBLISHED') {
+            \App\Services\NotificationService::broadcastToActiveUsers(
+                'Nueva Publicación: ' . mb_substr($post->title, 0, 40),
+                'Revisa el muro para ver esta nueva actualización.',
+                $post,
+            );
+        }
 
         return response()->json($post->load(['postType', 'photos', 'lostNotice']), 201);
     }

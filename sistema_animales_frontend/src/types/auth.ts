@@ -22,6 +22,7 @@ export interface User {
   roles?: UserRole[];
   created_at?: string;
   last_login_at?: string;
+  has_security_questions?: boolean;
 }
 
 export interface LoginRequest {

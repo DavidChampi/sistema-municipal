@@ -43,7 +43,7 @@ class PostPolicy
     /** Solo el autor o staff puede editar */
     public function update(User $user, Post $post): bool
     {
-        if ($user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR'])) {
+        if ($user->hasAnyRole(['COORDINATOR', 'VETERINARIAN'])) {
             return true;
         }
 
@@ -53,7 +53,7 @@ class PostPolicy
     /** Publicar / destacar / deshabilitar: solo staff editorial */
     public function updateStatus(User $user, Post $post): bool
     {
-        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR']);
+        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN']);
     }
 
     /** Resolver aviso de pérdida: el dueño del animal o staff */

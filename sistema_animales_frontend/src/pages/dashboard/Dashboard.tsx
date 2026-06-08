@@ -22,6 +22,9 @@ import {
   MessageSquare,
   Bell,
   ArrowRight,
+  Dog,
+  AlertTriangle,
+  FileText,
 } from 'lucide-react';
 
 import LoadingSpinner from '../../shared/components/LoadingSpinner';
@@ -434,77 +437,77 @@ export default function Dashboard() {
 
   const allAdminCards: ModuleCard[] = stats
     ? [
-        {
-          label: 'Directorio',
-          sub: 'Usuarios en el sistema',
-          icon: Users,
-          path: '/admin/users',
-          roles: ['ADMIN', 'COORDINATOR', 'INSPECTOR'],
-        },
-        {
-          label: 'Catálogos y Tipos',
-          sub: 'Configuración del sistema',
-          icon: Database,
-          path: '/admin/catalogs',
-          roles: ['ADMIN', 'COORDINATOR'],
-        },
-        {
-          label: 'Registro Municipal',
-          sub: 'Mascotas registradas',
-          icon: PawPrint,
-          path: '/admin/animals',
-          roles: ['ADMIN', 'VETERINARIAN', 'INSPECTOR'],
-        },
-        {
-          label: 'Salud y Vacunas',
-          sub: 'Historiales y atenciones',
-          icon: Syringe,
-          path: '/admin/health',
-          roles: ['ADMIN', 'VETERINARIAN'],
-        },
-        {
-          label: 'Adopciones',
-          sub: 'Procesos de adopción',
-          icon: HeartHandshake,
-          path: '/admin/adoptions',
-          roles: ['ADMIN', 'COORDINATOR'],
-        },
-        {
-          label: 'Campañas',
-          sub: 'Eventos de zoonosis',
-          icon: Megaphone,
-          path: '/admin/campaigns',
-          roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN'],
-        },
-        {
-          label: 'Reportes Callejeros',
-          sub: 'Animales reportados',
-          icon: AlertCircle,
-          path: '/admin/stray',
-          roles: ['ADMIN', 'COORDINATOR'],
-        },
-        {
-          label: 'Publicaciones',
-          sub: 'Avisos y comunidad',
-          icon: MessageSquare,
-          path: '/admin/posts',
-          roles: ['ADMIN', 'COORDINATOR'],
-        },
-        {
-          label: 'Notificaciones',
-          sub: 'Alertas del sistema',
-          icon: Bell,
-          path: '/admin/notifications',
-          roles: ['ADMIN', 'COORDINATOR'],
-        },
-        {
-          label: 'Métricas',
-          sub: 'Ver análisis completo',
-          icon: BarChart3,
-          path: '/admin/reports',
-          roles: ['ADMIN', 'COORDINATOR'],
-        },
-      ]
+      {
+        label: 'Usuarios',
+        sub: 'Usuarios en el sistema',
+        icon: Users,
+        path: '/admin/users',
+        roles: ['ADMIN', 'COORDINATOR', 'INSPECTOR', 'VETERINARIAN'],
+      },
+      {
+        label: 'Catálogos y Tipos',
+        sub: 'Configuración del sistema',
+        icon: Database,
+        path: '/admin/catalogs',
+        roles: ['ADMIN', 'COORDINATOR'],
+      },
+      {
+        label: 'Animales',
+        sub: 'Mascotas registradas',
+        icon: Dog,
+        path: '/admin/animals',
+        roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN', 'INSPECTOR'],
+      },
+      {
+        label: 'Salud Animal',
+        sub: 'Historiales y atenciones',
+        icon: Syringe,
+        path: '/admin/health',
+        roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN'],
+      },
+      {
+        label: 'Adopciones',
+        sub: 'Procesos de adopción',
+        icon: HeartHandshake,
+        path: '/admin/adoptions',
+        roles: ['ADMIN', 'COORDINATOR'],
+      },
+      {
+        label: 'Campañas',
+        sub: 'Eventos de zoonosis',
+        icon: Megaphone,
+        path: '/admin/campaigns',
+        roles: ['ADMIN', 'COORDINATOR', 'VETERINARIAN'],
+      },
+      {
+        label: 'Callejeros',
+        sub: 'Animales reportados',
+        icon: AlertTriangle,
+        path: '/admin/stray',
+        roles: ['ADMIN', 'COORDINATOR'],
+      },
+      {
+        label: 'Publicaciones',
+        sub: 'Avisos y comunidad',
+        icon: MessageSquare,
+        path: '/admin/posts',
+        roles: ['ADMIN', 'COORDINATOR'],
+      },
+      {
+        label: 'Notificaciones',
+        sub: 'Alertas del sistema',
+        icon: Bell,
+        path: '/admin/notifications',
+        roles: ['ADMIN', 'COORDINATOR'],
+      },
+      {
+        label: 'Reportes',
+        sub: 'Ver análisis completo',
+        icon: FileText,
+        path: '/admin/reports',
+        roles: ['ADMIN', 'COORDINATOR'],
+      },
+    ]
     : [];
 
   const adminCards = allAdminCards.filter((card) =>
@@ -558,31 +561,30 @@ export default function Dashboard() {
     hasRole('INSPECTOR')
       ? inspectorCards
       : canSeeStats && stats
-      ? adminCards
-      : citizenCards;
+        ? adminCards
+        : citizenCards;
 
   const isAdminView =
     canSeeStats && !hasRole('INSPECTOR');
 
   const getDashboardTitle = () => {
-    if (hasRole('ADMIN')) return 'Overview Administrativo';
-    if (hasRole('COORDINATOR')) return 'Centro de Coordinación';
-    if (hasRole('VETERINARIAN')) return 'Panel Clínico Veterinario';
+    if (hasRole('ADMIN')) return 'Inicio';
+    if (hasRole('COORDINATOR')) return 'Inicio';
+    if (hasRole('VETERINARIAN')) return 'Inicio';
     if (hasRole('INSPECTOR')) return 'Panel de Inspección';
     return 'Portal Ciudadano';
   };
 
   return (
-    <div className="relative flex flex-col min-h-screen w-full bg-gradient-to-br from-slate-50 via-[#3484A5]/5 to-slate-100">
+    <div className="relative flex flex-col min-h-screen w-full bg-transparent">
       <FloatingElements />
 
       <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">
           <DashboardHeader
             title={getDashboardTitle()}
-            subtitle={`Bienvenido de nuevo, ${
-              user?.first_name || user?.name
-            }.`}
+            subtitle={`Bienvenido de nuevo, ${user?.first_name || user?.name
+              }.`}
             icon={canSeeStats ? PieChart : Home}
           />
 
@@ -632,11 +634,10 @@ export default function Dashboard() {
             variants={containerVariants}
             initial="hidden"
             animate="visible"
-            className={`grid grid-cols-1 sm:grid-cols-2 ${
-              isAdminView
-                ? 'lg:grid-cols-5'
-                : 'lg:grid-cols-2'
-            } gap-4 lg:gap-6`}
+            className={`grid grid-cols-1 sm:grid-cols-2 ${isAdminView
+              ? 'lg:grid-cols-5'
+              : 'lg:grid-cols-2'
+              } gap-4 lg:gap-6`}
           >
             {cards.map((card, index) =>
               isAdminView ? (

@@ -226,6 +226,7 @@ class CatalogController extends Controller
                 ->when($speciesId, fn($q) => $q->where(function ($q) use ($speciesId) {
                     $q->where('species_id', $speciesId)->orWhereNull('species_id');
                 }))
+                ->with('species')
                 ->get()
                 ->toArray()
         );

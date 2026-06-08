@@ -35,7 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         RateLimiter::for('forgot-password', function (Request $request) {
-            return Limit::perMinutes(5, 3)->by($request->ip());
+            return Limit::perMinute(5)->by($request->ip());
         });
 
         RateLimiter::for('register', function (Request $request) {

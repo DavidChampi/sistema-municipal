@@ -11,7 +11,7 @@ class Adoption extends Model
     use HasFactory;
 
     protected $fillable = [
-        'animal_id', 'status', 'reason', 'description', 'requirements',
+        'animal_id', 'post_id', 'status', 'reason', 'description', 'requirements',
         'contact', 'admin_notes', 'adopted_by', 'adopted_at', 'reviewed_by', 'reviewed_at',
     ];
 
@@ -23,6 +23,11 @@ class Adoption extends Model
     public function animal(): BelongsTo
     {
         return $this->belongsTo(Animal::class);
+    }
+
+    public function post(): BelongsTo
+    {
+        return $this->belongsTo(Post::class);
     }
 
     public function adopter(): BelongsTo

@@ -69,13 +69,13 @@ class CampaignPolicy
             return $campaign->status === 'PUBLISHED';
         }
 
-        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR']);
+        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN']);
     }
 
     /** Marcar asistencia: solo staff */
     public function markAttendance(User $user): bool
     {
-        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR']);
+        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN']);
     }
 
     /** Aplicar vacunas/procedimientos en campaña */

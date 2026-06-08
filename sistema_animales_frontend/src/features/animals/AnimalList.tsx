@@ -358,12 +358,8 @@ export default function AnimalList() {
   );
 
   return (
-    <div className="relative min-h-screen bg-[radial-gradient(circle_at_18%_12%,rgba(44,167,146,0.16),transparent_28%),radial-gradient(circle_at_82%_18%,rgba(92,166,197,0.22),transparent_30%),linear-gradient(135deg,#f8fbfd_0%,#eaf5fa_48%,#f5fbf9_100%)] p-4 sm:p-6">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#3484A5]/15 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#2CA792]/14 rounded-full blur-3xl" />
-        <div className="absolute left-1/2 top-[360px] h-64 w-64 -translate-x-1/2 rounded-full bg-[#F0C84F]/10 blur-3xl" />
-      </div>
+    <div className="relative min-h-screen bg-white p-4 sm:p-6">
+      {/* Las figuras difuminadas de fondo se han eliminado para un fondo blanco sólido */}
 
       <div className="relative z-10 max-w-7xl mx-auto">
         <motion.div
@@ -539,7 +535,7 @@ export default function AnimalList() {
               >
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#3484A5] via-[#2CA792] to-[#5CA6C5]" />
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm text-slate-600">
+                  <table className="w-full min-w-[1000px] text-left text-sm text-slate-600">
                     <thead className="bg-gradient-to-r from-[#F4FBFD]/95 via-[#EAF5FA]/95 to-[#E8F8F5]/95 border-b border-[#D9E7EE] text-[#256B88] font-bold uppercase text-[11px] tracking-wider">
                       <tr>
                         <th className="px-5 py-4">
@@ -579,20 +575,22 @@ export default function AnimalList() {
                           >
                             <td className="px-5 py-4">
                               <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#EAF5FA] to-[#DCECF4] border border-[#B7D6E3]/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md shadow-[#3484A5]/10 ring-1 ring-white/70">
-                                  {photoUrl ? (
-                                    <img
-                                      src={photoUrl}
-                                      alt={animal.name}
-                                      className="w-full h-full object-cover"
-                                    />
-                                  ) : (
-                                    <Camera
-                                      size={20}
-                                      className="text-[#3484A5]"
-                                    />
-                                  )}
-                                </div>
+                                {isCitizen && (
+                                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#EAF5FA] to-[#DCECF4] border border-[#B7D6E3]/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md shadow-[#3484A5]/10 ring-1 ring-white/70">
+                                    {photoUrl ? (
+                                      <img
+                                        src={photoUrl}
+                                        alt={animal.name}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      <Camera
+                                        size={20}
+                                        className="text-[#3484A5]"
+                                      />
+                                    )}
+                                  </div>
+                                )}
 
                                 <div className="min-w-0">
                                   <p className="font-bold text-slate-800 truncate">

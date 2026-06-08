@@ -47,6 +47,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('me',      [AuthController::class, 'me'])->name('me');
+        Route::post('security-questions', [AuthController::class, 'saveSecurityQuestions'])->name('security-questions');
     });
 });
 
@@ -87,7 +88,7 @@ Route::prefix('catalogs')->name('catalogs.')->group(function () {
         Route::post('procedure-types',         [CatalogController::class, 'procedureTypeStore'])->name('procedure-types.store');
         Route::put('procedure-types/{procedureType}', [CatalogController::class, 'procedureTypeUpdate'])->name('procedure-types.update');
         Route::delete('procedure-types/{procedureType}', [CatalogController::class, 'procedureTypeDestroy'])->name('procedure-types.destroy');
-        
+
         Route::post('vaccines',                [CatalogController::class, 'vaccineCatalogStore'])->name('vaccines.store');
         Route::put('vaccines/{vaccineCatalog}', [CatalogController::class, 'vaccineCatalogUpdate'])->name('vaccines.update');
         Route::delete('vaccines/{vaccineCatalog}', [CatalogController::class, 'vaccineCatalogDestroy'])->name('vaccines.destroy');
@@ -176,12 +177,18 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/',                    [UserController::class, 'store'])->name('store');
             Route::get('{user}',                [UserController::class, 'show'])->name('show');
             Route::put('{user}',                [UserController::class, 'update'])->name('update');
-            Route::delete('{user}',             [UserController::class, 'destroy'])->name('destroy');
-            Route::patch('{user}/status',       [UserController::class, 'updateStatus'])->name('status');
-            Route::patch('{user}/role',         [UserController::class, 'updateRole'])
-                ->name('role');
-            Route::patch('{user}/reset-password', [UserController::class, 'adminResetPassword'])
-                ->name('reset-password');
+
+            // Acciones administrativas: solo ADMIN o COORDINATOR
+            Route::middleware('role:ADMIN|COORDINATOR')->group(function () {
+                Route::delete('{user}',             [UserController::class, 'destroy'])->name('destroy');
+                Route::patch('{user}/status',       [UserController::class, 'updateStatus'])->name('status');
+            });
+
+            // Acciones exclusivas ADMIN
+            Route::middleware('role:ADMIN')->group(function () {
+                Route::patch('{user}/role',         [UserController::class, 'updateRole'])->name('role');
+                Route::patch('{user}/reset-password', [UserController::class, 'adminResetPassword'])->name('reset-password');
+            });
         });
 
     // ── MÓDULO: ANIMALES ─────────────────────────────────────────────────
@@ -250,7 +257,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // ── MÓDULO: REPORTES ─────────────────────────────────────────────────
-    Route::middleware('role:ADMIN|VETERINARIAN|INSPECTOR|COORDINATOR')
+    Route::middleware('role:ADMIN|VETERINARIAN|COORDINATOR')
         ->prefix('reports')->name('reports.')->group(function () {
             Route::get('dashboard',              [ReportController::class, 'dashboard'])->name('dashboard');
             Route::get('animals/by-species',     [ReportController::class, 'animalsBySpecies'])->name('animals.by-species');

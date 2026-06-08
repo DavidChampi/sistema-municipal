@@ -103,7 +103,7 @@ function App() {
               <Route element={<AdminLayout />}>
                 <Route path="/admin/dashboard" element={<Dashboard />} />
                 
-                <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR', 'INSPECTOR']} />}>
+                <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR', 'INSPECTOR', 'VETERINARIAN']} />}>
                   <Route path="/admin/users" element={<UserList />} />
                 </Route>
 
@@ -132,10 +132,16 @@ function App() {
                   <Route path="/admin/campaigns" element={<CampaignList />} />
                 </Route>
 
-                <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']} />}>
+                <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR', 'INSPECTOR']} />}>
                   <Route path="/admin/stray" element={<StrayAnimalList />} />
-                  <Route path="/admin/notifications" element={<NotificationList />} />
+                </Route>
+
+                <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR', 'VETERINARIAN']} />}>
                   <Route path="/admin/reports" element={<ReportsDashboard />} />
+                </Route>
+
+                <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']} />}>
+                  <Route path="/admin/notifications" element={<NotificationList />} />
                   <Route path="/admin/posts" element={<PostList />} />
                 </Route>
               </Route>
@@ -151,13 +157,11 @@ function App() {
                   <Route path=":id" element={<AnimalDetail />} />
                   <Route path=":id/edit" element={<AnimalForm />} />
                 </Route>
-                <Route path="/app/health" element={<HealthDashboard />} />
                 <Route path="/app/adoptions" element={<AdoptionList />} />
                 <Route path="/app/campaigns" element={<CampaignList />} />
                 <Route path="/app/stray" element={<StrayAnimalList />} />
                 <Route path="/app/posts" element={<PostList />} />
                 <Route path="/app/notifications" element={<NotificationList />} />
-                <Route path="/app/reports" element={<ReportsDashboard />} />
                 <Route path="/app/profile" element={<CitizenProfile />} />
               </Route>
             </Route>

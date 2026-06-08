@@ -29,6 +29,9 @@ class AuthController extends Controller
             'security_questions'           => 'required|array|size:3',
             'security_questions.*.question_id' => 'required|string|max:50|distinct',
             'security_questions.*.answer'  => 'required|string|max:255',
+        ], [
+            'identity_document.unique' => 'Este documento de identidad ya está registrado en el sistema.',
+            'email.unique'             => 'Este correo electrónico ya está en uso.',
         ]);
 
         DB::beginTransaction();
@@ -82,6 +85,9 @@ class AuthController extends Controller
         if ($user->status !== 'ACTIVE') {
             return response()->json(['message' => 'Cuenta suspendida o inactiva.'], 403);
         }
+
+        // SEC: Revoke all previous citizen tokens for this user (single session)
+        $user->tokens()->where('name', 'citizen-token')->delete();
 
         $user->update(['last_login_at' => now()]);
 
@@ -250,5 +256,31 @@ class AuthController extends Controller
         ]);
 
         return response()->json(['message' => 'Contraseña restablecida correctamente.']);
+    }
+
+    public function saveSecurityQuestions(Request $request)
+    {
+        $request->validate([
+            'answers'               => 'required|array|size:3',
+            'answers.*.question_id' => 'required|string',
+            'answers.*.answer'      => 'required|string',
+        ]);
+
+        $user = $request->user();
+
+        // Eliminar si ya tuviera alguna (por seguridad/reconfiguración)
+        $user->securityQuestions()->delete();
+
+        foreach ($request->answers as $ansData) {
+            $user->securityQuestions()->create([
+                'question_id' => $ansData['question_id'],
+                'answer_hash' => Hash::make(strtolower(trim($ansData['answer']))),
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Preguntas de seguridad guardadas correctamente.',
+            'has_security_questions' => true
+        ]);
     }
 }

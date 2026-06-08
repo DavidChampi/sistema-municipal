@@ -31,8 +31,9 @@ class UserResource extends JsonResource
             'roles'             => $this->whenLoaded('roles', fn () =>
                 $this->roles->map(fn($role) => ['id' => $role->id, 'name' => $role->name])
             ),
-            'animals_count'     => $this->when(isset($this->animals_count), $this->animals_count),
-            'created_at'        => $this->created_at?->toISOString(),
+            'animals_count'          => $this->when(isset($this->animals_count), $this->animals_count),
+            'has_security_questions' => $this->securityQuestions()->exists(),
+            'created_at'             => $this->created_at?->toISOString(),
         ];
     }
 }

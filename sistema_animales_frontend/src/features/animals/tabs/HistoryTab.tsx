@@ -21,7 +21,8 @@ export default function HistoryTab({ animalId }: { animalId: number }) {
   useEffect(() => {
     animalService.history(animalId)
       .then(r => {
-        const allHistory = Array.isArray(r.data) ? r.data : r.data.data || [];
+        const dataAny = r.data as any;
+        const allHistory = Array.isArray(dataAny) ? dataAny : dataAny.data || [];
         setHistory(allHistory);
       })
       .catch(console.error)

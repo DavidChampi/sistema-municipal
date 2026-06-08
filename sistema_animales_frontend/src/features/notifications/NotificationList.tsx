@@ -20,6 +20,8 @@ import {
 } from './services';
 import LoadingSpinner from '../../shared/components/LoadingSpinner';
 import EmptyState from '../../shared/components/EmptyState';
+import Pagination from '../../shared/components/Pagination';
+import SearchInput from '../../shared/components/SearchInput';
 
 type NotificationResponse =
   | Notification[]
@@ -103,12 +105,28 @@ export default function NotificationList() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] =
     useState<number | 'all' | null>(null);
+  
+  const [filters, setFilters] = useState<{
+    page: number;
+    per_page: number;
+    search?: string;
+    unread?: boolean;
+  }>({
+    page: 1,
+    per_page: 15,
+  });
+
+  const [pagination, setPagination] = useState({
+    current_page: 1,
+    last_page: 1,
+    total: 0,
+  });
 
   const fetchNotifications = useCallback(() => {
     setLoading(true);
 
     notificationService
-      .list()
+      .list(filters)
       .then((response) => {
         const data =
           response.data as NotificationResponse;
@@ -116,16 +134,30 @@ export default function NotificationList() {
         setNotifications(
           Array.isArray(data) ? data : data.data || []
         );
+        if (!Array.isArray(data)) {
+          const meta = (data as any).meta || data;
+          setPagination({
+            current_page: meta.current_page || 1,
+            last_page: meta.last_page || 1,
+            total: meta.total || 0,
+          });
+        }
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, []);
+  }, [filters]);
 
   useEffect(() => {
-    // Notifications are loaded when entering the inbox screen.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchNotifications();
   }, [fetchNotifications]);
+
+  const handleSearch = useCallback((search: string) => {
+    setFilters((f) => {
+      // Prevent infinite loop if SearchInput remounts and sends the same empty string
+      if ((f.search || '') === search) return f;
+      return { ...f, search, page: 1 };
+    });
+  }, []);
 
   const handleMarkRead = async (id: number) => {
     setProcessing(id);
@@ -164,15 +196,11 @@ export default function NotificationList() {
     (notification) => !notification.is_read
   ).length;
 
-  if (loading) return <LoadingSpinner />;
+
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(44,167,146,0.16),transparent_28%),radial-gradient(circle_at_82%_18%,rgba(92,166,197,0.22),transparent_30%),linear-gradient(135deg,#f8fbfd_0%,#eaf5fa_48%,#f5fbf9_100%)] p-4 sm:p-6">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 right-0 w-[30rem] h-[30rem] bg-[#3484A5]/16 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-8 w-96 h-96 bg-[#2CA792]/14 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-[#F0C84F]/10 rounded-full blur-3xl" />
-      </div>
+    <div className="relative min-h-screen overflow-hidden bg-white p-4 sm:p-6">
+      {/* Las figuras difuminadas de fondo se han eliminado para un fondo blanco sólido */}
 
       <div className="relative z-10 max-w-4xl mx-auto">
         <motion.div
@@ -225,7 +253,34 @@ export default function NotificationList() {
           </div>
         </motion.div>
 
-        {notifications.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative overflow-hidden bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80 backdrop-blur-xl border border-white/75 rounded-3xl p-4 shadow-xl shadow-[#3484A5]/10 mb-6"
+        >
+          <div className="flex flex-col sm:flex-row gap-4 items-center">
+            <div className="flex-1 w-full">
+              <SearchInput
+                placeholder="Buscar notificaciones..."
+                onSearch={handleSearch}
+              />
+            </div>
+            <select
+              className="h-12 w-full sm:w-48 px-4 rounded-2xl border border-[#B7D6E3]/70 bg-white/80 text-sm font-medium shadow-sm shadow-[#3484A5]/5 outline-none transition focus:border-[#3484A5]/45 focus:bg-white focus:ring-4 focus:ring-[#3484A5]/10"
+              value={filters.unread ? 'unread' : ''}
+              onChange={(e) => setFilters(f => ({ ...f, unread: e.target.value === 'unread', page: 1 }))}
+            >
+              <option value="">Todas</option>
+              <option value="unread">Solo no leídas</option>
+            </select>
+          </div>
+        </motion.div>
+
+        {loading ? (
+          <div className="py-12">
+            <LoadingSpinner />
+          </div>
+        ) : notifications.length === 0 ? (
           <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-8 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30">
             <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#2CA792]/12 blur-3xl" />
             <div className="absolute -bottom-12 left-10 h-32 w-32 rounded-full bg-[#F0C84F]/10 blur-3xl" />
@@ -342,6 +397,19 @@ export default function NotificationList() {
               );
             })}
           </motion.div>
+        )}
+
+        {pagination.total > 0 && (
+          <div className="mt-5">
+            <Pagination
+              currentPage={pagination.current_page}
+              lastPage={pagination.last_page}
+              total={pagination.total}
+              onPageChange={(p) => setFilters((f) => ({ ...f, page: p }))}
+              perPage={filters.per_page}
+              onPerPageChange={(pp) => setFilters((f) => ({ ...f, per_page: pp, page: 1 }))}
+            />
+          </div>
         )}
       </div>
     </div>

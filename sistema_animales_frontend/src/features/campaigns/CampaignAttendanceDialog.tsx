@@ -297,7 +297,7 @@ export default function CampaignAttendanceDialog({
           </div>
         </div>
 
-        <div className="flex-1 overflow-hidden flex flex-col bg-gradient-to-br from-slate-50 via-[#3484A5]/5 to-slate-100">
+        <div className="flex-1 overflow-hidden flex flex-col bg-transparent">
           {isInProgress ? (
             <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
               <div className="flex-1 flex flex-col border-r border-white/60 min-w-0">

@@ -327,12 +327,8 @@ export default function CitizenProfile() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(44,167,146,0.16),transparent_28%),radial-gradient(circle_at_82%_18%,rgba(92,166,197,0.22),transparent_30%),linear-gradient(135deg,#f8fbfd_0%,#eaf5fa_48%,#f5fbf9_100%)] px-4 py-6 sm:px-6">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 right-0 w-[30rem] h-[30rem] bg-[#3484A5]/16 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-8 w-96 h-96 bg-[#2CA792]/14 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-[#F0C84F]/10 rounded-full blur-3xl" />
-      </div>
+    <div className="relative min-h-screen overflow-hidden bg-white px-4 py-6 sm:px-6">
+      {/* Las figuras difuminadas de fondo se han eliminado para un fondo blanco sólido */}
 
       <div className="relative z-10 mx-auto max-w-4xl">
         <div className="mb-6 rounded-[32px] bg-gradient-to-br from-[#3484A5] via-[#2C7290] to-[#21586E] p-6 shadow-2xl shadow-[#3484A5]/25 ring-1 ring-white/30 sm:p-8">
@@ -487,7 +483,7 @@ export default function CitizenProfile() {
                 />
               </Field>
               <Field
-                label="Sector / Junta Vecinal"
+                label="Distrito"
                 icon={CreditCard}
               >
                 <input
@@ -702,7 +698,7 @@ export default function CitizenProfile() {
                 />
               </Field>
               <Field
-                label="Sector / Junta Vecinal"
+                label="Distrito"
                 icon={CreditCard}
               >
                 <input

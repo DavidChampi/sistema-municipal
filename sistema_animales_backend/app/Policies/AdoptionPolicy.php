@@ -33,21 +33,21 @@ class AdoptionPolicy
     /** Publicar un animal en adopción */
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN']);
+        return $user->hasRole('COORDINATOR') || $user->hasRole('CITIZEN');
     }
 
     /** Editar datos de la ficha de adopción */
     public function update(User $user, Adoption $adoption): bool
     {
-        return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN']);
+        return $user->hasRole('COORDINATOR') || $adoption->animal->user_id === $user->id;
     }
 
     /**
      * Aprobar / concretar / retirar adopción.
-     * Es un cambio de estado con impacto legal → solo COORDINATOR.
+     * Es un cambio de estado con impacto legal → solo COORDINATOR o dueño.
      */
     public function updateStatus(User $user, Adoption $adoption): bool
     {
-        return $user->hasRole('COORDINATOR');
+        return $user->hasRole('COORDINATOR') || $adoption->animal->user_id === $user->id;
     }
 }

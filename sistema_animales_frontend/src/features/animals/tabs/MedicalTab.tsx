@@ -127,7 +127,7 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
       description: p.description || 'Procedimiento clínico realizado sin descripción adicional.',
       notes: p.notes || '',
       registeredBy: p.registered_by ? `${p.registered_by.first_name} ${p.registered_by.last_name}` : 'Sistema',
-      campaignId: p.campaign_id,
+      campaignId: (p as any).campaign_id,
       campaignTitle: p.campaign?.title,
       originalId: p.id,
     }));

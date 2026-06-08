@@ -127,6 +127,10 @@ type CampaignFeed = {
   campaign_type?: {
     name?: string;
   };
+  status?: string;
+  target_audience?: string;
+  vaccine_catalog?: { name?: string };
+  requirements?: string;
 };
 
 type FeedItem =
@@ -271,6 +275,29 @@ const timeAgo = (date?: string) => {
   return `Hace ${Math.floor(diff / 86400)} d`;
 };
 
+const renderWithLinks = (text: string) => {
+  if (!text) return null;
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return parts.map((part, i) => {
+    if (part.match(urlRegex)) {
+      return (
+        <a
+          key={i}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#3484A5] hover:underline"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+};
+
 const RichPostContent = ({ content, isInstitutional = false }: { content: string, isInstitutional?: boolean }) => {
   if (!content) return null;
 
@@ -329,7 +356,7 @@ const RichPostContent = ({ content, isInstitutional = false }: { content: string
   const hasRichData = attributes.length > 0 || description || motivo || requisitos || contacto;
 
   if (!hasRichData) {
-    return <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{content}</p>;
+    return <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{renderWithLinks(content)}</p>;
   }
 
   const getIconForKey = (key: string) => {
@@ -345,7 +372,7 @@ const RichPostContent = ({ content, isInstitutional = false }: { content: string
   const renderTextBlock = (label: string, text: string) => (
     <div className="mt-3">
       <p className="text-[14px] font-semibold text-slate-700 mb-0.5">{label}:</p>
-      <p className="text-[14px] leading-relaxed text-slate-600 font-normal whitespace-pre-wrap">{text.trim()}</p>
+      <p className="text-[14px] leading-relaxed text-slate-600 font-normal whitespace-pre-wrap">{renderWithLinks(text.trim())}</p>
     </div>
   );
 
@@ -365,7 +392,7 @@ const RichPostContent = ({ content, isInstitutional = false }: { content: string
 
       {otherText.length > 0 && otherText.join('\n').trim() && (
         <p className="text-[14.5px] leading-relaxed text-slate-600 whitespace-pre-wrap font-normal">
-          {otherText.join('\n').trim()}
+          {renderWithLinks(otherText.join('\n').trim())}
         </p>
       )}
 
@@ -1683,6 +1710,7 @@ export default function PostList() {
                 count={feedStats.campaigns}
                 active={activeFilter === 'campaigns'}
                 onClick={() => setActiveFilter('campaigns')}
+                isAnimated={hasRole('CITIZEN') && !isAdmin && !isInternalUser}
               />
               <FeedFilterButton
                 icon={AlertTriangle}
@@ -1745,11 +1773,23 @@ export default function PostList() {
                   !!campaign.capacity &&
                   (campaign.participants_count ?? 0) >=
                     campaign.capacity;
+                
+                const isActiveForCitizen = 
+                  campaign.status !== 'CANCELLED' && 
+                  campaign.status !== 'FINISHED' && 
+                  hasRole('CITIZEN') && 
+                  !isAdmin && 
+                  !isInternalUser;
+
                 return (
                   <motion.div
                     variants={itemVariants}
                     key={`campaign-${campaign.id}`}
-                    className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm transition-shadow duration-300 hover:shadow-md flex flex-col"
+                    className={`bg-white rounded-3xl overflow-hidden flex flex-col ${
+                      isActiveForCitizen
+                        ? 'campaign-active-glow'
+                        : 'border border-slate-200 shadow-sm transition-shadow duration-300 hover:shadow-md'
+                    }`}
                   >
                     {/* Top Banner Image (if exists) */}
                     {campaignPhoto && (
@@ -1769,6 +1809,11 @@ export default function PostList() {
                               Cancelada
                             </span>
                           )}
+                          {campaign.status === 'FINISHED' && (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 backdrop-blur-sm text-xs font-black shadow-sm">
+                              Finalizada
+                            </span>
+                          )}
                         </div>
                       </div>
                     )}
@@ -1784,6 +1829,11 @@ export default function PostList() {
                           {campaign.status === 'CANCELLED' && (
                             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/80 text-white text-xs font-black">
                               Cancelada
+                            </span>
+                          )}
+                          {campaign.status === 'FINISHED' && (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-500/80 text-white text-xs font-black">
+                              Finalizada
                             </span>
                           )}
                         </div>
@@ -1879,7 +1929,7 @@ export default function PostList() {
                               Descripción
                             </p>
                             <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                              {campaign.description}
+                              {renderWithLinks(campaign.description)}
                             </p>
                           </div>
                         )}
@@ -1891,7 +1941,7 @@ export default function PostList() {
                               Requisitos
                             </p>
                             <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                              {campaign.requirements}
+                              {renderWithLinks(campaign.requirements)}
                             </p>
                           </div>
                         )}
@@ -1905,13 +1955,15 @@ export default function PostList() {
                           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all ${
                             campaign.status === 'CANCELLED'
                               ? 'bg-rose-100 text-rose-700'
-                              : isRegistered
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : isFull
-                                  ? 'bg-slate-200 text-slate-500'
-                                  : 'bg-[#3484A5] text-white hover:bg-[#2C7290] shadow-md shadow-[#3484A5]/20 hover:-translate-y-0.5'
+                              : campaign.status === 'FINISHED'
+                                ? 'bg-slate-200 text-slate-600'
+                                : isRegistered
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : isFull
+                                    ? 'bg-slate-200 text-slate-500'
+                                    : 'bg-[#3484A5] text-white hover:bg-[#2C7290] shadow-md shadow-[#3484A5]/20 hover:-translate-y-0.5'
                           }`}
-                          disabled={campaign.status === 'CANCELLED' || isRegistered || isFull}
+                          disabled={campaign.status === 'CANCELLED' || campaign.status === 'FINISHED' || isRegistered || isFull}
                           onClick={() =>
                             handleCampaignRegister(campaign)
                           }
@@ -1919,15 +1971,17 @@ export default function PostList() {
                           <Sparkles size={16} />
                           {campaign.status === 'CANCELLED'
                             ? 'Campaña Cancelada'
-                            : isRegistered
-                              ? 'Ya estas inscrito'
-                              : isFull
-                                ? 'Cupos agotados'
-                                : '¡Inscríbete ahora!'}
+                            : campaign.status === 'FINISHED'
+                              ? 'Campaña Finalizada'
+                              : isRegistered
+                                ? 'Ya estas inscrito'
+                                : isFull
+                                  ? 'Cupos agotados'
+                                  : '¡Inscríbete ahora!'}
                         </button>
                       ) : (
-                        <div className={`text-sm font-bold ${campaign.status === 'CANCELLED' ? 'text-rose-500' : 'text-slate-400'}`}>
-                          {campaign.status === 'CANCELLED' ? 'Campaña Cancelada' : 'Campaña Oficial'}
+                        <div className={`text-sm font-bold ${campaign.status === 'CANCELLED' ? 'text-rose-500' : campaign.status === 'FINISHED' ? 'text-slate-500' : 'text-slate-400'}`}>
+                          {campaign.status === 'CANCELLED' ? 'Campaña Cancelada' : campaign.status === 'FINISHED' ? 'Campaña Finalizada' : 'Campaña Oficial'}
                         </div>
                       )}
                       
@@ -2068,7 +2122,7 @@ export default function PostList() {
                     <div className="p-5">
                       <div className="mb-4 flex items-center justify-between">
                         <div className="flex items-center gap-3 min-w-0">
-                          {post.author && post.author.roles?.some((r: any) => ['ADMIN', 'COORDINATOR'].includes(r.name)) ? (
+                          {(post.author as any) && (post.author as any).roles?.some((r: any) => ['ADMIN', 'COORDINATOR'].includes(r.name)) ? (
                             <div className="flex flex-col items-start min-w-0">
                               <img src={mdsjColor} alt="MDSJ" className="h-14 sm:h-16 object-contain drop-shadow-sm mb-1" />
                               <p className="text-[11px] font-bold text-[#3484A5] uppercase tracking-widest ml-1">
@@ -2148,8 +2202,13 @@ export default function PostList() {
                         </div>
                       </div>
 
-                      <div className="mb-4">
-                        <RichPostContent content={post.content?.replace(/\*/g, '') || ''} isInstitutional={post.author?.roles?.some((r: any) => ['ADMIN', 'COORDINATOR', 'VET'].includes(r.name))} />
+                      <div className="mb-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap font-medium">
+                        {post.title && (
+                          <h3 className="text-[17px] font-black text-slate-800 mb-2 leading-tight">
+                            {post.title}
+                          </h3>
+                        )}
+                        <RichPostContent content={post.content?.replace(/\*/g, '') || ''} isInstitutional={(post.author as any)?.roles?.some((r: any) => ['ADMIN', 'COORDINATOR', 'VET'].includes(r.name))} />
                       </div>
 
                       {post.photos && post.photos.length > 1 ? (
@@ -2420,7 +2479,7 @@ export default function PostList() {
                   <div className="mb-2">
                     <RichPostContent 
                       content={showDetail.content?.replace(/\*/g, '') || ''} 
-                      isInstitutional={showDetail.author?.roles?.some((r: any) => ['ADMIN', 'COORDINATOR', 'VET'].includes(r.name))} 
+                      isInstitutional={(showDetail.author as any)?.roles?.some((r: any) => ['ADMIN', 'COORDINATOR', 'VET'].includes(r.name))} 
                     />
                   </div>
                 {getPostPhoto(showDetail) && (
@@ -2956,7 +3015,7 @@ function CitizenModals({
             icon={Megaphone}
             title="Alerta Callejero"
             text="Reporta un animal abandonado o en situación de riesgo."
-            tone="rose"
+            tone="orange"
             onClick={() => {
               setShowOptions(false);
               setShowStray(true);
@@ -3406,12 +3465,14 @@ function FeedFilterButton({
   count,
   active,
   onClick,
+  isAnimated = false,
 }: {
   icon: React.ElementType;
   label: string;
   count: number;
   active: boolean;
   onClick: () => void;
+  isAnimated?: boolean;
 }) {
   return (
     <button
@@ -3421,9 +3482,9 @@ function FeedFilterButton({
         active
           ? 'bg-[#3484A5] border-[#3484A5] text-white shadow-md shadow-[#3484A5]/20'
           : 'bg-white border-slate-200 text-slate-600 hover:border-[#3484A5]/30 hover:bg-[#3484A5]/5 hover:text-[#3484A5]'
-      }`}
+      } ${isAnimated && !active ? 'animate-attention' : ''}`}
     >
-      <Icon size={16} className={active ? 'text-white' : 'text-[#2CA792] group-hover:text-[#3484A5] transition-colors'} />
+      <Icon size={16} className={`${active ? 'text-white' : 'text-[#2CA792] group-hover:text-[#3484A5] transition-colors'} ${isAnimated && !active ? 'animate-bell-ring text-[#B45309]' : ''}`} />
       {label}
       <span
         className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors ${

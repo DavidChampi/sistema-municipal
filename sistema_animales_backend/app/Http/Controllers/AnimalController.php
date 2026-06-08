@@ -110,14 +110,26 @@ class AnimalController extends Controller
 
         $animal->update([
             'status'       => $request->status,
-            'death_date'   => $request->death_date,
-            'death_reason' => $request->death_reason,
+            'death_date'   => $request->status === 'DECEASED' ? $request->death_date : null,
+            'death_reason' => $request->status === 'DECEASED' ? $request->death_reason : null,
         ]);
 
         if ($request->status === 'ACTIVE') {
             \App\Models\LostNotice::where('animal_id', $animal->id)
                 ->where('status', 'ACTIVE')
                 ->update(['status' => 'FOUND']);
+
+            $activeAdoption = \App\Models\Adoption::where('animal_id', $animal->id)
+                ->whereIn('status', ['AVAILABLE', 'IN_PROCESS'])
+                ->first();
+            
+            if ($activeAdoption) {
+                $activeAdoption->update(['status' => 'WITHDRAWN']);
+                \App\Models\Post::where('author_id', $animal->user_id)
+                    ->where('title', 'like', 'En Adopción: ' . $animal->name . '%')
+                    ->where('status', 'PUBLISHED')
+                    ->update(['status' => 'DISABLED']);
+            }
         }
 
         AnimalHistory::create([

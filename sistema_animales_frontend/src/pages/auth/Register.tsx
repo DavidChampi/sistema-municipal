@@ -125,7 +125,7 @@ export default function Register() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) errs.email = "Formato de correo inválido";
     if (!formData.address.trim()) errs.address = "Dirección domiciliaria es requerida";
-    if (!formData.sector.trim()) errs.sector = "Sector / Junta Vecinal es requerido";
+    if (!formData.sector.trim()) errs.sector = "Distrito es requerido";
     
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
@@ -382,12 +382,12 @@ export default function Register() {
           <div className="grid grid-cols-3 w-full max-w-[720px] divide-x divide-white/15 mb-5">
             {features.map((feature) => (
               <div
-                key={feature.text}
+                key={feature.title}
                 className="flex flex-col items-center justify-center gap-2 px-8 text-center min-h-[58px]"
               >
                 <feature.icon size={18} className="text-[#2CA792] shrink-0" />
                 <span className="text-white/85 text-sm xl:text-base font-bold leading-snug max-w-[160px]">
-                  {feature.text}
+                  {feature.title}
                 </span>
               </div>
             ))}
@@ -647,13 +647,13 @@ export default function Register() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Sector / Junta Vecinal</label>
+                    <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Distrito</label>
                     <input
                       type="text"
                       name="sector"
                       onChange={handleChange}
                       value={formData.sector}
-                      placeholder="Ej: Larapa, Santa Rosa..."
+                      placeholder="Ej: San Jerónimo, San Sebastián..."
                       className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.sector ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                     />
                     {fieldErrors.sector && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.sector}</p>}

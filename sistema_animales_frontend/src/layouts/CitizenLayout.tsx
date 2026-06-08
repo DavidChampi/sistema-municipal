@@ -1,4 +1,4 @@
-﻿import {
+import {
   useLocation,
   Link,
   useNavigate,
@@ -21,6 +21,7 @@ import type { LucideIcon } from 'lucide-react';
 import municipalLogo from '../assets/ESCUDO BLANCO.png';
 import { useAuth } from '../context/AuthContext';
 import { notificationService } from '../features/notifications/services';
+import SetupSecurityQuestions from '../components/SetupSecurityQuestions';
 
 type NavItem = {
   name: string;
@@ -431,7 +432,10 @@ export default function CitizenLayout() {
           );
         })}
       </nav>
+
+      {user && user.has_security_questions === false && (
+        <SetupSecurityQuestions />
+      )}
     </div>
   );
 }
-

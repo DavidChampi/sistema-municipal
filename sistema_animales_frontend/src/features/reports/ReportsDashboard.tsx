@@ -420,10 +420,10 @@ export default function ReportsDashboard() {
                   >
                     <option value="animals">Animales de Compañía</option>
                     <option value="strays">Fauna Callejera </option>
-                    <option value="campaigns">Campañas y Asistencias (RF-52)</option>
-                    <option value="health">Salud y Vacunaciones (RF-53)</option>
-                    <option value="users">Usuarios y Ciudadanos (RF-50)</option>
-                    <option value="social">Social e Interacciones (Adicional)</option>
+                    <option value="campaigns">Campañas y Asistencias </option>
+                    <option value="health">Salud y Vacunaciones </option>
+                    <option value="users">Usuarios y Ciudadanos </option>
+                    <option value="social">Social e Interacciones </option>
                   </select>
                   <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#3484A5] pointer-events-none" />
                 </div>
@@ -606,7 +606,7 @@ export default function ReportsDashboard() {
                 <div>
                   <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.18em] text-[#6C8296]">Métrica a Consultar</label>
                   <div className="relative">
-                    <select 
+                    <select
                       value={filters.social_type}
                       onChange={e => setFilters(f => ({ ...f, social_type: e.target.value }))}
                       className={selectClass}

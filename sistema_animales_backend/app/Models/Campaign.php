@@ -48,9 +48,19 @@ class Campaign extends Model
         'procedure_type_id',
         'vaccine_catalog_id',
         'veterinarian_id',
+        'reminded_3_days',
+        'reminded_2_days',
+        'reminded_1_days',
+        'reminded_0_days',
     ];
 
-    protected $casts = ['scheduled_at' => 'datetime'];
+    protected $casts = [
+        'scheduled_at' => 'datetime',
+        'reminded_3_days' => 'boolean',
+        'reminded_2_days' => 'boolean',
+        'reminded_1_days' => 'boolean',
+        'reminded_0_days' => 'boolean',
+    ];
 
     // ── Scopes ─────────────────────────────────────────────────────────────
 

@@ -17,9 +17,9 @@ export default function AnimalCarnet({ animal, onClose }: AnimalCarnetProps) {
     : animal.cover_photo?.url || (animal.photos && animal.photos.length > 0 ? animal.photos[0].url : null);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
       {/* Botonera superior */}
-      <div className="absolute top-4 right-4 flex gap-3 print:hidden">
+      <div className="absolute top-24 right-8 flex gap-3 print:hidden">
         <button onClick={handlePrint} className="bg-white text-slate-800 hover:bg-slate-100 px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-lg transition-transform hover:scale-105">
           <Printer size={18} /> Imprimir Carnet
         </button>

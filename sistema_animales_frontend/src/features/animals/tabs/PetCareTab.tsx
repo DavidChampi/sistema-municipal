@@ -24,13 +24,14 @@ export default function PetCareTab({ animalId }: { animalId: number }) {
       vaccinationService.list(animalId)
     ])
       .then(([historyRes, vaccinesRes]) => {
-        const allHistory = Array.isArray(historyRes.data) ? historyRes.data : historyRes.data.data || [];
+        const dataAny = historyRes.data as any;
+        const allHistory = Array.isArray(dataAny) ? dataAny : dataAny.data || [];
         const allVaccines = Array.isArray(vaccinesRes.data) ? vaccinesRes.data : [];
 
         // Filtramos SOLO las asistencias a campañas generales del historial nuevo
         const careHistory: PetCareRecord[] = allHistory
-          .filter(h => h.change_type === 'DATA' && h.description.startsWith('Asistió a la campaña:'))
-          .map(h => ({
+          .filter((h: any) => h.change_type === 'DATA' && h.description.startsWith('Asistió a la campaña:'))
+          .map((h: any) => ({
             id: `h-${h.id}`,
             title: h.description.replace('Asistió a la campaña:', '').replace('.', '').trim(),
             date: h.created_at,

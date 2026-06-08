@@ -13,8 +13,15 @@ class NotificationController extends Controller
         $notifications = Auth::user()
             ->notifications()
             ->when($request->unread, fn($q) => $q->unread())
+            ->when($request->search, function($q, $search) {
+                $q->where(function($query) use ($search) {
+                    $query->where('title', 'like', "%{$search}%")
+                          ->orWhere('message', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->type, fn($q, $type) => $q->where('type', $type))
             ->orderByDesc('created_at')
-            ->paginate(20);
+            ->paginate($request->per_page ?? 20);
 
         return response()->json($notifications);
     }

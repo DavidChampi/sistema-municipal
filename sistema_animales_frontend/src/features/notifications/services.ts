@@ -12,7 +12,7 @@ export interface Notification {
 }
 
 export const notificationService = {
-  list: () => api.get<Notification[]>('/notifications'),
+  list: (params?: Record<string, any>) => api.get<Notification[]>('/notifications', { params }),
   unreadCount: () => api.get<{ count: number }>('/notifications/unread-count'),
   markAsRead: (id: number) => api.patch(`/notifications/${id}/read`),
   markAllAsRead: () => api.patch('/notifications/mark-all-read'),

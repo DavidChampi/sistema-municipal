@@ -13,7 +13,7 @@ class NotificationPolicy
 {
     public function before(User $user): ?bool
     {
-        return $user->hasAnyRole(['ADMIN', 'COORDINATOR']) ? true : null;
+        return $user->hasRole('ADMIN') ? true : null;
     }
 
     public function viewAny(User $user): bool

@@ -541,7 +541,7 @@ export default function AnimalDetail() {
   });
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-[#3484A5]/5 to-slate-100 p-4 sm:p-6">
+    <div className="relative min-h-screen bg-transparent p-4 sm:p-6">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#3484A5]/10 rounded-full blur-3xl" />
 
@@ -920,7 +920,7 @@ export default function AnimalDetail() {
           )}
 
           {activeTab === 'medical' && (
-            <MedicalTab animalId={animal.id} isOwner={isOwner} />
+            <MedicalTab animalId={animal.id} />
           )}
 
           {activeTab ===

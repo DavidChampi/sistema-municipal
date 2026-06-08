@@ -17,7 +17,7 @@ class UserPolicy
         return $user->hasRole('ADMIN') ? true : null;
     }
 
-    /** Listar usuarios: solo staff */
+    /** Listar usuarios: solo ADMIN/COORDINATOR y INSPECTOR (para poder buscar y registrar) */
     public function viewAny(User $user): bool
     {
         return $user->hasAnyRole(['COORDINATOR', 'INSPECTOR', 'VETERINARIAN']);
@@ -27,7 +27,7 @@ class UserPolicy
     public function view(User $user, User $model): bool
     {
         return $user->id === $model->id
-            || $user->hasAnyRole(['COORDINATOR', 'INSPECTOR', 'VETERINARIAN']);
+            || $user->hasAnyRole(['COORDINATOR', 'INSPECTOR']);
     }
 
     /** Crear usuarios desde el panel: solo ADMIN (registro público usa AuthController) y otros roles operativos */
@@ -36,12 +36,8 @@ class UserPolicy
         return $user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR']);
     }
 
-    /** Editar perfil: solo ADMIN o propio, y staff para CITIZEN */
     public function update(User $user, User $model): bool
     {
-        if ($user->hasAnyRole(['COORDINATOR', 'VETERINARIAN', 'INSPECTOR'])) {
-            return $model->hasRole('CITIZEN');
-        }
         return $user->id === $model->id;
     }
 

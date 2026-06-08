@@ -60,6 +60,8 @@ class User extends Authenticatable
         'password',
         'status',
         'last_login_at',
+        'recovery_token',
+        'recovery_token_expires_at',
     ];
 
     protected $hidden = [

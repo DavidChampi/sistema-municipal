@@ -551,7 +551,7 @@ export default function UserList() {
   // ---------------------------------------------------------------
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-[#3484A5]/5 to-slate-100 p-3 sm:p-5">
+    <div className="relative min-h-screen bg-transparent p-3 sm:p-5">
       {/* Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#3484A5]/10 rounded-full blur-3xl" />
@@ -564,12 +564,12 @@ export default function UserList() {
 
         <PageHeaderCard
           title={
-            isCurrentUserInspector
+            isCurrentUserInspector || isCurrentUserVeterinarian
               ? 'Directorio de Ciudadanos'
               : 'Gestión de Usuarios'
           }
           subtitle={
-            isCurrentUserInspector
+            isCurrentUserInspector || isCurrentUserVeterinarian
               ? `${pagination.total} ciudadanos registrados`
               : `${pagination.total} usuarios registrados`
           }
@@ -715,44 +715,44 @@ export default function UserList() {
           >
             <div className="overflow-hidden rounded-2xl border border-white/60 bg-white/80 backdrop-blur-xl shadow-2xl shadow-slate-200/40">
               <div className="overflow-x-auto">
-                <table className="w-full whitespace-nowrap">
+                <table className="w-full min-w-[1000px] whitespace-nowrap">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200">
                       <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         Usuario
                       </th>
 
-                      <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         DNI
                       </th>
 
                       {filters.type !== 'institutional' && (
-                        <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
                           Sexo
                         </th>
                       )}
 
                       {filters.type !== 'institutional' ? (
-                        <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
                           Contacto
                         </th>
                       ) : (
-                        <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
                           Gerencia
                         </th>
                       )}
 
                       {isCurrentUserAdmin && (
                         <>
-                          <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          <th className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Rol
                           </th>
 
-                          <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          <th className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Estado
                           </th>
 
-                          <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          <th className="px-3 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Actividad
                           </th>
                         </>
@@ -852,7 +852,7 @@ export default function UserList() {
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center px-1.5 py-0.5 w-max rounded text-[10px] font-medium bg-slate-50 text-slate-400">
-                                    Sin sector
+                                    Sin distrito
                                   </span>
                                 )}
                               </div>
@@ -1486,7 +1486,7 @@ export default function UserList() {
                   <div className="space-y-2">
                     <label className="block text-sm font-semibold text-slate-700">
                       {form.role === 'CITIZEN'
-                        ? 'Sector / Zona'
+                        ? 'Distrito'
                         : 'Gerencia - Oficina'}
                     </label>
 
@@ -1500,7 +1500,7 @@ export default function UserList() {
                             sector: e.target.value.toUpperCase(),
                           }))
                         }
-                        placeholder="Zona A"
+                        placeholder="San Jerónimo"
                       />
                     ) : (
                       <div className="relative">
@@ -1600,120 +1600,104 @@ export default function UserList() {
               </div>
 
               {/* INFO */}
-              <div className="grid grid-cols-1 gap-4">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm mt-4">
+                <table className="w-full text-sm">
+                  <tbody className="divide-y divide-slate-200">
+                    <tr className="divide-x divide-slate-200">
+                      <th className="bg-slate-50 px-4 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider w-1/3 align-middle">
+                        <div className="flex flex-col items-center justify-center gap-1">
+                          <CreditCard className="text-[#3484A5]" size={18} />
+                          Documento
+                        </div>
+                      </th>
+                      <td className="px-4 py-3 text-center font-semibold text-slate-700 w-2/3 align-middle">
+                        {showDetail.identity_document || 'No registrado'}
+                      </td>
+                    </tr>
 
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <CreditCard className="text-[#3484A5]" size={20} />
+                    <tr className="divide-x divide-slate-200">
+                      <th className="bg-slate-50 px-4 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider w-1/3 align-middle">
+                        <div className="flex flex-col items-center justify-center gap-1">
+                          <Venus className="text-[#3484A5]" size={18} />
+                          Sexo
+                        </div>
+                      </th>
+                      <td className="px-4 py-3 text-center font-semibold text-slate-700 w-2/3 align-middle">
+                        {showDetail.gender === 'M'
+                          ? 'Masculino'
+                          : showDetail.gender === 'F'
+                            ? 'Femenino'
+                            : showDetail.gender === 'O'
+                              ? 'Otro'
+                              : 'Sin registrar'}
+                      </td>
+                    </tr>
 
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                      Documento
-                    </p>
+                    <tr className="divide-x divide-slate-200">
+                      <th className="bg-slate-50 px-4 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider w-1/3 align-middle">
+                        <div className="flex flex-col items-center justify-center gap-1">
+                          <Mail className="text-[#3484A5]" size={18} />
+                          Usu / Correo
+                        </div>
+                      </th>
+                      <td className="px-4 py-3 text-center font-semibold text-slate-700 break-all w-2/3 align-middle">
+                        {[showDetail.username, showDetail.email].filter(Boolean).join(' / ') || 'No registrado'}
+                      </td>
+                    </tr>
 
-                    <p className="text-sm font-semibold text-slate-700">
-                      {showDetail.identity_document || 'No registrado'}
-                    </p>
-                  </div>
-                </div>
+                    <tr className="divide-x divide-slate-200">
+                      <th className="bg-slate-50 px-4 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider w-1/3 align-middle">
+                        <div className="flex flex-col items-center justify-center gap-1">
+                          <Phone className="text-[#3484A5]" size={18} />
+                          Celular
+                        </div>
+                      </th>
+                      <td className="px-4 py-3 text-center font-semibold text-slate-700 w-2/3 align-middle">
+                        {showDetail.phone || 'No registrado'}
+                      </td>
+                    </tr>
 
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <Venus className="text-[#3484A5]" size={20} />
+                    <tr className="divide-x divide-slate-200">
+                      <th className="bg-slate-50 px-4 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider w-1/3 align-middle">
+                        <div className="flex flex-col items-center justify-center gap-1">
+                          <MapPin className="text-[#3484A5]" size={18} />
+                          Dirección
+                        </div>
+                      </th>
+                      <td className="px-4 py-3 text-center font-semibold text-slate-700 w-2/3 align-middle">
+                        {showDetail.address || 'No registrada'}
+                      </td>
+                    </tr>
 
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                      Sexo
-                    </p>
-
-                    <p className="text-sm font-semibold text-slate-700">
-                      {showDetail.gender === 'M'
-                        ? 'Masculino'
-                        : showDetail.gender === 'F'
-                          ? 'Femenino'
-                          : showDetail.gender === 'O'
-                            ? 'Otro'
-                            : 'Sin registrar'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <Mail className="text-[#3484A5]" size={20} />
-
-                  <div className="min-w-0">
-                    <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                      Usuario / Correo
-                    </p>
-
-                    <p className="text-sm font-semibold text-slate-700 break-all">
-                      {showDetail.username ||
-                        showDetail.email ||
-                        'No registrado'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <Phone className="text-[#3484A5]" size={20} />
-
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                      Celular
-                    </p>
-
-                    <p className="text-sm font-semibold text-slate-700">
-                      {showDetail.phone || 'No registrado'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <MapPin className="text-[#3484A5]" size={20} />
-
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                      Dirección
-                    </p>
-
-                    <p className="text-sm font-semibold text-slate-700">
-                      {showDetail.address || 'No registrada'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <Calendar className="text-[#3484A5]" size={20} />
-
-                  <div className="grid grid-cols-2 gap-8">
-                    <div>
-                      <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                        Registro
-                      </p>
-
-                      <p className="text-sm font-semibold text-slate-700">
+                    <tr className="divide-x divide-slate-200">
+                      <th className="bg-slate-50 px-4 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider w-1/3 align-middle">
+                        <div className="flex flex-col items-center justify-center gap-1">
+                          <Calendar className="text-[#3484A5]" size={18} />
+                          Registro
+                        </div>
+                      </th>
+                      <td className="px-4 py-3 text-center font-semibold text-slate-700 w-2/3 align-middle">
                         {showDetail.created_at
-                          ? new Date(
-                            showDetail.created_at
-                          ).toLocaleDateString('es-PE')
-                          : '?'}
-                      </p>
-                    </div>
+                          ? new Date(showDetail.created_at).toLocaleDateString('es-PE')
+                          : '-'}
+                      </td>
+                    </tr>
 
-                    <div>
-                      <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                        Ultimo acceso
-                      </p>
-
-                      <p className="text-sm font-semibold text-slate-700">
+                    <tr className="divide-x divide-slate-200">
+                      <th className="bg-slate-50 px-4 py-3 text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider w-1/3 align-middle">
+                        <div className="flex flex-col items-center justify-center gap-1">
+                          <Calendar className="text-[#3484A5]" size={18} />
+                          Ult. Acceso
+                        </div>
+                      </th>
+                      <td className="px-4 py-3 text-center font-semibold text-slate-700 w-2/3 align-middle">
                         {showDetail.last_login_at
-                          ? new Date(
-                            showDetail.last_login_at
-                          ).toLocaleDateString('es-PE')
-                          : '?'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
+                          ? new Date(showDetail.last_login_at).toLocaleDateString('es-PE')
+                          : '-'}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

@@ -7,6 +7,7 @@ import { Plus, Edit, Database, PawPrint, Megaphone, Trash2 } from 'lucide-react'
 import type { CampaignType } from './types';
 import PasswordConfirmModal from '../../shared/components/PasswordConfirmModal';
 import { useAuth } from '../../context/AuthContext';
+import PageHeaderCard from '../../shared/components/PageHeaderCard';
 
 function SpeciesManager() {
   const [species, setSpecies] = useState<Species[]>([]);
@@ -298,7 +299,7 @@ function BreedsManager() {
                 required
                 className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-[var(--moss-dark)]"
                 value={formData.name}
-                onChange={e => setFormData({ name: e.target.value })}
+                onChange={e => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Ej: Golden Retriever"
               />
             </div>
@@ -492,13 +493,21 @@ export default function CatalogDashboard() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800">Catálogos y Tipos</h1>
-        <p className="text-slate-500 mt-2">Gestiona las listas desplegables del sistema (especies, razas, tipos de campaña).</p>
+    <div className="relative min-h-screen bg-transparent p-3 sm:p-5">
+      {/* Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#3484A5]/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-sky-200/20 rounded-full blur-3xl" />
       </div>
-      
-      <Tabs tabs={tabs} />
+
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <PageHeaderCard
+          title="Catálogos y Tipos"
+          subtitle="Gestiona las listas desplegables del sistema (especies, razas, tipos de campaña)."
+          icon={Database}
+        />
+        <Tabs tabs={tabs} />
+      </div>
     </div>
   );
 }

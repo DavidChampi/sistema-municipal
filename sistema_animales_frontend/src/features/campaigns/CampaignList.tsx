@@ -27,6 +27,7 @@ import { useLocation } from 'react-router-dom';
 
 import { campaignService } from './services';
 import { catalogService } from '../catalogs/services';
+import { animalService } from '../animals/services';
 import type {
   Campaign,
   CampaignFilters,
@@ -244,6 +245,21 @@ function SectionHeader({ title, icon: Icon }: { title: string; icon: React.Eleme
   );
 }
 
+function renderTextWithLinks(text: string) {
+  if (!text) return text;
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  return text.split(urlRegex).map((part, i) => {
+    if (part.match(urlRegex)) {
+      return (
+        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 export default function CampaignList() {
   const { hasRole, user } = useAuth();
   const location = useLocation();
@@ -272,7 +288,7 @@ export default function CampaignList() {
   const [procedureTypes, setProcedureTypes] =
     useState<ProcedureType[]>([]);
   const [vaccineCatalogs, setVaccineCatalogs] =
-    useState<VaccineCatalog[]>([]);
+    useState<any[]>([]);
   const [speciesList, setSpeciesList] =
     useState<Species[]>([]);
 
@@ -357,8 +373,8 @@ export default function CampaignList() {
       .vaccineCatalogs()
       .then((res) => setVaccineCatalogs(res.data))
       .catch((error) => {
-      console.error(error);
-    });
+        console.error(error);
+      });
 
     catalogService
       .getSpecies()
@@ -414,10 +430,15 @@ export default function CampaignList() {
     setSaving(true);
 
     try {
+      const payload = { ...form };
+      if (payload.scheduled_at) {
+        payload.scheduled_at = new Date(payload.scheduled_at).toISOString();
+      }
+
       if (editId) {
-        await campaignService.update(editId, form);
+        await campaignService.update(editId, payload);
       } else {
-        await campaignService.create(form);
+        await campaignService.create(payload);
       }
 
       setShowForm(false);
@@ -442,15 +463,19 @@ export default function CampaignList() {
 
   const handleEdit = (campaign: CampaignView) => {
     setEditId(campaign.id);
+    
+    let localScheduledAt = '';
+    if (campaign.scheduled_at) {
+      const d = new Date(campaign.scheduled_at);
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      localScheduledAt = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     setForm({
       title: campaign.title,
       campaign_type_id:
         campaign.campaign_type_id.toString(),
-      scheduled_at: new Date(
-        campaign.scheduled_at
-      )
-        .toISOString()
-        .slice(0, 16),
+      scheduled_at: localScheduledAt,
       location: campaign.location || '',
       capacity: campaign.capacity
         ? campaign.capacity.toString()
@@ -563,8 +588,44 @@ export default function CampaignList() {
     });
   };
 
-  const handleParticipate = (id: number) => {
+  const handlePreParticipate = async (id: number) => {
     if (!user) return;
+
+    if (hasRole('CITIZEN')) {
+      try {
+        const animalsRes = await animalService.list({});
+        const listData = animalsRes.data as any;
+        if (!listData.data || listData.data.length === 0) {
+          alert('Para inscribirte en una campaña, primero debes registrar al menos un animal a tu nombre.');
+          return;
+        }
+      } catch (error) {
+        console.error('Error al verificar los animales', error);
+        alert('Hubo un error al verificar tus datos, por favor intenta de nuevo.');
+        return;
+      }
+    }
+    
+    fetchDetail(id);
+  };
+
+  const handleParticipate = async (id: number) => {
+    if (!user) return;
+
+    if (hasRole('CITIZEN')) {
+      try {
+        const animalsRes = await animalService.list({});
+        const listData = animalsRes.data as any;
+        if (!listData.data || listData.data.length === 0) {
+          alert('Para inscribirte en una campaña, primero debes registrar al menos un animal a tu nombre.');
+          return;
+        }
+      } catch (error) {
+        console.error('Error al verificar los animales', error);
+        alert('Hubo un error al verificar tus datos, por favor intenta de nuevo.');
+        return;
+      }
+    }
 
     setConfirmDialog({
       isOpen: true,
@@ -781,12 +842,8 @@ export default function CampaignList() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(44,167,146,0.16),transparent_28%),radial-gradient(circle_at_82%_18%,rgba(92,166,197,0.22),transparent_30%),linear-gradient(135deg,#f8fbfd_0%,#eaf5fa_48%,#f5fbf9_100%)] p-4 sm:p-6">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 right-0 w-[30rem] h-[30rem] bg-[#3484A5]/16 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-8 w-96 h-96 bg-[#2CA792]/14 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-[#F0C84F]/10 rounded-full blur-3xl" />
-      </div>
+    <div className="relative min-h-screen bg-white p-4 sm:p-6">
+      {/* Las figuras difuminadas de fondo se han eliminado para un fondo blanco sólido */}
 
       <div className="relative z-10 max-w-7xl mx-auto">
         <motion.div
@@ -881,7 +938,7 @@ export default function CampaignList() {
               className="overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30"
             >
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm text-slate-600">
+                <table className="w-full min-w-[1000px] text-left text-sm text-slate-600">
                   <thead className="border-b border-[#B7D6E3]/50 bg-gradient-to-r from-[#F8FCFD] via-white to-[#EAF5FA] text-[#5B7290] font-black uppercase text-[11px] tracking-wider">
                     <tr>
                       <th className="px-5 py-4">
@@ -983,7 +1040,7 @@ export default function CampaignList() {
                             <button
                               className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white text-xs font-black shadow-lg shadow-[#3484A5]/20 hover:shadow-xl hover:shadow-[#3484A5]/30 transition"
                               onClick={() =>
-                                fetchDetail(campaign.id)
+                                handlePreParticipate(campaign.id)
                               }
                             >
                               Inscribirse
@@ -1059,7 +1116,7 @@ export default function CampaignList() {
                 <DetailItem
                   icon={MapPin}
                   label="Ubicacion"
-                  value={showDetail.location || '-'}
+                  value={renderTextWithLinks(showDetail.location || '-')}
                 />
                 <DetailItem
                   icon={Users}
@@ -1105,8 +1162,8 @@ export default function CampaignList() {
                   <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">
                     Descripcion
                   </p>
-                  <p className="text-sm leading-relaxed text-slate-600 whitespace-pre-wrap">
-                    {showDetail.description}
+                  <p className="text-sm leading-relaxed text-slate-600 whitespace-pre-wrap break-words">
+                    {renderTextWithLinks(showDetail.description)}
                   </p>
                 </div>
               )}
@@ -1167,8 +1224,8 @@ export default function CampaignList() {
             <div className="space-y-4 bg-[#F8FAFC]/30 p-1 rounded-xl">
               {/* Sección 1: Información General */}
               <div className="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100/60">
-                <SectionHeader title="Información Principal" icon={Megaphone} />
-                
+                <SectionHeader title="Información Principal para la Campaña" icon={Megaphone} />
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div className="md:col-span-3">
                     <FieldLabel icon={Type}>
@@ -1201,8 +1258,8 @@ export default function CampaignList() {
                           autoFocus
                         />
                         <div className="flex justify-between gap-2">
-                          <button 
-                            type="button" 
+                          <button
+                            type="button"
                             className="flex-1 px-2 py-1.5 rounded-lg border border-slate-300 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition"
                             onClick={() => {
                               setIsCreatingType(false);
@@ -1211,8 +1268,8 @@ export default function CampaignList() {
                           >
                             Cancelar
                           </button>
-                          <button 
-                            type="button" 
+                          <button
+                            type="button"
                             className="flex-1 px-2 py-1.5 rounded-lg bg-[#3484A5] text-white text-[10px] font-bold hover:bg-[#21586E] transition disabled:opacity-50"
                             disabled={!newTypeName.trim() || isSavingType}
                             onClick={handleCreateType}
@@ -1248,7 +1305,7 @@ export default function CampaignList() {
                           ))}
                         </select>
                         <div className="mt-1.5">
-                          <button 
+                          <button
                             type="button"
                             onClick={() => setIsCreatingType(true)}
                             className="w-full flex items-center justify-center gap-1.5 bg-[#3484A5]/10 hover:bg-[#3484A5]/20 text-[#3484A5] px-2 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors"
@@ -1271,7 +1328,7 @@ export default function CampaignList() {
                       value={form.scheduled_at ? form.scheduled_at.split('T')[0] : ''}
                       onChange={(e) => {
                         const date = e.target.value;
-                        const time = form.scheduled_at ? (form.scheduled_at.split('T')[1]?.slice(0,5) || '00:00') : '00:00';
+                        const time = form.scheduled_at ? (form.scheduled_at.split('T')[1]?.slice(0, 5) || '00:00') : '00:00';
                         setForm((current) => ({
                           ...current,
                           scheduled_at: `${date}T${time}`,
@@ -1288,7 +1345,7 @@ export default function CampaignList() {
                     <input
                       className={fieldClass}
                       type="time"
-                      value={form.scheduled_at ? (form.scheduled_at.split('T')[1]?.slice(0,5) || '') : ''}
+                      value={form.scheduled_at ? (form.scheduled_at.split('T')[1]?.slice(0, 5) || '') : ''}
                       onChange={(e) => {
                         const time = e.target.value;
                         const date = form.scheduled_at ? form.scheduled_at.split('T')[0] : new Date().toISOString().split('T')[0];

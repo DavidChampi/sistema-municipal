@@ -22,13 +22,13 @@ class VaccinationPolicy
     /** Ver vacunas de un animal */
     public function viewAny(User $user, Animal $animal): bool
     {
-        return $user->hasAnyRole(['VETERINARIAN', 'INSPECTOR', 'COORDINATOR'])
+        return $user->hasAnyRole(['VETERINARIAN', 'COORDINATOR'])
             || $animal->user_id == $user->id;
     }
 
     public function view(User $user, Vaccination $vaccination): bool
     {
-        return $user->hasAnyRole(['VETERINARIAN', 'INSPECTOR', 'COORDINATOR'])
+        return $user->hasAnyRole(['VETERINARIAN', 'COORDINATOR'])
             || $vaccination->animal->user_id == $user->id;
     }
 

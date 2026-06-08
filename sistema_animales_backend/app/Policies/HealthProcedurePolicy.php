@@ -21,13 +21,13 @@ class HealthProcedurePolicy
 
     public function viewAny(User $user, Animal $animal): bool
     {
-        return $user->hasAnyRole(['VETERINARIAN', 'INSPECTOR', 'COORDINATOR'])
+        return $user->hasAnyRole(['VETERINARIAN', 'COORDINATOR'])
             || $animal->user_id == $user->id;
     }
 
     public function view(User $user, HealthProcedure $procedure): bool
     {
-        return $user->hasAnyRole(['VETERINARIAN', 'INSPECTOR', 'COORDINATOR'])
+        return $user->hasAnyRole(['VETERINARIAN', 'COORDINATOR'])
             || $procedure->animal->user_id == $user->id;
     }
 

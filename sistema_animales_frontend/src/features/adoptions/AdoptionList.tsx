@@ -17,6 +17,7 @@ import {
   Upload,
   ArrowLeft,
   CheckCircle2,
+  User,
 } from 'lucide-react';
 
 import { adoptionService } from './services';
@@ -603,7 +604,7 @@ export default function AdoptionList() {
           adoptionsResult.value
             .data as PaginatedResponse<Adoption>;
 
-        meta = data.meta || data;
+        let meta: any = data.meta || data;
         adoptionRows = Array.isArray(data.data)
           ? data.data.map(normalizeAdoptionRow)
           : [];
@@ -1007,12 +1008,8 @@ export default function AdoptionList() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(44,167,146,0.16),transparent_28%),radial-gradient(circle_at_82%_18%,rgba(92,166,197,0.22),transparent_30%),linear-gradient(135deg,#f8fbfd_0%,#eaf5fa_48%,#f5fbf9_100%)] p-4 sm:p-6">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 right-0 w-[30rem] h-[30rem] bg-[#3484A5]/16 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-8 w-96 h-96 bg-[#2CA792]/14 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-[#F0C84F]/10 rounded-full blur-3xl" />
-      </div>
+    <div className="relative min-h-screen overflow-hidden bg-white p-4 sm:p-6">
+      {/* Las figuras difuminadas de fondo se han eliminado para un fondo blanco sólido */}
 
       <div className="relative z-10 max-w-7xl mx-auto">
         <PageHeaderCard
@@ -1193,12 +1190,14 @@ export default function AdoptionList() {
                     {/* Foto y Datos Principales */}
                     <div className="flex items-center gap-4 min-w-[240px] pl-2 w-full sm:w-auto">
                       <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2CA792]/10 via-[#5CA6C5]/10 to-[#F0C84F]/10 border border-[#B7D6E3]/60 flex items-center justify-center overflow-hidden shrink-0 shadow-sm shadow-[#3484A5]/5">
-                        {getAnimalPhoto(row.animal) ? (
-                          <img
-                            src={getAnimalPhoto(row.animal)}
-                            alt={row.animal?.name}
-                            className="w-full h-full object-cover"
-                          />
+                        {getAnimalPhoto(row.animal as any) ? (
+                          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
+                            <img
+                              src={getAnimalPhoto(row.animal as any)}
+                              alt={row.animal?.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
                         ) : (
                           <PawPrint size={24} className="text-[#3484A5]/60" />
                         )}
@@ -1292,9 +1291,9 @@ export default function AdoptionList() {
             <div className="flex flex-col gap-6 p-2">
               <div className="flex flex-col items-center text-center">
                 <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#3484A5] via-[#2C7290] to-[#21586E] text-white flex items-center justify-center shadow-xl overflow-hidden">
-                  {getAnimalPhoto(showDetail.animal) ? (
+                  {getAnimalPhoto(showDetail.animal as any) ? (
                     <img
-                      src={getAnimalPhoto(showDetail.animal)}
+                      src={getAnimalPhoto(showDetail.animal as any)}
                       alt={showDetail.animal?.name}
                       className="w-full h-full object-cover"
                     />
@@ -1388,6 +1387,60 @@ export default function AdoptionList() {
                 </div>
               </div>
 
+              {canManage && showDetail.adopter && (
+                <div className="flex items-start gap-4 p-4 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-white to-emerald-100/30 shadow-sm shadow-emerald-200/30">
+                  <User
+                    className="text-emerald-600 mt-1"
+                    size={20}
+                  />
+                  <div className="w-full">
+                    <p className="text-xs uppercase tracking-wider text-emerald-600 font-bold mb-1">
+                      Adoptante Asignado
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-0.5">
+                          Nombres Completos
+                        </p>
+                        <p className="text-[13.5px] font-semibold text-slate-700">
+                          {showDetail.adopter.first_name} {showDetail.adopter.last_name}
+                        </p>
+                      </div>
+                      {showDetail.adopter.identity_document && (
+                        <div>
+                          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-0.5">
+                            DNI / Documento
+                          </p>
+                          <p className="text-[13.5px] font-semibold text-slate-700">
+                            {showDetail.adopter.identity_document}
+                          </p>
+                        </div>
+                      )}
+                      {showDetail.adopter.phone && (
+                        <div>
+                          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-0.5">
+                            Teléfono
+                          </p>
+                          <p className="text-[13.5px] font-semibold text-slate-700">
+                            {showDetail.adopter.phone}
+                          </p>
+                        </div>
+                      )}
+                      {showDetail.adopter.email && (
+                        <div className="min-w-0">
+                          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-0.5">
+                            Correo Electrónico
+                          </p>
+                          <p className="text-[13.5px] font-semibold text-slate-700 truncate" title={showDetail.adopter.email}>
+                            {showDetail.adopter.email}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {(showDetail.reason ||
                 showDetail.description ||
                 showDetail.requirements) && (
@@ -1430,7 +1483,7 @@ export default function AdoptionList() {
                   </div>
                 )}
 
-              {canManage && (
+              {(canManage || (showDetail.animal as any)?.user_id === user?.id) && (
                 <div className="sticky bottom-0 bg-white/95 pt-4 pb-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 border-t border-[#B7D6E3]/50 backdrop-blur">
                   {showDetail.status === 'AVAILABLE' && (
                     <button
