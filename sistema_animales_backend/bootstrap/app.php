@@ -41,6 +41,12 @@ return Application::configure(basePath: dirname(__DIR__))
         RateLimiter::for('register', function (Request $request) {
             return Limit::perMinute(3)->by($request->ip());
         });
+
+        // SEC-10: Rate limiter para validación de DNI
+        RateLimiter::for('verify-dni', function (Request $request) {
+            // Permitir solo 3 intentos cada 5 minutos por DNI (o IP como fallback)
+            return Limit::perMinutes(5, 3)->by($request->route('dni') ?: $request->ip());
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

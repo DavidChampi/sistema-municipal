@@ -16,6 +16,8 @@ class AnimalResource extends JsonResource
             'id'                  => $this->id,
             'user_id'             => $this->user_id,
             'municipal_code'      => $this->municipal_code,
+            'species_id'          => $this->species_id,
+            'breed_id'            => $this->breed_id,
             'name'                => $this->name,
             'gender'              => $this->gender,
             'birth_date'          => $this->birth_date?->format('Y-m-d'),

@@ -38,24 +38,30 @@ class Campaign extends Model
         'title',
         'campaign_type_id',
         'description',
+        'banner_url',
         'scheduled_at',
+        'end_time',
         'location',
         'capacity',
         'status',
         'target_audience',
         'requirements',
         'created_by',
-        'procedure_type_id',
-        'vaccine_catalog_id',
         'veterinarian_id',
         'reminded_3_days',
         'reminded_2_days',
         'reminded_1_days',
         'reminded_0_days',
+        'banner_url',
+        'note_position',
+        'services_position',
+        'flyer_layout',
     ];
 
     protected $casts = [
         'scheduled_at' => 'datetime',
+        'end_time' => 'datetime:H:i',
+        'flyer_layout' => 'array',
         'reminded_3_days' => 'boolean',
         'reminded_2_days' => 'boolean',
         'reminded_1_days' => 'boolean',
@@ -107,9 +113,9 @@ class Campaign extends Model
         return $this->hasMany(HealthProcedure::class);
     }
 
-    public function procedureType(): BelongsTo
+    public function procedureTypes(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
-        return $this->belongsTo(ProcedureType::class);
+        return $this->belongsToMany(ProcedureType::class, 'campaign_procedure_type');
     }
 
     public function veterinarian(): BelongsTo
@@ -117,8 +123,8 @@ class Campaign extends Model
         return $this->belongsTo(User::class, 'veterinarian_id');
     }
 
-    public function vaccineCatalog(): BelongsTo
+    public function vaccineCatalogs(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
-        return $this->belongsTo(VaccineCatalog::class, 'vaccine_catalog_id');
+        return $this->belongsToMany(VaccineCatalog::class, 'campaign_vaccine_catalog');
     }
 }

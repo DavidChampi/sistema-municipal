@@ -31,7 +31,7 @@ export default function AdminLayout() {
   const handleLogout = () => { logout(); navigate('/admin/login'); };
 
   const [unreadCount, setUnreadCount] = useState(0);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(window.innerWidth < 1024 && window.innerWidth >= 768);
   const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -40,6 +40,21 @@ export default function AdminLayout() {
   useEffect(() => {
     setIsMobileOpen(false);
   }, [location.pathname]);
+
+  // Auto-collapse sidebar on smaller screens
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024 && window.innerWidth >= 768) {
+        setIsCollapsed(true);
+      } else {
+        setIsCollapsed(false); // Expands on desktop, and also expands on mobile drawer
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    // Initial check
+    handleResize();
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const fetchUnreadCount = async () => {
     try {
@@ -179,7 +194,7 @@ export default function AdminLayout() {
 
       {/* ── PANEL 1: SIDEBAR (Collapsible) ── */}
       <aside
-        className={`sidebar fixed md:relative z-50 h-[100dvh] md:h-auto transition-transform duration-300 ease-in-out md:translate-x-0 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed md:relative flex flex-col shrink-0 z-50 h-[100dvh] md:h-auto bg-gradient-to-b from-[#3484A5] via-[#2C7290] to-[#21586E] shadow-[4px_0_20px_rgba(15,23,42,0.08)] transition-transform duration-300 ease-in-out md:translate-x-0 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
         style={{ width: isCollapsed ? '76px' : '240px', transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease-in-out' }}
       >
         <div className="sidebar-header" style={{ justifyContent: isCollapsed ? 'center' : 'space-between', padding: isCollapsed ? '0' : '0 16px', transition: 'all 0.3s' }}>
@@ -321,7 +336,7 @@ export default function AdminLayout() {
 
 
 
-        <div className={`flex-1 overflow-y-auto relative ${isFieldRole ? 'pb-24' : ''} ${(!location.pathname.includes('/animals') && location.pathname !== '/admin/dashboard') ? 'p-8' : ''}`}>
+        <div className={`flex-1 overflow-y-auto relative ${isFieldRole ? 'pb-24' : ''} ${(!location.pathname.includes('/animals') && location.pathname !== '/admin/dashboard') ? 'p-4 md:p-8' : ''}`}>
           
           {/* STATIC USER BADGE (TOP RIGHT) */}
           {user && (

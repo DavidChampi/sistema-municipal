@@ -20,7 +20,7 @@ class CampaignController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Campaign::with(['campaignType', 'createdBy.roles', 'procedureType', 'veterinarian', 'vaccineCatalog'])
+        $query = Campaign::with(['campaignType', 'createdBy.roles', 'procedureTypes', 'veterinarian', 'vaccineCatalogs'])
             ->withCount(['participants' => function ($q) {
                 $q->whereNull('animal_id');
             }]);
@@ -45,7 +45,7 @@ class CampaignController extends Controller
     public function show(Campaign $campaign): JsonResponse
     {
         return response()->json(
-            $campaign->load(['campaignType', 'createdBy', 'participants.user', 'procedureType', 'veterinarian', 'vaccineCatalog'])
+            $campaign->load(['campaignType', 'createdBy', 'participants.user', 'procedureTypes', 'veterinarian', 'vaccineCatalogs'])
         );
     }
 
@@ -61,13 +61,20 @@ class CampaignController extends Controller
             'campaign_type_id' => 'required|exists:campaign_types,id',
             'description'      => 'nullable|string',
             'scheduled_at'     => 'required|date|after_or_equal:today',
+            'end_time'         => 'nullable|date_format:H:i',
             'location'         => 'nullable|string|max:200',
             'capacity'         => 'nullable|integer|min:1',
             'target_audience'  => 'nullable|string',
             'requirements'     => 'nullable|string',
-            'procedure_type_id'=> 'nullable|exists:procedure_types,id',
-            'vaccine_catalog_id'=> 'nullable|exists:vaccine_catalogs,id',
+            'procedure_type_ids' => 'nullable|array',
+            'procedure_type_ids.*' => 'exists:procedure_types,id',
+            'vaccine_catalog_ids'=> 'nullable|array',
+            'vaccine_catalog_ids.*'=> 'exists:vaccine_catalogs,id',
             'veterinarian_id'  => 'nullable|exists:users,id',
+            'banner_url'       => 'nullable|string|max:500',
+            'note_position'    => 'nullable|in:left,center,right',
+            'services_position'=> 'nullable|in:left,center,right',
+            'flyer_layout'     => 'nullable|array',
         ]);
 
         $data['created_by'] = Auth::id();
@@ -76,7 +83,14 @@ class CampaignController extends Controller
         return DB::transaction(function () use ($data, $request) {
             $campaign = Campaign::create($data);
 
-            return response()->json($campaign->load(['campaignType', 'procedureType', 'veterinarian', 'vaccineCatalog']), 201);
+            if (!empty($data['procedure_type_ids'])) {
+                $campaign->procedureTypes()->sync($data['procedure_type_ids']);
+            }
+            if (!empty($data['vaccine_catalog_ids'])) {
+                $campaign->vaccineCatalogs()->sync($data['vaccine_catalog_ids']);
+            }
+
+            return response()->json($campaign->load(['campaignType', 'procedureTypes', 'veterinarian', 'vaccineCatalogs']), 201);
         });
     }
 
@@ -96,6 +110,7 @@ class CampaignController extends Controller
             'campaign_type_id' => 'sometimes|required|exists:campaign_types,id',
             'description'      => 'nullable|string',
             'scheduled_at'     => 'sometimes|required|date',
+            'end_time'         => 'nullable|date_format:H:i',
             'location'         => 'nullable|string|max:200',
             'capacity'         => 'nullable|integer|min:1',
             'target_audience'  => 'nullable|string',
@@ -103,11 +118,24 @@ class CampaignController extends Controller
             'procedure_type_id'=> 'nullable|exists:procedure_types,id',
             'vaccine_catalog_id'=> 'nullable|exists:vaccine_catalogs,id',
             'veterinarian_id'  => 'nullable|exists:users,id',
+            'banner_url'       => 'nullable|string|max:500',
+            'note_position'    => 'nullable|in:left,center,right',
+            'services_position'=> 'nullable|in:left,center,right',
+            'flyer_layout'     => 'nullable|array',
         ]);
 
-        $campaign->update($data);
+        DB::transaction(function () use ($campaign, $data) {
+            $campaign->update($data);
+            
+            if (isset($data['procedure_type_ids'])) {
+                $campaign->procedureTypes()->sync($data['procedure_type_ids']);
+            }
+            if (isset($data['vaccine_catalog_ids'])) {
+                $campaign->vaccineCatalogs()->sync($data['vaccine_catalog_ids']);
+            }
+        });
 
-        return response()->json($campaign->fresh(['campaignType', 'procedureType', 'veterinarian', 'vaccineCatalog']));
+        return response()->json($campaign->fresh(['campaignType', 'procedureTypes', 'veterinarian', 'vaccineCatalogs']));
     }
 
     /**
@@ -253,46 +281,53 @@ class CampaignController extends Controller
 
         return DB::transaction(function () use ($campaign, $data) {
             $animal = \App\Models\Animal::findOrFail($data['animal_id']);
-            // Si la campaña tiene un tipo de procedimiento configurado, se registra como Procedimiento Médico
-            if ($campaign->procedure_type_id) {
-                \App\Models\HealthProcedure::create([
-                    'animal_id'         => $animal->id,
-                    'procedure_type_id' => $campaign->procedure_type_id,
-                    'campaign_id'       => $campaign->id,
-                    'performed_at'      => now(),
-                    'description'       => "Procedimiento aplicado en campaña: {$campaign->title}.",
-                    'registered_by'     => Auth::id(),
-                ]);
+            $procedures = $campaign->procedureTypes;
+            $vaccines = $campaign->vaccineCatalogs;
+            $msg = [];
 
-                \App\Models\AnimalHistory::create([
-                    'animal_id'   => $animal->id,
-                    'user_id'     => Auth::id(),
-                    'change_type' => 'MEDICAL_PROCEDURE',
-                    'description' => "Procedimiento aplicado en campaña: {$campaign->title}.",
-                ]);
+            if ($procedures->isNotEmpty()) {
+                foreach ($procedures as $procedure) {
+                    \App\Models\HealthProcedure::create([
+                        'animal_id'         => $animal->id,
+                        'procedure_type_id' => $procedure->id,
+                        'campaign_id'       => $campaign->id,
+                        'performed_at'      => now(),
+                        'description'       => "Procedimiento aplicado en campaña: {$campaign->title}.",
+                        'registered_by'     => Auth::id(),
+                    ]);
 
-                $msg = 'Procedimiento médico registrado correctamente.';
-            } elseif ($campaign->vaccine_catalog_id) {
-                $vaccine = $campaign->vaccineCatalog;
-                
-                \App\Models\Vaccination::create([
-                    'animal_id'     => $animal->id,
-                    'vaccine_id'    => $vaccine->id,
-                    'vaccine_name'  => $vaccine->name,
-                    'applied_at'    => now(),
-                    'campaign_id'   => $campaign->id,
-                    'registered_by' => Auth::id(),
-                ]);
+                    \App\Models\AnimalHistory::create([
+                        'animal_id'   => $animal->id,
+                        'user_id'     => Auth::id(),
+                        'change_type' => 'MEDICAL_PROCEDURE',
+                        'description' => "Procedimiento ({$procedure->name}) aplicado en campaña: {$campaign->title}.",
+                    ]);
+                }
+                $msg[] = 'Procedimientos médicos registrados.';
+            }
 
-                \App\Models\AnimalHistory::create([
-                    'animal_id'   => $animal->id,
-                    'user_id'     => Auth::id(),
-                    'change_type' => 'VACCINE',
-                    'description' => "Vacuna ({$vaccine->name}) aplicada en campaña: {$campaign->title}.",
-                ]);
+            if ($vaccines->isNotEmpty()) {
+                foreach ($vaccines as $vaccine) {
+                    \App\Models\Vaccination::create([
+                        'animal_id'     => $animal->id,
+                        'vaccine_id'    => $vaccine->id,
+                        'vaccine_name'  => $vaccine->name,
+                        'applied_at'    => now(),
+                        'campaign_id'   => $campaign->id,
+                        'registered_by' => Auth::id(),
+                    ]);
 
-                $msg = "Vacuna ({$vaccine->name}) registrada correctamente.";
-            } else {
+                    \App\Models\AnimalHistory::create([
+                        'animal_id'   => $animal->id,
+                        'user_id'     => Auth::id(),
+                        'change_type' => 'VACCINE',
+                        'description' => "Vacuna ({$vaccine->name}) aplicada en campaña: {$campaign->title}.",
+                    ]);
+                }
+                $msg[] = 'Vacunas registradas.';
+            }
+
+            if ($procedures->isEmpty() && $vaccines->isEmpty()) {
                 // Comportamiento por defecto (Asistencia a campaña genérica sin procedimiento ni vacuna)
                 \App\Models\AnimalHistory::create([
                     'animal_id'   => $animal->id,
@@ -301,7 +336,7 @@ class CampaignController extends Controller
                     'description' => "Asistió a la campaña: {$campaign->title}.",
                 ]);
 
-                $msg = 'Asistencia a campaña registrada con éxito.';
+                $msg[] = 'Asistencia a campaña registrada con éxito.';
             }
             
             // Register as participant/attended
@@ -315,7 +350,7 @@ class CampaignController extends Controller
             
             $participant->update(['attended' => true]);
 
-            return response()->json(['message' => $msg]);
+            return response()->json(['message' => implode(' ', $msg)]);
         });
     }
 }

@@ -22,6 +22,8 @@ import {
   Sparkles,
   Key,
   ChevronDown,
+  CheckCircle,
+  Edit2,
 } from 'lucide-react';
 
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -215,6 +217,7 @@ export default function UserList() {
 
   const [showForm, setShowForm] =
     useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const [showDetail, setShowDetail] =
     useState<User | null>(null);
@@ -354,64 +357,83 @@ export default function UserList() {
     });
 
     try {
-      await userService.create(form);
+      const payload = { ...form };
+      if (editingId && !payload.password) {
+        delete (payload as any).password;
+      }
 
-      setMessage({
-        text: 'Usuario creado exitosamente',
-        type: 'success',
-      });
-
-      setShowForm(false);
-
-      setForm({
-        first_name: '',
-        last_name: '',
-        identity_document: '',
-        email: '',
-        username: '',
-        password: '',
-        phone: '',
-        address: '',
-        sector: '',
-        role: 'CITIZEN',
-      });
-
+      if (editingId) {
+        await userService.update(editingId, payload);
+        setMessage({
+          text: 'Usuario actualizado correctamente',
+          type: 'success',
+        });
+      } else {
+        await userService.create(payload);
+        setMessage({
+          text: 'Usuario registrado correctamente',
+          type: 'success',
+        });
+      }
+      
       fetchUsers();
+      setTimeout(() => {
+        setShowForm(false);
+        setMessage({ text: '', type: '' });
+        setEditingId(null);
+        setForm({
+          first_name: '',
+          last_name: '',
+          identity_document: '',
+          email: '',
+          username: '',
+          password: '',
+          phone: '',
+          address: '',
+          sector: '',
+          role: form.role,
+        });
+      }, 1500);
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || 'Error al crear usuario';
+      const errorMsg = err.response?.data?.message || 'Error al guardar usuario';
       window.alert(errorMsg);
       setMessage({
         text: errorMsg,
         type: 'error',
       });
-      setTimeout(() => {
-        if (errorMsg.toLowerCase().includes('documento') || errorMsg.toLowerCase().includes('dni')) {
-          document.getElementById('identity-document-input')?.focus();
-        } else if (errorMsg.toLowerCase().includes('correo') || errorMsg.toLowerCase().includes('email')) {
-          document.getElementById('email-input')?.focus();
-        } else if (errorMsg.toLowerCase().includes('usuario')) {
-          document.getElementById('username-input')?.focus();
-        }
-      }, 100);
     } finally {
       setSaving(false);
     }
   };
 
   const handleStatusChange = async (
-    userId: number,
+    id: number,
     status: string
   ) => {
     try {
-      await userService.updateStatus(
-        userId,
-        status
-      );
-
+      await userService.updateStatus(id, status);
       fetchUsers();
     } catch (err) {
-      console.error(err);
+      alert('Error al actualizar el estado');
     }
+  };
+
+  const handleEditClick = (user: User) => {
+    setEditingId(user.id);
+    setForm({
+      first_name: user.first_name || '',
+      last_name: user.last_name || '',
+      identity_document: user.identity_document || '',
+      email: user.email || '',
+      username: user.username || '',
+      password: '',
+      phone: user.phone || '',
+      address: user.address || '',
+      sector: user.sector || '',
+      role: user.roles?.[0]?.name || 'CITIZEN',
+    });
+    setMessage({ text: '', type: '' });
+    setShowForm(true);
   };
 
   const handleRoleChange = async (
@@ -587,9 +609,22 @@ export default function UserList() {
                   scale: 0.98,
                 }}
                 className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold shadow-xl shadow-[#3484A5]/20"
-                onClick={() =>
-                  setShowForm(true)
-                }
+                onClick={() => {
+                  setEditingId(null);
+                  setForm({
+                    first_name: '',
+                    last_name: '',
+                    identity_document: '',
+                    email: '',
+                    username: '',
+                    password: '',
+                    phone: '',
+                    address: '',
+                    sector: '',
+                    role: 'CITIZEN',
+                  });
+                  setShowForm(true);
+                }}
               >
                 <Plus size={18} />
 
@@ -985,6 +1020,15 @@ export default function UserList() {
                                             }
                                           />
                                         </button>
+                                        <button
+                                          className="p-2 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-700 transition"
+                                          onClick={() =>
+                                            handleEditClick(u)
+                                          }
+                                          title="Editar datos"
+                                        >
+                                          <Edit2 size={16} />
+                                        </button>
                                       </>
                                     )}
 
@@ -1195,16 +1239,18 @@ export default function UserList() {
           )}
         </Modal>
 
-        {/* Create User Modal */}
+        {/* Create / Edit User Modal */}
         <Modal
           isOpen={showForm}
-          onClose={() => setShowForm(false)}
+          onClose={() => { setShowForm(false); setEditingId(null); }}
           title={
-            (isCurrentUserInspector ||
-              isCurrentUserCoordinator ||
-              isCurrentUserVeterinarian)
-              ? 'Registrar Nuevo Ciudadano'
-              : 'Registrar Nuevo Usuario'
+            editingId
+              ? 'Editar Usuario'
+              : (isCurrentUserInspector ||
+                isCurrentUserCoordinator ||
+                isCurrentUserVeterinarian)
+                ? 'Registrar Nuevo Ciudadano'
+                : 'Registrar Nuevo Usuario'
           }
           size="lg"
         >
@@ -1228,7 +1274,7 @@ export default function UserList() {
               {/* Selección de Rol */}
               {!isCurrentUserInspector &&
                 !isCurrentUserCoordinator &&
-                !isCurrentUserVeterinarian && (
+                !isCurrentUserVeterinarian && !editingId && (
                   <div className="bg-gradient-to-br from-slate-50 to-slate-100/70 p-5 rounded-2xl border border-slate-200 shadow-sm">
 
                     <label className="block text-sm font-semibold text-slate-700 mb-3">
@@ -1461,26 +1507,28 @@ export default function UserList() {
                   </div>
 
                   {/* Password */}
-                  <div className="space-y-2">
-                    <label className="block text-sm font-semibold text-slate-700">
-                      Contraseña Inicial *
-                    </label>
+                  {!editingId && (
+                    <div className="space-y-2">
+                      <label className="block text-sm font-semibold text-slate-700">
+                        Contraseña Inicial *
+                      </label>
 
-                    <input
-                      type="password"
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[var(--moss-dark)]"
-                      value={form.password}
-                      onChange={(e) =>
-                        setForm((f) => ({
-                          ...f,
-                          password: e.target.value,
-                        }))
-                      }
-                      required
-                      minLength={8}
-                      placeholder="Mínimo 8 caracteres"
-                    />
-                  </div>
+                      <input
+                        type="password"
+                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm outline-none transition focus:ring-2 focus:ring-[var(--moss-dark)]"
+                        value={form.password}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            password: e.target.value,
+                          }))
+                        }
+                        required
+                        minLength={8}
+                        placeholder="Mínimo 8 caracteres"
+                      />
+                    </div>
+                  )}
 
                   {/* Sector / Gerencia */}
                   <div className="space-y-2">
@@ -1517,6 +1565,7 @@ export default function UserList() {
                         >
                           <option value="">Seleccione una gerencia u oficina</option>
                           <option value="GERENCIA DE MEDIO AMBIENTE">Gerencia de Medio Ambiente</option>
+                          <option value="SUBGERENCIA DE MEDIO AMBIENTE">Subgerencia de Medio Ambiente</option>
                           <option value="VETERINARIA MUNICIPAL">Veterinaria Municipal</option>
                           <option value="SUBGERENCIA DE SALUD Y SANIDAD">Subgerencia de Salud y Sanidad</option>
                           <option value="GERENCIA DE DESARROLLO SOCIAL">Gerencia de Desarrollo Social</option>
@@ -1536,7 +1585,7 @@ export default function UserList() {
                 <button
                   type="button"
                   className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-medium hover:bg-slate-100 transition"
-                  onClick={() => setShowForm(false)}
+                  onClick={() => { setShowForm(false); setEditingId(null); }}
                 >
                   Cancelar
                 </button>
@@ -1546,7 +1595,7 @@ export default function UserList() {
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-[var(--moss-dark)] text-white font-semibold shadow-lg hover:opacity-90 transition disabled:opacity-50"
                 >
-                  {saving ? 'Registrando...' : 'Registrar Usuario'}
+                  {saving ? 'Guardando...' : editingId ? 'Actualizar Usuario' : 'Registrar Usuario'}
                 </button>
               </div>
             </form>

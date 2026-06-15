@@ -42,6 +42,8 @@ import Modal from '../../shared/components/Modal';
 import { useBasePath } from '../../shared/hooks/useBasePath';
 import { useAuth } from '../../context/AuthContext';
 import { postService } from '../posts/services';
+import { adoptionService } from '../adoptions/services';
+import { getThumbnailUrl } from '../../shared/utils/thumbnail';
 
 const containerVariants: Variants = {
   hidden: {
@@ -87,6 +89,7 @@ const genderLabel: Record<string, string> = {
 function getAnimalPhoto(animal: Animal) {
   return (
     animal.cover_photo?.url ||
+    animal.photos?.find((p: any) => p.is_cover)?.url ||
     animal.photos?.[0]?.url ||
     ''
   );
@@ -248,10 +251,7 @@ export default function AnimalList() {
         allow_comments: true,
       });
 
-      await animalService.updateStatus(
-        selectedAnimal.id,
-        'LOST'
-      );
+      // animalService.updateStatus is handled by the backend PostController
 
       setShowLostModal(false);
       setSelectedAnimal(null);
@@ -284,29 +284,14 @@ export default function AnimalList() {
     setIsSubmitting(true);
 
     try {
-      const typesRes =
-        await postService.postTypes();
-      const type =
-        typesRes.data.find((t: PostType) =>
-          t.name
-            .toLowerCase()
-            .includes('adopci')
-        ) || typesRes.data[0];
-
-      await postService.create({
-        post_type_id: type.id,
-        title: `En Adopcion: ${selectedAnimal.name}`,
-        content: `**Motivo de Adopción:** ${adoptionForm.reason}\n\n**Descripción del Animal:** ${adoptionForm.description}\n\n**Requisitos o Condiciones:** ${adoptionForm.requirements}\n\n**Datos de Contacto:** ${adoptionForm.contact}`,
-        photos: getAnimalPhoto(selectedAnimal)
-          ? [getAnimalPhoto(selectedAnimal)]
-          : [],
-        allow_comments: true,
+      await adoptionService.create({
+        animal_id: selectedAnimal.id,
+        reason: adoptionForm.reason,
+        description: adoptionForm.description,
+        requirements: adoptionForm.requirements,
+        contact: adoptionForm.contact,
+        photo_url: getAnimalPhoto(selectedAnimal) ? getAnimalPhoto(selectedAnimal) : undefined,
       });
-
-      await animalService.updateStatus(
-        selectedAnimal.id,
-        'FOR_ADOPTION'
-      );
 
       setShowAdoptionModal(false);
       setSelectedAnimal(null);
@@ -579,7 +564,7 @@ export default function AnimalList() {
                                   <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#EAF5FA] to-[#DCECF4] border border-[#B7D6E3]/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md shadow-[#3484A5]/10 ring-1 ring-white/70">
                                     {photoUrl ? (
                                       <img
-                                        src={photoUrl}
+                                        src={getThumbnailUrl(photoUrl)}
                                         alt={animal.name}
                                         className="w-full h-full object-cover"
                                       />

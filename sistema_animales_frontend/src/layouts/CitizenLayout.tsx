@@ -226,10 +226,13 @@ export default function CitizenLayout() {
                         : 'bg-black/15 text-white/75 group-hover:bg-white/10 group-hover:text-white'
                     }`}
                   >
-                    <Icon
-                      size={21}
-                      strokeWidth={active ? 2.6 : 2.1}
-                    />
+                    <div className={item.path === '/app/notifications' && unreadCount > 0 && !active ? 'animate-bounce' : ''}>
+                      <Icon
+                        size={21}
+                        strokeWidth={active ? 2.6 : 2.1}
+                        className={item.path === '/app/notifications' && unreadCount > 0 && !active ? 'text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]' : ''}
+                      />
+                    </div>
 
                     {item.path ===
                       '/app/notifications' &&
@@ -415,10 +418,13 @@ export default function CitizenLayout() {
               }`}
               title={item.name}
             >
-              <Icon
-                size={23}
-                strokeWidth={active ? 2.6 : 2}
-              />
+              <div className={item.path === '/app/notifications' && unreadCount > 0 && !active ? 'animate-bounce' : ''}>
+                <Icon
+                  size={23}
+                  strokeWidth={active ? 2.6 : 2}
+                  className={item.path === '/app/notifications' && unreadCount > 0 && !active ? 'text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]' : ''}
+                />
+              </div>
 
               {item.path === '/app/notifications' &&
                 unreadCount > 0 && (

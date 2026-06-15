@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
@@ -16,12 +16,16 @@ import {
   Shield,
   UserPlus,
   Users,
+  Info,
 } from 'lucide-react';
 
 import { motion } from 'framer-motion';
 
 import loginBg from '../../assets/login-bg3.png';
 import logoMunicipalidad from '../../assets/logo-municipalidad7.png';
+import dniAzul from '../../assets/DNI/dni-azul.png';
+import dniElectronico from '../../assets/DNI/dnie-electronico1-digito-verificador.png';
+import Modal from '../../shared/components/Modal';
 
 type RegisterError = {
   response?: {
@@ -68,6 +72,57 @@ export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
+  const [isSearchingDni, setIsSearchingDni] = useState(false);
+  const [isManualEntryEnabled, setIsManualEntryEnabled] = useState(false);
+  const [showDniHelp, setShowDniHelp] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
+
+  const [lockoutTime, setLockoutTime] = useState<number | null>(() => {
+    const saved = localStorage.getItem('dni_lockout_time');
+    if (saved && Date.now() < parseInt(saved, 10)) return parseInt(saved, 10);
+    localStorage.removeItem('dni_lockout_time');
+    return null;
+  });
+
+  const [failedAttempts, setFailedAttempts] = useState(() => {
+    const saved = localStorage.getItem('dni_failed_attempts');
+    return saved ? parseInt(saved, 10) : 0;
+  });
+
+  const [remainingLockoutSeconds, setRemainingLockoutSeconds] = useState(0);
+
+  useEffect(() => {
+    if (lockoutTime) {
+      setRemainingLockoutSeconds(Math.ceil((lockoutTime - Date.now()) / 1000));
+      const interval = setInterval(() => {
+        const remaining = Math.ceil((lockoutTime - Date.now()) / 1000);
+        if (remaining <= 0) {
+          setLockoutTime(null);
+          setFailedAttempts(0);
+          setRemainingLockoutSeconds(0);
+          localStorage.removeItem('dni_lockout_time');
+          localStorage.removeItem('dni_failed_attempts');
+          setFieldErrors(prev => ({ ...prev, identity_document: '' }));
+          clearInterval(interval);
+        } else {
+          setRemainingLockoutSeconds(remaining);
+          setFieldErrors(prev => ({ ...prev, identity_document: `Demasiados intentos. Espera ${Math.floor(remaining/60)}:${(remaining%60).toString().padStart(2, '0')} para intentar de nuevo.` }));
+        }
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [lockoutTime]);
+
+  const incrementFailedAttempts = () => {
+    const newAttempts = failedAttempts + 1;
+    setFailedAttempts(newAttempts);
+    localStorage.setItem('dni_failed_attempts', newAttempts.toString());
+    if (newAttempts >= 3) {
+      const lockUntil = Date.now() + 5 * 60 * 1000;
+      setLockoutTime(lockUntil);
+      localStorage.setItem('dni_lockout_time', lockUntil.toString());
+    }
+  };
 
   const [formData, setFormData] = useState({
     first_name: '',
@@ -97,9 +152,22 @@ export default function Register() {
   const { login } = useAuth();
 
   const validateStep1 = () => {
+    if (lockoutTime) return false;
+    
     const errs: Record<string, string> = {};
-    if (!formData.first_name.trim()) errs.first_name = "Nombres son requeridos";
-    if (!formData.last_name.trim()) errs.last_name = "Apellidos son requeridos";
+    const nameRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+
+    if (!formData.first_name.trim()) {
+      errs.first_name = "Nombres son requeridos";
+    } else if (!nameRegex.test(formData.first_name.trim())) {
+      errs.first_name = "Solo se permiten letras y espacios";
+    }
+
+    if (!formData.last_name.trim()) {
+      errs.last_name = "Apellidos son requeridos";
+    } else if (!nameRegex.test(formData.last_name.trim())) {
+      errs.last_name = "Solo se permiten letras y espacios";
+    }
     if (formData.identity_document.length !== 8) errs.identity_document = "DNI debe tener exactamente 8 dígitos numéricos";
     
     if (formData.birth_date) {
@@ -154,6 +222,40 @@ export default function Register() {
 
   const handlePrev = () => {
     if (step > 1) setStep(step - 1);
+  };
+
+  const searchDni = async (dni: string, code: string) => {
+    if (dni.length !== 8 || code.length !== 1) return;
+    if (lockoutTime && Date.now() < lockoutTime) {
+      return;
+    }
+
+    setIsSearchingDni(true);
+    setIsManualEntryEnabled(false);
+    
+    setFieldErrors(prev => ({ ...prev, first_name: '', last_name: '', identity_document: '' }));
+
+    try {
+      const response = await api.get(`/auth/verify-dni/${dni}?code=${code}`);
+      setFormData(prev => ({
+        ...prev,
+        first_name: response.data.first_name,
+        last_name: response.data.last_name
+      }));
+      setFailedAttempts(0);
+      localStorage.removeItem('dni_failed_attempts');
+    } catch (err: any) {
+      setIsManualEntryEnabled(true);
+      incrementFailedAttempts();
+      if (!lockoutTime && failedAttempts + 1 < 3) {
+        setFieldErrors(prev => ({
+          ...prev,
+          identity_document: err.response?.data?.message || 'Código incorrecto o error al buscar DNI.'
+        }));
+      }
+    } finally {
+      setIsSearchingDni(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -215,7 +317,15 @@ export default function Register() {
       : value;
 
     if (name === 'identity_document') {
-      setFormData({ ...formData, [name]: value.replace(/\D/g, '').slice(0, 8) });
+      const newDni = value.replace(/\D/g, '').slice(0, 8);
+      setFormData({ ...formData, [name]: newDni });
+      
+      if (newDni.length === 8 && verificationCode.length === 1) {
+        searchDni(newDni, verificationCode);
+      } else if (newDni.length < 8 && !isManualEntryEnabled) {
+        // Clear names if they backspace and they haven't explicitly enabled manual entry due to an error
+        setFormData(prev => ({ ...prev, first_name: '', last_name: '' }));
+      }
       return;
     }
 
@@ -225,6 +335,17 @@ export default function Register() {
     }
 
     setFormData({ ...formData, [name]: upperValue });
+  };
+
+  const handleVerificationCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const code = e.target.value.replace(/[^0-9a-zA-Z]/g, '').slice(0, 1).toUpperCase();
+    setVerificationCode(code);
+    
+    if (code.length === 1 && formData.identity_document.length === 8) {
+      searchDni(formData.identity_document, code);
+    } else if (code.length === 0 && !isManualEntryEnabled) {
+      setFormData(prev => ({ ...prev, first_name: '', last_name: '' }));
+    }
   };
 
   const handleSecurityQuestionChange = (index: number, field: 'question_id' | 'answer', value: string) => {
@@ -525,9 +646,10 @@ export default function Register() {
                       <input
                         type="text"
                         name="first_name"
+                        readOnly={!isManualEntryEnabled}
                         onChange={handleChange}
                         value={formData.first_name}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.first_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.first_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
                       />
                       {fieldErrors.first_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.first_name}</p>}
                     </div>
@@ -536,9 +658,10 @@ export default function Register() {
                       <input
                         type="text"
                         name="last_name"
+                        readOnly={!isManualEntryEnabled}
                         onChange={handleChange}
                         value={formData.last_name}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.last_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.last_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
                       />
                       {fieldErrors.last_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.last_name}</p>}
                     </div>
@@ -546,19 +669,44 @@ export default function Register() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">DNI</label>
-                      <div className="relative">
-                        <input
-                          type="text"
-                          name="identity_document"
-                          inputMode="numeric"
-                          onChange={handleChange}
-                          value={formData.identity_document}
-                          className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-xs font-bold">
-                          {formData.identity_document.length}/8
-                        </span>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-sm font-bold text-[#DDEEF5]/85">DNI y Código</label>
+                        <button
+                          type="button"
+                          onClick={() => setShowDniHelp(true)}
+                          className="text-[10px] bg-[#3484A5]/20 text-[#8FE7D7] hover:bg-[#3484A5]/40 hover:text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1 transition-all border border-[#3484A5]/30 hover:border-[#3484A5]/60"
+                        >
+                          <Info size={12} /> ¿Cuál es mi código?
+                        </button>
+                      </div>
+                      <div className="flex gap-2">
+                        <div className="relative flex-[3]">
+                          <input
+                            type="text"
+                            name="identity_document"
+                            inputMode="numeric"
+                            placeholder="Ej. 12345678"
+                            onChange={handleChange}
+                            value={formData.identity_document}
+                            disabled={!!lockoutTime}
+                            className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!!lockoutTime ? 'opacity-50 cursor-not-allowed bg-red-500/5 border-red-500/30' : ''}`}
+                          />
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-xs font-bold flex items-center gap-2">
+                            {isSearchingDni && <span className="w-3 h-3 border-2 border-[#2CA792]/30 border-t-[#2CA792] rounded-full animate-spin" />}
+                            {formData.identity_document.length}/8
+                          </span>
+                        </div>
+                        <div className="flex-[1]">
+                          <input
+                            type="text"
+                            value={verificationCode}
+                            onChange={handleVerificationCodeChange}
+                            placeholder="Cód."
+                            disabled={!!lockoutTime}
+                            className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold text-center ${!!lockoutTime ? 'opacity-50 cursor-not-allowed bg-red-500/5 border-red-500/30' : ''}`}
+                            maxLength={1}
+                          />
+                        </div>
                       </div>
                       {fieldErrors.identity_document && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.identity_document}</p>}
                     </div>
@@ -788,8 +936,8 @@ export default function Register() {
                 
                 <button
                   type="submit"
-                  disabled={isLoading}
-                  className={`flex-[2] bg-gradient-to-r from-[#3484A5] to-[#2CA792] hover:from-[#2F7695] hover:to-[#26917E] text-white font-bold py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed ${Object.keys(fieldErrors).length > 0 ? 'opacity-70 shadow-none' : 'shadow-[0_10px_30px_rgba(52,132,165,0.35)] hover:shadow-[0_12px_40px_rgba(52,132,165,0.45)]'}`}
+                  disabled={isLoading || !!lockoutTime}
+                  className={`flex-[2] bg-gradient-to-r from-[#3484A5] to-[#2CA792] hover:from-[#2F7695] hover:to-[#26917E] text-white font-bold py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed ${Object.keys(fieldErrors).length > 0 || !!lockoutTime ? 'opacity-70 shadow-none' : 'shadow-[0_10px_30px_rgba(52,132,165,0.35)] hover:shadow-[0_12px_40px_rgba(52,132,165,0.45)]'}`}
                 >
                   {isLoading ? (
                     <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Creando...</>
@@ -813,6 +961,38 @@ export default function Register() {
           </div>
         </motion.div>
       </div>
+      
+      <Modal
+        isOpen={showDniHelp}
+        onClose={() => setShowDniHelp(false)}
+        title="¿Dónde encuentro mi código?"
+        size="lg"
+      >
+        <div className="space-y-5 text-sm text-slate-700">
+          <p className="leading-relaxed">
+            El <strong>código de verificación</strong> es un dígito del <strong>0 al 9</strong> o una letra que se encuentra en la parte frontal de tu DNI, generalmente después de tu número de DNI y separado por un guión o un espacio.
+          </p>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center shadow-sm">
+              <h4 className="font-bold text-slate-800 mb-3 uppercase tracking-wider text-xs">DNI Azul Tradicional</h4>
+              <img src={dniAzul} alt="Código en DNI Azul" className="w-full max-w-[200px] h-auto object-contain rounded-xl shadow-sm border border-slate-200/60" />
+            </div>
+            
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center shadow-sm">
+              <h4 className="font-bold text-slate-800 mb-3 uppercase tracking-wider text-xs">DNI Electrónico</h4>
+              <img src={dniElectronico} alt="Código en DNI Electrónico" className="w-full max-w-[200px] h-auto object-contain rounded-xl shadow-sm border border-slate-200/60" />
+            </div>
+          </div>
+          
+          <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 flex items-start gap-3">
+            <Info size={18} className="text-blue-500 shrink-0 mt-0.5" />
+            <p className="text-blue-800 text-xs leading-relaxed">
+              Este código es necesario para validar tu identidad de forma segura y proteger tu registro contra suplantaciones.
+            </p>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

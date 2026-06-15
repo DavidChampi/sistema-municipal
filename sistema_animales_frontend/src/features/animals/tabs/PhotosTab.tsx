@@ -11,9 +11,10 @@ interface PhotosTabProps {
   animalId: number;
   photos: AnimalPhoto[];
   onUpdate: () => void;
+  speciesName?: string;
 }
 
-export default function PhotosTab({ animalId, photos, onUpdate }: PhotosTabProps) {
+export default function PhotosTab({ animalId, photos, onUpdate, speciesName }: PhotosTabProps) {
   const [showForm, setShowForm] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -78,6 +79,15 @@ export default function PhotosTab({ animalId, photos, onUpdate }: PhotosTabProps
       // 1. Primero subir la imagen al servidor
       const uploadData = new FormData();
       uploadData.append('file', selectedFile);
+      uploadData.append('context', 'animal_photo');
+      
+      const sNameLower = (speciesName || '').toLowerCase();
+      if (sNameLower.includes('canino') || sNameLower.includes('perro')) {
+        uploadData.append('expected_species', 'dog');
+      } else if (sNameLower.includes('felino') || sNameLower.includes('gato')) {
+        uploadData.append('expected_species', 'cat');
+      }
+
       const uploadRes = await api.post('/upload', uploadData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
@@ -121,9 +131,15 @@ export default function PhotosTab({ animalId, photos, onUpdate }: PhotosTabProps
   return (
     <>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-        <button className="btn btn--primary btn--sm" onClick={() => setShowForm(true)}>
-          <Plus size={16} /> Agregar Foto
-        </button>
+        {photos.length >= 5 ? (
+          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', background: 'var(--surface-hover)', padding: '6px 12px', borderRadius: 'var(--radius-sm)' }}>
+            Límite de 5 fotos alcanzado
+          </span>
+        ) : (
+          <button className="btn btn--primary btn--sm" onClick={() => setShowForm(true)}>
+            <Plus size={16} /> Agregar Foto
+          </button>
+        )}
       </div>
 
       {photos.length === 0 ? <EmptyState message="No hay fotos del animal." icon={<ImageIcon size={48} strokeWidth={1.5} />} /> : (

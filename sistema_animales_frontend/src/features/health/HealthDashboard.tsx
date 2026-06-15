@@ -15,6 +15,8 @@ import {
   BookOpen,
   FlaskConical,
   PawPrint,
+  Edit2,
+  Trash2
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -22,23 +24,12 @@ import api from '../../api/axios';
 import LoadingSpinner from '../../shared/components/LoadingSpinner';
 import AnimalSearchSelect from '../../shared/components/AnimalSearchSelect';
 import VaccineCatalogDialog from './VaccineCatalogDialog';
+import type { VaccineItem } from './VaccineCatalogDialog';
 import ProcedureCatalogDialog from './ProcedureCatalogDialog';
+import type { ProcedureItem } from './ProcedureCatalogDialog';
+import Modal from '../../shared/components/Modal';
 
-type VaccineItem = {
-  id?: number;
-  name: string;
-  description?: string;
-  species?: {
-    name: string;
-  };
-};
-
-type ProcedureItem = {
-  id?: number;
-  name: string;
-  description?: string;
-  requires_detail?: boolean;
-};
+// Types removed here since they are exported from Dialogs
 
 type AnimalPatient = {
   id?: number;
@@ -75,6 +66,29 @@ export default function HealthDashboard() {
     useState<AnimalPatient | null>(null);
 
   const [activeTab, setActiveTab] = useState<'clinical' | 'catalogs_manage' | 'catalogs_registry'>('clinical');
+
+  const [editVaccine, setEditVaccine] = useState<VaccineItem | null>(null);
+  const [editProcedure, setEditProcedure] = useState<ProcedureItem | null>(null);
+
+  const handleDeleteVaccine = async (id: number, name: string) => {
+    if (!confirm(`¿Eliminar vacuna "${name}"?`)) return;
+    try {
+      await api.delete(`/catalogs/vaccines/${id}`);
+      fetchCatalogs();
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Error al eliminar');
+    }
+  };
+
+  const handleDeleteProcedure = async (id: number, name: string) => {
+    if (!confirm(`¿Eliminar procedimiento "${name}"?`)) return;
+    try {
+      await api.delete(`/catalogs/procedure-types/${id}`);
+      fetchCatalogs();
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Error al eliminar');
+    }
+  };
 
   const fetchCatalogs = () => {
     Promise.all([
@@ -388,6 +402,15 @@ export default function HealthDashboard() {
                         vaccine.species?.name || 'Todas',
                         vaccine.description || '-',
                       ])}
+                      renderActions={(_, rowIndex) => {
+                        const vaccine = stats.vaccines[rowIndex];
+                        return (
+                          <div className="flex justify-end gap-1">
+                            <button onClick={() => setEditVaccine(vaccine)} className="p-1.5 text-sky-500 hover:bg-sky-50 rounded-lg transition" title="Editar"><Edit2 size={16} /></button>
+                            <button onClick={() => handleDeleteVaccine(vaccine.id!, vaccine.name)} className="p-1.5 text-rose-400 hover:bg-rose-50 rounded-lg transition" title="Eliminar"><Trash2 size={16} /></button>
+                          </div>
+                        );
+                      }}
                     />
 
                     <CatalogTable
@@ -397,20 +420,23 @@ export default function HealthDashboard() {
                       tone="sky"
                       count={stats.procedures.length}
                       emptyText="Sin procedimientos registrados"
-                      headers={[
-                        'Nombre',
-                        'Detalle Oblig.',
-                        'Estado',
-                      ]}
+                      headers={['Nombre', 'Detalle Oblig.', 'Estado']}
                       rows={stats.procedures.map(
                         (procedure) => [
                           procedure.name,
-                          procedure.requires_detail
-                            ? 'Sí'
-                            : 'No',
-                          'Activo',
+                          procedure.requires_detail ? 'Sí' : 'No',
+                          'Activo'
                         ]
                       )}
+                      renderActions={(_, rowIndex) => {
+                        const procedure = stats.procedures[rowIndex];
+                        return (
+                          <div className="flex justify-end gap-1">
+                            <button onClick={() => setEditProcedure(procedure)} className="p-1.5 text-sky-500 hover:bg-sky-50 rounded-lg transition" title="Editar"><Edit2 size={16} /></button>
+                            <button onClick={() => handleDeleteProcedure(procedure.id!, procedure.name)} className="p-1.5 text-rose-400 hover:bg-rose-50 rounded-lg transition" title="Eliminar"><Trash2 size={16} /></button>
+                          </div>
+                        );
+                      }}
                     />
                   </div>
                 </div>
@@ -419,6 +445,26 @@ export default function HealthDashboard() {
           )}
         </div>
       </div>
+
+      <Modal isOpen={!!editVaccine} onClose={() => setEditVaccine(null)} title="Editar Vacuna" size="md">
+        {editVaccine && (
+          <VaccineCatalogDialog 
+            editItem={editVaccine} 
+            onSuccess={() => { setEditVaccine(null); fetchCatalogs(); }} 
+            onCancel={() => setEditVaccine(null)} 
+          />
+        )}
+      </Modal>
+
+      <Modal isOpen={!!editProcedure} onClose={() => setEditProcedure(null)} title="Editar Procedimiento" size="md">
+        {editProcedure && (
+          <ProcedureCatalogDialog 
+            editItem={editProcedure} 
+            onSuccess={() => { setEditProcedure(null); fetchCatalogs(); }} 
+            onCancel={() => setEditProcedure(null)} 
+          />
+        )}
+      </Modal>
     </div>
   );
 }
@@ -488,15 +534,17 @@ function CatalogTable({
   headers,
   rows,
   emptyText,
+  renderActions,
 }: {
   title: string;
   subtitle: string;
   icon: LucideIcon;
   tone: 'emerald' | 'sky';
   count: number;
-  headers: string[];
-  rows: string[][];
+  headers: React.ReactNode[];
+  rows: React.ReactNode[][];
   emptyText: string;
+  renderActions?: (row: React.ReactNode[], rowIndex: number) => React.ReactNode;
 }) {
   const toneClass =
     tone === 'emerald'
@@ -522,39 +570,47 @@ function CatalogTable({
       </div>
 
       <div className="border border-[#D8EEF4] rounded-2xl overflow-hidden bg-white/90 shadow-sm">
-        <div className="max-h-[380px] overflow-auto">
-          <table className="w-full min-w-[600px] text-left text-xs text-slate-600">
+        <div className="max-h-[380px] overflow-auto custom-scrollbar">
+          <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-[#EAF5FA]/90 border-b border-[#D8EEF4] text-[#6C8296] font-black uppercase text-[10px] tracking-wider sticky top-0 z-10 backdrop-blur-sm">
               <tr>
-                {headers.map((header) => (
+                {headers.map((header, index) => (
                   <th
-                    key={header}
-                    className="px-4 py-3"
+                    key={index}
+                    className="px-4 py-3 whitespace-nowrap"
                   >
                     {header}
                   </th>
                 ))}
+                {renderActions && <th className="px-4 py-3 w-16"></th>}
               </tr>
             </thead>
 
             <tbody className="divide-y divide-slate-100">
               {rows.map((row, rowIndex) => (
                 <tr
-                  key={`${row[0]}-${rowIndex}`}
+                  key={rowIndex}
                   className="hover:bg-[#EAF5FA]/70 transition-colors"
                 >
                   {row.map((cell, cellIndex) => (
                     <td
-                      key={`${cell}-${cellIndex}`}
-                      className={`px-4 py-3 ${
+                      key={cellIndex}
+                      className={`px-4 py-3 align-middle ${
                         cellIndex === 0
                           ? 'font-black text-slate-800'
                           : 'font-medium text-slate-500'
                       }`}
                     >
-                      {cell}
+                      <div className="break-words line-clamp-3 leading-snug">
+                        {cell}
+                      </div>
                     </td>
                   ))}
+                  {renderActions && (
+                    <td className="px-4 py-3 align-middle w-16">
+                      {renderActions(row, rowIndex)}
+                    </td>
+                  )}
                 </tr>
               ))}
 

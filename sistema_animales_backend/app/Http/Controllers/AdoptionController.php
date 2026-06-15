@@ -58,7 +58,10 @@ class AdoptionController extends Controller
             }
             
             if (!empty($data['photo_url'])) {
-                $animal->photos()->create(['path' => $data['photo_url'], 'is_cover' => true]);
+                $photoExists = $animal->photos()->where('path', $data['photo_url'])->exists();
+                if (!$photoExists) {
+                    $animal->photos()->create(['path' => $data['photo_url'], 'is_cover' => true]);
+                }
             }
 
             $adoptionModel = Adoption::create([
@@ -82,10 +85,31 @@ class AdoptionController extends Controller
             $postType = DB::table('post_types')->where('name', 'Adopción')->first() ?? DB::table('post_types')->first();
             if ($postType) {
                 $contentLines = [];
-                if (!empty($data['reason'])) $contentLines[] = "Motivo: " . $data['reason'];
-                if (!empty($data['description'])) $contentLines[] = "Descripción: " . $data['description'];
-                if (!empty($data['requirements'])) $contentLines[] = "Requisitos: " . $data['requirements'];
-                if (!empty($data['contact'])) $contentLines[] = "Contacto: " . $data['contact'];
+                if (!empty($data['reason'])) $contentLines[] = "Motivo de Adopción: " . $data['reason'];
+                if (!empty($data['description'])) $contentLines[] = "Descripción del Animal: " . $data['description'];
+                if (!empty($data['requirements'])) $contentLines[] = "Requisitos o Condiciones: " . $data['requirements'];
+                
+                $contentLines[] = "";
+                $contentLines[] = "**DETALLES DE LA MASCOTA:**";
+                if ($animal->species) $contentLines[] = "Especie: " . $animal->species->name;
+                if ($animal->breed) $contentLines[] = "Raza: " . $animal->breed->name;
+                if ($animal->gender) {
+                    $genderStr = $animal->gender === 'M' ? 'Macho' : ($animal->gender === 'F' ? 'Hembra' : 'Otro');
+                    $contentLines[] = "Sexo: " . $genderStr;
+                }
+                if ($animal->color) $contentLines[] = "Color: " . $animal->color;
+                if ($animal->size) {
+                    $sizeMap = ['SMALL' => 'Pequeño', 'MEDIUM' => 'Mediano', 'LARGE' => 'Grande', 'GIANT' => 'Gigante'];
+                    $contentLines[] = "Tamaño: " . ($sizeMap[$animal->size] ?? $animal->size);
+                }
+                if (!empty($animal->distinctive_features)) {
+                    $contentLines[] = "Señas particulares: " . $animal->distinctive_features;
+                }
+                
+                if (!empty($data['contact'])) {
+                    $contentLines[] = "";
+                    $contentLines[] = "Datos de Contacto: " . $data['contact'];
+                }
 
                 $post = \App\Models\Post::create([
                     'author_id' => Auth::id(),

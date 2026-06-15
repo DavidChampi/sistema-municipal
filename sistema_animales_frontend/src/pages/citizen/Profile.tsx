@@ -649,6 +649,7 @@ export default function CitizenProfile() {
                   type="date"
                   name="birth_date"
                   value={editForm.birth_date}
+                  max={new Date(new Date().getFullYear() - 18, new Date().getMonth(), new Date().getDate()).toISOString().split('T')[0]}
                   onChange={handleEditChange}
                   className={fieldClass}
                 />

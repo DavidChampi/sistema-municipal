@@ -43,6 +43,7 @@ import Modal from '../../shared/components/Modal';
 import { Badge } from '../../shared/components/Badge';
 import Pagination from '../../shared/components/Pagination';
 import CampaignAttendanceDialog from './CampaignAttendanceDialog';
+import CampaignWizardModal from './components/CampaignWizardModal';
 import { useAuth } from '../../context/AuthContext';
 
 type StatusUI = {
@@ -146,13 +147,17 @@ const emptyForm: CampaignFormData = {
   title: '',
   campaign_type_id: '',
   scheduled_at: '',
+  end_time: '',
+  note_position: 'center',
+  services_position: 'center',
+  flyer_layout: null,
   location: '',
   capacity: '',
   description: '',
   target_audience: '',
   requirements: '',
-  procedure_type_id: '',
-  vaccine_catalog_id: '',
+  procedure_type_ids: [],
+  vaccine_catalog_ids: [],
   veterinarian_id: '',
 };
 
@@ -423,14 +428,10 @@ export default function CampaignList() {
     setShowDetail(res.data as CampaignView);
   };
 
-  const handleSubmit = async (
-    e: React.FormEvent
-  ) => {
-    e.preventDefault();
+  const handleSubmit = async (payload: CampaignFormData) => {
     setSaving(true);
 
     try {
-      const payload = { ...form };
       if (payload.scheduled_at) {
         payload.scheduled_at = new Date(payload.scheduled_at).toISOString();
       }
@@ -449,13 +450,8 @@ export default function CampaignList() {
         setShowDetail(null);
       }
     } catch (err) {
-      const apiError = err as ApiError;
       console.error(err);
-      alert(
-        apiError.response?.data?.message ||
-        apiError.response?.data?.error ||
-        'Ocurrio un error. Revisa los datos e intenta de nuevo.'
-      );
+      throw err;
     } finally {
       setSaving(false);
     }
@@ -476,6 +472,10 @@ export default function CampaignList() {
       campaign_type_id:
         campaign.campaign_type_id.toString(),
       scheduled_at: localScheduledAt,
+      end_time: campaign.end_time ? campaign.end_time.slice(0, 5) : '',
+      note_position: campaign.note_position || 'center',
+      services_position: campaign.services_position || 'center',
+      flyer_layout: campaign.flyer_layout || null,
       location: campaign.location || '',
       capacity: campaign.capacity
         ? campaign.capacity.toString()
@@ -484,14 +484,8 @@ export default function CampaignList() {
       target_audience:
         campaign.target_audience || '',
       requirements: campaign.requirements || '',
-      procedure_type_id:
-        campaign.procedure_type?.id?.toString() ||
-        campaign.procedure_type_id?.toString() ||
-        '',
-      vaccine_catalog_id:
-        campaign.vaccine_catalog?.id?.toString() ||
-        campaign.vaccine_catalog_id?.toString() ||
-        '',
+      procedure_type_ids: campaign.procedure_types?.map(p => p.id) || [],
+      vaccine_catalog_ids: campaign.vaccine_catalogs?.map(v => v.id) || [],
       veterinarian_id:
         campaign.veterinarian?.id?.toString() || '',
     });
@@ -1092,20 +1086,26 @@ export default function CampaignList() {
           isOpen={!!showDetail}
           onClose={() => setShowDetail(null)}
           title={showDetail?.title || ''}
-          size="md"
+          size={showDetail?.banner_url ? "lg" : "md"}
         >
           {showDetail && (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusPill status={showDetail.status} />
-                {showDetail.campaign_type && (
-                  <Badge variant="info">
-                    {showDetail.campaign_type.name}
-                  </Badge>
-                )}
-              </div>
+              {showDetail.banner_url ? (
+                <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-2xl">
+                  <img src={showDetail.banner_url} alt="Flyer de campaña" className="w-full h-auto object-contain" />
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusPill status={showDetail.status} />
+                    {showDetail.campaign_type && (
+                      <Badge variant="info">
+                        {showDetail.campaign_type.name}
+                      </Badge>
+                    )}
+                  </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <DetailItem
                   icon={Calendar}
                   label="Fecha Programada"
@@ -1115,8 +1115,19 @@ export default function CampaignList() {
                 />
                 <DetailItem
                   icon={MapPin}
-                  label="Ubicacion"
-                  value={renderTextWithLinks(showDetail.location || '-')}
+                  label="Ubicacion (Ver Mapa)"
+                  value={
+                    showDetail.location ? (
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(showDetail.location + ", San Jeronimo, Cusco")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#3484A5] font-semibold hover:text-[#256B88] hover:underline flex items-center gap-1"
+                      >
+                        {showDetail.location}
+                      </a>
+                    ) : '-'
+                  }
                 />
                 <DetailItem
                   icon={Users}
@@ -1134,49 +1145,55 @@ export default function CampaignList() {
                     showDetail.target_audience || '-'
                   }
                 />
-                {showDetail.procedure_type && (
+                {showDetail.procedure_types && showDetail.procedure_types.length > 0 && (
                   <DetailItem
-                    icon={Clock}
-                    label="Procedimiento"
-                    value={showDetail.procedure_type.name}
+                    icon={Activity}
+                    label="Procedimientos"
+                    value={showDetail.procedure_types.map(p => p.name).join(', ')}
                   />
                 )}
-                {showDetail.vaccine_catalog && (
+                {showDetail.vaccine_catalogs && showDetail.vaccine_catalogs.length > 0 && (
                   <DetailItem
-                    icon={Clock}
-                    label="Vacuna"
-                    value={showDetail.vaccine_catalog.name}
+                    icon={Syringe}
+                    label="Vacunas"
+                    value={showDetail.vaccine_catalogs.map(v => v.name).join(', ')}
                   />
                 )}
-                {!showDetail.procedure_type && !showDetail.vaccine_catalog && (
+                {(!showDetail.procedure_types?.length) && (!showDetail.vaccine_catalogs?.length) && (
                   <DetailItem
-                    icon={Clock}
+                    icon={Activity}
                     label="Tipo de atención"
                     value="General"
                   />
                 )}
               </div>
-
-              {showDetail.description && (
-                <div className="rounded-2xl border border-[#B7D6E3]/50 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/70 p-4 shadow-sm shadow-[#3484A5]/5">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">
-                    Descripcion
-                  </p>
-                  <p className="text-sm leading-relaxed text-slate-600 whitespace-pre-wrap break-words">
-                    {renderTextWithLinks(showDetail.description)}
-                  </p>
-                </div>
+                </>
               )}
+              
+              {!showDetail.banner_url && (
+                <>
+                  {showDetail.description && (
+                    <div className="rounded-2xl border border-[#B7D6E3]/50 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/70 p-4 shadow-sm shadow-[#3484A5]/5">
+                      <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">
+                        Descripcion
+                      </p>
+                      <p className="text-sm leading-relaxed text-slate-600 whitespace-pre-wrap break-words">
+                        {renderTextWithLinks(showDetail.description)}
+                      </p>
+                    </div>
+                  )}
 
-              {showDetail.requirements && (
-                <div className="rounded-2xl border border-[#B7D6E3]/50 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/70 p-4 shadow-sm shadow-[#3484A5]/5">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">
-                    Requisitos
-                  </p>
-                  <p className="text-sm leading-relaxed text-slate-600 whitespace-pre-wrap">
-                    {showDetail.requirements}
-                  </p>
-                </div>
+                  {showDetail.requirements && (
+                    <div className="rounded-2xl border border-[#B7D6E3]/50 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/70 p-4 shadow-sm shadow-[#3484A5]/5">
+                      <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2">
+                        Requisitos
+                      </p>
+                      <p className="text-sm leading-relaxed text-slate-600 whitespace-pre-wrap">
+                        {showDetail.requirements}
+                      </p>
+                    </div>
+                  )}
+                </>
               )}
 
               {renderDetailActions(showDetail).length >
@@ -1206,365 +1223,21 @@ export default function CampaignList() {
           />
         )}
 
-        <Modal
+        <CampaignWizardModal
           isOpen={showForm}
           onClose={() => {
             setShowForm(false);
             resetForm();
           }}
-          title={
-            editId ? 'Editar Campaña' : 'Nueva Campaña'
-          }
-          size="md"
-        >
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-4 py-1"
-          >
-            <div className="space-y-4 bg-[#F8FAFC]/30 p-1 rounded-xl">
-              {/* Sección 1: Información General */}
-              <div className="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100/60">
-                <SectionHeader title="Información Principal para la Campaña" icon={Megaphone} />
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="md:col-span-3">
-                    <FieldLabel icon={Type}>
-                      Título de campaña *
-                    </FieldLabel>
-                    <input
-                      className={fieldClass}
-                      value={form.title}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          title:
-                            e.target.value.toUpperCase(),
-                        }))
-                      }
-                      required
-                      placeholder="Ej: Vacunacion antirrabica"
-                    />
-                  </div>
-
-                  <div>
-                    <FieldLabel icon={ClipboardList}>Tipo *</FieldLabel>
-                    {isCreatingType ? (
-                      <div className="flex flex-col gap-1.5">
-                        <input
-                          className={fieldClass}
-                          value={newTypeName}
-                          onChange={e => setNewTypeName(e.target.value.toUpperCase())}
-                          placeholder="NUEVO (Ej: CENSO)"
-                          autoFocus
-                        />
-                        <div className="flex justify-between gap-2">
-                          <button
-                            type="button"
-                            className="flex-1 px-2 py-1.5 rounded-lg border border-slate-300 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition"
-                            onClick={() => {
-                              setIsCreatingType(false);
-                              setNewTypeName('');
-                            }}
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            type="button"
-                            className="flex-1 px-2 py-1.5 rounded-lg bg-[#3484A5] text-white text-[10px] font-bold hover:bg-[#21586E] transition disabled:opacity-50"
-                            disabled={!newTypeName.trim() || isSavingType}
-                            onClick={handleCreateType}
-                          >
-                            {isSavingType ? '...' : 'Guardar'}
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <select
-                          className={fieldClass}
-                          value={form.campaign_type_id}
-                          onChange={(e) =>
-                            setForm((current) => ({
-                              ...current,
-                              campaign_type_id:
-                                e.target.value,
-                            }))
-                          }
-                          required
-                        >
-                          <option value="">
-                            Seleccionar...
-                          </option>
-                          {types.map((type) => (
-                            <option
-                              key={type.id}
-                              value={type.id}
-                            >
-                              {type.name}
-                            </option>
-                          ))}
-                        </select>
-                        <div className="mt-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setIsCreatingType(true)}
-                            className="w-full flex items-center justify-center gap-1.5 bg-[#3484A5]/10 hover:bg-[#3484A5]/20 text-[#3484A5] px-2 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors"
-                          >
-                            <Plus size={12} strokeWidth={3} />
-                            Crear Nuevo Tipo
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  <div>
-                    <FieldLabel icon={Calendar}>
-                      Fecha *
-                    </FieldLabel>
-                    <input
-                      className={fieldClass}
-                      type="date"
-                      value={form.scheduled_at ? form.scheduled_at.split('T')[0] : ''}
-                      onChange={(e) => {
-                        const date = e.target.value;
-                        const time = form.scheduled_at ? (form.scheduled_at.split('T')[1]?.slice(0, 5) || '00:00') : '00:00';
-                        setForm((current) => ({
-                          ...current,
-                          scheduled_at: `${date}T${time}`,
-                        }));
-                      }}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <FieldLabel icon={Clock}>
-                      Hora *
-                    </FieldLabel>
-                    <input
-                      className={fieldClass}
-                      type="time"
-                      value={form.scheduled_at ? (form.scheduled_at.split('T')[1]?.slice(0, 5) || '') : ''}
-                      onChange={(e) => {
-                        const time = e.target.value;
-                        const date = form.scheduled_at ? form.scheduled_at.split('T')[0] : new Date().toISOString().split('T')[0];
-                        setForm((current) => ({
-                          ...current,
-                          scheduled_at: `${date}T${time}`,
-                        }));
-                      }}
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Sección 2: Logística y Alcance */}
-              <div className="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100/60">
-                <SectionHeader title="Logística y Alcance" icon={MapPin} />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <FieldLabel icon={MapPin}>Ubicación</FieldLabel>
-                    <input
-                      className={fieldClass}
-                      value={form.location || ''}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          location:
-                            e.target.value.toUpperCase(),
-                        }))
-                      }
-                      placeholder="Lugar del evento"
-                    />
-                  </div>
-
-                  <div>
-                    <FieldLabel icon={Users}>Cupos disponibles</FieldLabel>
-                    <input
-                      className={fieldClass}
-                      type="number"
-                      min="1"
-                      value={form.capacity || ''}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          capacity: e.target.value,
-                        }))
-                      }
-                      onKeyDown={(e) => {
-                        if (
-                          ['-', 'e', '.'].includes(e.key)
-                        ) {
-                          e.preventDefault();
-                        }
-                      }}
-                      placeholder="Vacio = ilimitado"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <FieldLabel icon={Dog}>Público objetivo</FieldLabel>
-                    <select
-                      className={fieldClass}
-                      value={form.target_audience || ''}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          target_audience:
-                            e.target.value,
-                        }))
-                      }
-                    >
-                      <option value="">Seleccionar público...</option>
-                      <option value="PERROS Y GATOS">AMBAS (PERROS Y GATOS)</option>
-                      {speciesList.map((species) => (
-                        <option key={species.id} value={species.name.toUpperCase()}>
-                          SOLO {species.name.toUpperCase()}
-                        </option>
-                      ))}
-                      <option value="TODAS LAS ESPECIES">TODAS LAS ESPECIES</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sección 3: Configuración Clínica */}
-              <div className="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100/60">
-                <SectionHeader title="Configuración Clínica" icon={Activity} />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <FieldLabel icon={Activity}>Procedimiento medico</FieldLabel>
-                    <select
-                      className={fieldClass}
-                      value={form.procedure_type_id}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          procedure_type_id:
-                            e.target.value,
-                        }))
-                      }
-                    >
-                      <option value="">
-                        Ninguno / general
-                      </option>
-                      {procedureTypes.map((procedure) => (
-                        <option
-                          key={procedure.id}
-                          value={procedure.id}
-                        >
-                          {procedure.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <FieldLabel icon={Syringe}>Vacuna a aplicar</FieldLabel>
-                    <select
-                      className={fieldClass}
-                      value={form.vaccine_catalog_id}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          vaccine_catalog_id:
-                            e.target.value,
-                        }))
-                      }
-                    >
-                      <option value="">
-                        Ninguna / general
-                      </option>
-                      {vaccineCatalogs.map((vaccine) => (
-                        <option
-                          key={vaccine.id}
-                          value={vaccine.id}
-                        >
-                          {vaccine.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sección 4: Detalles Adicionales */}
-              <div className="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100/60">
-                <SectionHeader title="Detalles Adicionales" icon={Info} />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="md:col-span-2">
-                    <FieldLabel icon={FileText}>Descripción</FieldLabel>
-                    <textarea
-                      className={fieldClass}
-                      rows={4}
-                      value={form.description || ''}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          description:
-                            e.target.value,
-                        }))
-                      }
-                      placeholder="Detalles de la campaña..."
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <FieldLabel icon={AlertTriangle}>Requisitos</FieldLabel>
-                    <textarea
-                      className={fieldClass}
-                      rows={3}
-                      value={form.requirements || ''}
-                      onChange={(e) =>
-                        setForm((current) => ({
-                          ...current,
-                          requirements:
-                            e.target.value,
-                        }))
-                      }
-                      placeholder="Ej: ayuno de 12 horas"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="sticky bottom-0 bg-white/95 pt-4 pb-1 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 border-t border-[#B7D6E3]/50 backdrop-blur">
-              <button
-                type="button"
-                className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-medium hover:bg-slate-100 transition"
-                onClick={() => {
-                  setShowForm(false);
-                  resetForm();
-                }}
-              >
-                Cancelar
-              </button>
-
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold shadow-lg shadow-[#3484A5]/20 hover:shadow-xl hover:shadow-[#3484A5]/30 transition disabled:opacity-50"
-                disabled={saving}
-              >
-                {saving ? (
-                  'Guardando...'
-                ) : (
-                  <>
-                    <Plus size={16} />
-                    {editId
-                      ? 'Actualizar'
-                      : 'Crear Campaña'}
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        </Modal>
+          editId={editId}
+          initialData={form}
+          onSubmit={handleSubmit}
+          types={types}
+          speciesList={speciesList}
+          procedureTypes={procedureTypes}
+          vaccineCatalogs={vaccineCatalogs}
+          onTypesUpdated={fetchTypes}
+        />
 
         {confirmDialog && (
           <Modal

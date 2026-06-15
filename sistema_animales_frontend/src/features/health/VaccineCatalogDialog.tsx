@@ -1,10 +1,20 @@
 import { useState, useEffect } from 'react';
-import { Syringe, Plus } from 'lucide-react';
+import { Syringe, Plus, Check } from 'lucide-react';
 import api from '../../api/axios';
 
 type SpeciesItem = {
   id: number;
   name: string;
+};
+
+export type VaccineItem = {
+  id?: number;
+  name: string;
+  description?: string;
+  species?: {
+    id: number;
+    name: string;
+  };
 };
 
 type ApiError = {
@@ -15,15 +25,24 @@ type ApiError = {
   };
 };
 
-export default function VaccineCatalogForm({ onSuccess }: { onSuccess?: () => void }) {
+export default function VaccineCatalogForm({ onSuccess, editItem, onCancel }: { onSuccess?: () => void; editItem?: VaccineItem | null; onCancel?: () => void; }) {
   const [speciesList, setSpeciesList] = useState<SpeciesItem[]>([]);
   const [form, setForm] = useState({ name: '', description: '', species_id: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-
-
+  useEffect(() => {
+    if (editItem) {
+      setForm({
+        name: editItem.name || '',
+        description: editItem.description || '',
+        species_id: editItem.species?.id?.toString() || ''
+      });
+    } else {
+      setForm({ name: '', description: '', species_id: '' });
+    }
+  }, [editItem]);
   useEffect(() => {
     api.get<SpeciesItem[]>('/catalogs/species')
       .then(res => setSpeciesList(res.data))
@@ -43,9 +62,14 @@ export default function VaccineCatalogForm({ onSuccess }: { onSuccess?: () => vo
     };
 
     try {
-      await api.post('/catalogs/vaccines', payload);
-      setForm({ name: '', description: '', species_id: '' });
-      setSuccess('VACUNA REGISTRADA CORRECTAMENTE');
+      if (editItem && editItem.id) {
+        await api.put(`/catalogs/vaccines/${editItem.id}`, payload);
+        setSuccess('VACUNA ACTUALIZADA CORRECTAMENTE');
+      } else {
+        await api.post('/catalogs/vaccines', payload);
+        setForm({ name: '', description: '', species_id: '' });
+        setSuccess('VACUNA REGISTRADA CORRECTAMENTE');
+      }
       if (onSuccess) onSuccess();
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
@@ -58,7 +82,7 @@ export default function VaccineCatalogForm({ onSuccess }: { onSuccess?: () => vo
     <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
       <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
         <Syringe size={16} className="text-emerald-600" />
-        <h4 className="font-black text-xs text-slate-800 uppercase tracking-wider">REGISTRO DE VACUNA BASE</h4>
+        <h4 className="font-black text-xs text-slate-800 uppercase tracking-wider">{editItem ? 'EDICIÓN DE VACUNA BASE' : 'REGISTRO DE VACUNA BASE'}</h4>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
@@ -94,9 +118,14 @@ export default function VaccineCatalogForm({ onSuccess }: { onSuccess?: () => vo
             required 
           />
         </div>
-        <div className="md:col-span-12 flex justify-end">
+        <div className="md:col-span-12 flex justify-end gap-3">
+           {onCancel && (
+             <button type="button" onClick={onCancel} className="text-slate-500 font-bold px-4 text-[10px] uppercase tracking-widest hover:bg-slate-100 rounded-lg">
+               Cancelar
+             </button>
+           )}
            <button className="bg-[var(--moss-dark)] hover:bg-[#20362b] text-white font-bold h-[34px] px-6 rounded-lg flex items-center justify-center gap-1.5 shadow-sm text-[10px] uppercase tracking-widest disabled:opacity-50 transition-colors" type="submit" disabled={saving}>
-             <Plus size={14} /> REGISTRAR
+             {editItem ? <><Check size={14} /> ACTUALIZAR</> : <><Plus size={14} /> REGISTRAR</>}
            </button>
         </div>
       </div>

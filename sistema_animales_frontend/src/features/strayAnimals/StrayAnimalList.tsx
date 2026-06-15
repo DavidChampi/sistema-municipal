@@ -37,6 +37,8 @@ import Modal from '../../shared/components/Modal';
 import Pagination from '../../shared/components/Pagination';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
+import { compressImage } from '../../shared/utils/imageCompression';
+import { getThumbnailUrl } from '../../shared/utils/thumbnail';
 
 type StatusUI = {
   label: string;
@@ -350,6 +352,7 @@ export default function StrayAnimalList() {
   const [form, setForm] =
     useState<StrayAnimalFormData>(emptyForm);
   const [formMessage, setFormMessage] = useState('');
+  const [isAnalyzingIA, setIsAnalyzingIA] = useState(false);
 
   const fetchList = useCallback(
     async (options?: { showLoader?: boolean }) => {
@@ -421,17 +424,23 @@ export default function StrayAnimalList() {
     setFormMessage('');
 
     try {
-      const res =
-        await strayAnimalService.create(form);
-      const createdAnimal = unwrapResponse(
-        res.data as WrappedResponse<StrayAnimal>
-      );
       const uploadedUrls: string[] = [];
 
       if (imageFiles.length > 0) {
+        setIsAnalyzingIA(true);
         for (const file of imageFiles) {
+          const compressedFile = await compressImage(file, 1024, 0.8);
           const data = new FormData();
-          data.append('file', file);
+          data.append('file', compressedFile);
+          data.append('context', 'animal_report');
+          
+          const selectedSpecies = species.find(s => s.id.toString() === form.species_id?.toString());
+          const sNameLower = selectedSpecies?.name?.toLowerCase() || '';
+          if (sNameLower.includes('canino') || sNameLower.includes('perro')) {
+            data.append('expected_species', 'dog');
+          } else if (sNameLower.includes('felino') || sNameLower.includes('gato')) {
+            data.append('expected_species', 'cat');
+          }
 
           const uploadRes = await api.post<{
             url: string;
@@ -443,21 +452,28 @@ export default function StrayAnimalList() {
 
           uploadedUrls.push(uploadRes.data.url);
         }
+        setIsAnalyzingIA(false);
+      }
 
-        if (createdAnimal.id && uploadedUrls.length > 0) {
-          await strayAnimalService.addPhotos(
-            createdAnimal.id,
-            uploadedUrls
-          );
-        }
+      const res = await strayAnimalService.create(form);
+      const createdAnimal = unwrapResponse(
+        res.data as WrappedResponse<StrayAnimal>
+      );
+
+      if (createdAnimal.id && uploadedUrls.length > 0) {
+        await strayAnimalService.addPhotos(
+          createdAnimal.id,
+          uploadedUrls
+        );
       }
 
       resetForm();
-      setShowForm(true);
-      setFormMessage(
-        'Informe enviado correctamente. Puedes registrar otro reporte.'
-      );
+      setShowForm(false);
+      fetchList();
+      setFormMessage('Informe enviado correctamente. Puedes registrar otro reporte.');
+      alert('Informe enviado correctamente.');
     } catch (err) {
+      setIsAnalyzingIA(false);
       const apiError = err as ApiError;
       setFormMessage(
         apiError.response?.data?.message ||
@@ -655,7 +671,7 @@ export default function StrayAnimalList() {
                               <div className="w-12 h-12 rounded-2xl bg-[#3484A5]/10 border border-[#3484A5]/10 flex items-center justify-center overflow-hidden shrink-0">
                                 {coverPhoto ? (
                                   <img
-                                    src={coverPhoto}
+                                    src={getThumbnailUrl(coverPhoto)}
                                     alt=""
                                     className="w-full h-full object-cover"
                                   />

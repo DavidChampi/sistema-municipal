@@ -12,10 +12,19 @@ class AnimalPhotoController extends Controller
     public function store(Request $request, Animal $animal)
     {
         $request->validate([
-            'urls'      => 'required|array|min:1|max:10',
+            'urls'      => 'required|array|min:1|max:5',
             'urls.*'    => 'required|url|max:500',
             'cover_index' => 'nullable|integer|min:0',
         ]);
+
+        $currentPhotoCount = $animal->photos()->count();
+        $newPhotosCount = count($request->urls);
+
+        if ($currentPhotoCount + $newPhotosCount > 5) {
+            return response()->json([
+                'message' => 'Límite excedido. Un animal puede tener un máximo de 5 fotos. Actualmente tiene ' . $currentPhotoCount . '.'
+            ], 422);
+        }
 
         DB::transaction(function () use ($request, $animal) {
             // Si se marca cover, limpiar el actual

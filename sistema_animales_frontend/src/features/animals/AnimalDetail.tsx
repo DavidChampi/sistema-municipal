@@ -49,6 +49,7 @@ import AnimalCarnet from './components/AnimalCarnet';
 import Modal from '../../shared/components/Modal';
 
 import { postService } from '../posts/services';
+import { adoptionService } from '../adoptions/services';
 
 type TabKey =
   | 'info'
@@ -122,6 +123,16 @@ const sizeLabel = (size?: string) => {
   return size ? labels[size] || size : 'Sin tamano';
 };
 
+const reproductiveLabel = (status?: string) => {
+  const labels: Record<string, string> = {
+    INTACT: 'Entero',
+    SPAYED: 'Esterilizada',
+    NEUTERED: 'Castrado',
+    UNKNOWN: 'Desconocido',
+  };
+  return status ? labels[status] || status : 'Sin registrar';
+};
+
 function DetailChip({
   icon: Icon,
   label,
@@ -137,12 +148,12 @@ function DetailChip({
         <Icon size={18} />
       </div>
 
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           {label}
         </p>
 
-        <p className="truncate text-sm font-bold text-slate-700">
+        <p className="text-sm font-bold text-slate-700 leading-tight">
           {value}
         </p>
       </div>
@@ -343,10 +354,7 @@ export default function AnimalDetail() {
         allow_comments: true,
       });
 
-      await animalService.updateStatus(
-        animal!.id,
-        'LOST'
-      );
+      // animalService.updateStatus is handled by the backend PostController
 
       setShowLostModal(false);
 
@@ -383,36 +391,18 @@ export default function AnimalDetail() {
     setIsSubmitting(true);
 
     try {
-      const typesRes =
-        await postService.postTypes();
-
-      const type =
-        typesRes.data.find((t: PostType) =>
-          t.name
-            .toLowerCase()
-            .includes('adopci')
-        ) || typesRes.data[0];
-
-      await postService.create({
-        post_type_id: type.id,
-
-        title: `En Adopción: ${animal?.name}`,
-
-        content: `**Motivo de Adopción:** ${adoptionForm.reason}\n\n**Descripción del Animal:** ${adoptionForm.description}\n\n**Requisitos o Condiciones:** ${adoptionForm.requirements}\n\n**Datos de Contacto:** ${adoptionForm.contact}`,
-
-        photos: animal?.cover_photo
-          ? [animal.cover_photo.url]
+      await adoptionService.create({
+        animal_id: animal!.id,
+        reason: adoptionForm.reason,
+        description: adoptionForm.description,
+        requirements: adoptionForm.requirements,
+        contact: adoptionForm.contact,
+        photo_url: animal?.cover_photo
+          ? animal.cover_photo.url
           : animal?.photos?.[0]
-            ? [animal.photos[0].url]
-            : [],
-
-        allow_comments: true,
+            ? animal.photos[0].url
+            : undefined,
       });
-
-      await animalService.updateStatus(
-        animal!.id,
-        'FOR_ADOPTION'
-      );
 
       setShowAdoptionModal(false);
 
@@ -522,6 +512,7 @@ export default function AnimalDetail() {
 
   const photoUrl =
     animal.cover_photo?.url ||
+    animal.photos?.find((p: any) => p.is_cover)?.url ||
     animal.photos?.[0]?.url;
 
   const speciesName =
@@ -670,7 +661,7 @@ export default function AnimalDetail() {
                       </div>
                     </div>
 
-                    <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="mt-6 flex flex-wrap gap-3">
                       <DetailChip
                         icon={PawPrint}
                         label="Tamano"
@@ -680,10 +671,7 @@ export default function AnimalDetail() {
                       <DetailChip
                         icon={Stethoscope}
                         label="Condicion"
-                        value={
-                          animal.reproductive_status ||
-                          'Sin registrar'
-                        }
+                        value={reproductiveLabel(animal.reproductive_status)}
                       />
 
                       <DetailChip
@@ -941,6 +929,7 @@ export default function AnimalDetail() {
               onUpdate={
                 fetchAnimal
               }
+              speciesName={speciesName}
             />
           )}
 

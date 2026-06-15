@@ -136,9 +136,9 @@ export default function CampaignAttendanceDialog({
   const isInProgress =
     campaign.status === 'IN_PROGRESS';
   const isFinished = campaign.status === 'FINISHED';
-  const attentionLabel = campaign.procedure_type?.id
-    ? 'procedimiento'
-    : 'vacuna';
+  const attentionLabel = (campaign.procedure_types && campaign.procedure_types.length > 0)
+    ? 'procedimientos'
+    : 'vacunas';
 
   const loadParticipants = useCallback(() => {
     if (isFinished) {
@@ -417,9 +417,9 @@ export default function CampaignAttendanceDialog({
                                 >
                                   {applying === animal.id
                                     ? 'Aplicando...'
-                                    : campaign.procedure_type
-                                      ? 'Aplicar Procedimiento'
-                                      : 'Aplicar Vacuna'}
+                                    : (campaign.procedure_types && campaign.procedure_types.length > 0)
+                                      ? 'Aplicar Procedimientos'
+                                      : 'Aplicar Vacunas'}
                                 </button>
                               )}
                             </div>

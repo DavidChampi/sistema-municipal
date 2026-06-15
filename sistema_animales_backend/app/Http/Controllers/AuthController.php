@@ -10,26 +10,33 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Http;
 
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
         $data = $request->validate([
-            'first_name'                   => 'required|string|max:100',
-            'last_name'                    => 'required|string|max:100',
-            'identity_document'            => 'required|string|max:20|unique:users',
-            'birth_date'                   => 'nullable|date|before:today',
+            'first_name'                   => 'required|string|max:100|regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/',
+            'last_name'                    => 'required|string|max:100|regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/',
+            'identity_document'            => 'required|digits:8|unique:users',
+            'birth_date'                   => 'nullable|date|before:-18 years',
             'gender'                       => ['nullable', Rule::in(['M', 'F', 'O'])],
             'phone'                        => ['nullable', 'string', 'regex:/^9[0-9]{8}$/'],
             'email'                        => 'nullable|email|max:150|unique:users',
-            'address'                      => 'nullable|string|max:255',
-            'sector'                       => 'nullable|string|max:100',
+            'address'                      => 'nullable|string|max:255|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s\.,\-#°]+$/',
+            'sector'                       => 'nullable|string|max:100|regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s\.,\-]+$/',
             'password'                     => 'required|string|min:8|confirmed',
             'security_questions'           => 'required|array|size:3',
             'security_questions.*.question_id' => 'required|string|max:50|distinct',
             'security_questions.*.answer'  => 'required|string|max:255',
         ], [
+            'first_name.regex'         => 'El nombre solo puede contener letras y espacios.',
+            'last_name.regex'          => 'Los apellidos solo pueden contener letras y espacios.',
+            'birth_date.before'        => 'Debes ser mayor de 18 años para registrarte.',
+            'address.regex'            => 'La dirección contiene caracteres no permitidos.',
+            'sector.regex'             => 'El distrito contiene caracteres no permitidos.',
+            'identity_document.digits' => 'El documento de identidad debe tener exactamente 8 números.',
             'identity_document.unique' => 'Este documento de identidad ya está registrado en el sistema.',
             'email.unique'             => 'Este correo electrónico ya está en uso.',
         ]);
@@ -37,6 +44,17 @@ class AuthController extends Controller
         DB::beginTransaction();
         try {
             $userData = collect($data)->except('security_questions')->toArray();
+            
+            // Enforce uppercase for consistency
+            $userData['first_name'] = mb_strtoupper($userData['first_name'], 'UTF-8');
+            $userData['last_name']  = mb_strtoupper($userData['last_name'], 'UTF-8');
+            if (isset($userData['address'])) {
+                $userData['address'] = mb_strtoupper($userData['address'], 'UTF-8');
+            }
+            if (isset($userData['sector'])) {
+                $userData['sector']  = mb_strtoupper($userData['sector'], 'UTF-8');
+            }
+
             $userData['password'] = Hash::make($userData['password']);
             $userData['status']   = 'ACTIVE';
 
@@ -63,6 +81,53 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['message' => 'Error al registrar el usuario', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function verifyDni(Request $request, $dni)
+    {
+        $code = $request->query('code');
+
+        if (!preg_match('/^[0-9]{8}$/', $dni)) {
+            return response()->json(['message' => 'DNI inválido. Debe tener 8 dígitos.'], 400);
+        }
+
+        if (!$code) {
+            return response()->json(['message' => 'Falta el código de verificación.'], 400);
+        }
+
+        $token = env('PERUDEVS_API_KEY');
+        if (!$token) {
+            return response()->json(['message' => 'API de verificación no configurada.'], 503);
+        }
+
+        try {
+            $response = Http::timeout(5)->get("https://api.perudevs.com/api/v1/dni/simple", [
+                'document' => $dni,
+                'key' => $token
+            ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                if (isset($data['estado']) && $data['estado'] === true) {
+                    $res = $data['resultado'];
+
+                    if ((string)$res['codigo_verificacion'] !== (string)$code) {
+                        return response()->json(['message' => 'El código de verificación es incorrecto.'], 400);
+                    }
+
+                    return response()->json([
+                        'first_name' => mb_strtoupper($res['nombres'], 'UTF-8'),
+                        'last_name' => mb_strtoupper(trim($res['apellido_paterno'] . ' ' . $res['apellido_materno']), 'UTF-8')
+                    ]);
+                } else {
+                    return response()->json(['message' => 'DNI no encontrado en la base de datos oficial.'], 404);
+                }
+            }
+
+            return response()->json(['message' => 'Error al consultar el DNI. Inténtalo más tarde.'], 503);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Servicio no disponible temporalmente.'], 503);
         }
     }
 

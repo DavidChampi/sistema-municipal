@@ -65,8 +65,10 @@ class CatalogSeeder extends Seeder
             ['name' => 'Desparasitación',   'description' => 'Aplicación de antiparasitario', 'requires_detail' => false],
             ['name' => 'Vacunación',        'description' => 'Aplicación de vacuna', 'requires_detail' => false],
             ['name' => 'Cirugía',           'description' => 'Procedimiento quirúrgico',  'requires_detail' => true],
-            ['name' => 'Consulta',          'description' => 'Consulta veterinaria',       'requires_detail' => true],
+            ['name' => 'Consulta Básica',   'description' => 'Consulta veterinaria de rutina', 'requires_detail' => true],
             ['name' => 'Emergencia',        'description' => 'Atención de emergencia',     'requires_detail' => true],
+            ['name' => 'Estética (Corte de uñas)', 'description' => 'Corte de uñas y limpieza general', 'requires_detail' => false],
+            ['name' => 'Colocación de vitaminas', 'description' => 'Aplicación de complejos vitamínicos', 'requires_detail' => false],
         ];
         foreach ($procedureTypes as $pt) {
             ProcedureType::firstOrCreate(['name' => $pt['name']], $pt);

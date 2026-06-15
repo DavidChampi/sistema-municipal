@@ -54,6 +54,17 @@ services:
     networks:
       - siracom_net
 
+  ia_vision:
+    build:
+      context: ./sistema_ia_vision
+      dockerfile: Dockerfile
+    container_name: siracom_ia_vision
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    networks:
+      - siracom_net
+
 volumes:
   db_data:
 

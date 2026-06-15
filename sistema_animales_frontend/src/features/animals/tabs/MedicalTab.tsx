@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Plus, Trash2, Syringe, Stethoscope, Clock, ShieldCheck, HeartPulse } from 'lucide-react';
+import { Plus, Trash2, Syringe, Stethoscope, Clock, ShieldCheck, HeartPulse, Edit2 } from 'lucide-react';
 import { vaccinationService, procedureService, catalogService } from '../services';
 import type { Vaccination, HealthProcedure } from '../types';
 import type { ProcedureType } from '../../../shared/types/common';
@@ -35,8 +35,11 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
   const [vaccineForm, setVaccineForm] = useState({ vaccine_name: '', applied_at: '', next_dose_at: '', notes: '' });
   const [procedureForm, setProcedureForm] = useState({ procedure_type_id: '', performed_at: '', description: '', notes: '' });
 
+  const [editVaccineId, setEditVaccineId] = useState<number | null>(null);
+  const [editProcedureId, setEditProcedureId] = useState<number | null>(null);
+
   const { hasRole } = useAuth();
-  const canManage = hasRole('ADMIN') || hasRole('VETERINARIAN');
+  const canManage = hasRole('ADMIN') || hasRole('VETERINARIAN') || hasRole('COORDINATOR');
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -63,8 +66,13 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
     e.preventDefault();
     setSaving(true);
     try {
-      await vaccinationService.create(animalId, vaccineForm);
+      if (editVaccineId) {
+        await vaccinationService.update(animalId, editVaccineId, vaccineForm);
+      } else {
+        await vaccinationService.create(animalId, vaccineForm);
+      }
       setShowVaccineForm(false);
+      setEditVaccineId(null);
       setVaccineForm({ vaccine_name: '', applied_at: '', next_dose_at: '', notes: '' });
       fetchData();
     } catch (err) {
@@ -78,14 +86,47 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
     e.preventDefault();
     setSaving(true);
     try {
-      await procedureService.create(animalId, procedureForm);
+      if (editProcedureId) {
+        await procedureService.update(animalId, editProcedureId, procedureForm);
+      } else {
+        await procedureService.create(animalId, procedureForm);
+      }
       setShowProcedureForm(false);
+      setEditProcedureId(null);
       setProcedureForm({ procedure_type_id: '', performed_at: '', description: '', notes: '' });
       fetchData();
     } catch (err) {
       console.error(err);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleEdit = (record: MedicalRecord) => {
+    if (record.type === 'VACCINE') {
+      const v = vaccines.find(vac => vac.id === record.originalId);
+      if (v) {
+        setVaccineForm({
+          vaccine_name: v.vaccine_name,
+          applied_at: v.applied_at.substring(0, 10),
+          next_dose_at: v.next_dose_at ? v.next_dose_at.substring(0, 10) : '',
+          notes: v.notes || ''
+        });
+        setEditVaccineId(v.id);
+        setShowVaccineForm(true);
+      }
+    } else if (record.type === 'PROCEDURE') {
+      const p = procedures.find(proc => proc.id === record.originalId);
+      if (p) {
+        setProcedureForm({
+          procedure_type_id: p.procedure_type_id?.toString() || '',
+          performed_at: p.performed_at.substring(0, 10),
+          description: p.description || '',
+          notes: p.notes || ''
+        });
+        setEditProcedureId(p.id);
+        setShowProcedureForm(true);
+      }
     }
   };
 
@@ -143,13 +184,13 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
         <div className="flex flex-wrap gap-3 mb-6 justify-end">
           <button 
             className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl font-bold hover:bg-emerald-100 transition shadow-sm" 
-            onClick={() => setShowVaccineForm(true)}
+            onClick={() => { setEditVaccineId(null); setVaccineForm({ vaccine_name: '', applied_at: '', next_dose_at: '', notes: '' }); setShowVaccineForm(true); }}
           >
             <Plus size={16} /> Registrar Vacuna
           </button>
           <button 
             className="flex items-center gap-2 px-4 py-2 bg-sky-50 text-sky-700 border border-sky-200 rounded-xl font-bold hover:bg-sky-100 transition shadow-sm" 
-            onClick={() => setShowProcedureForm(true)}
+            onClick={() => { setEditProcedureId(null); setProcedureForm({ procedure_type_id: '', performed_at: '', description: '', notes: '' }); setShowProcedureForm(true); }}
           >
             <Plus size={16} /> Registrar Procedimiento
           </button>
@@ -210,13 +251,22 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
                   </div>
 
                   {canManage && (
-                    <button 
-                      className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition" 
-                      onClick={() => handleDelete(record)} 
-                      title="Eliminar Registro"
-                    >
-                      <Trash2 size={18} />
-                    </button>
+                    <div className="flex flex-col sm:flex-row items-center gap-2 shrink-0">
+                      <button 
+                        className="w-10 h-10 flex items-center justify-center rounded-xl text-sky-500 hover:bg-sky-50 hover:text-sky-700 transition" 
+                        onClick={() => handleEdit(record)} 
+                        title="Editar Registro"
+                      >
+                        <Edit2 size={18} />
+                      </button>
+                      <button 
+                        className="w-10 h-10 flex items-center justify-center rounded-xl text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition" 
+                        onClick={() => handleDelete(record)} 
+                        title="Eliminar Registro"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -226,7 +276,7 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
       )}
 
       {/* Vaccine Form Modal */}
-      <Modal isOpen={showVaccineForm} onClose={() => setShowVaccineForm(false)} title="Registrar Vacuna" size="md">
+      <Modal isOpen={showVaccineForm} onClose={() => { setShowVaccineForm(false); setEditVaccineId(null); setVaccineForm({ vaccine_name: '', applied_at: '', next_dose_at: '', notes: '' }); }} title={editVaccineId ? "Editar Vacuna" : "Registrar Vacuna"} size="md">
         <form onSubmit={handleVaccineSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1">Nombre de la Vacuna *</label>
@@ -277,7 +327,7 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
       </Modal>
 
       {/* Procedure Form Modal */}
-      <Modal isOpen={showProcedureForm} onClose={() => setShowProcedureForm(false)} title="Registrar Procedimiento" size="md">
+      <Modal isOpen={showProcedureForm} onClose={() => { setShowProcedureForm(false); setEditProcedureId(null); setProcedureForm({ procedure_type_id: '', performed_at: '', description: '', notes: '' }); }} title={editProcedureId ? "Editar Procedimiento" : "Registrar Procedimiento"} size="md">
         <form onSubmit={handleProcedureSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1">Tipo de Procedimiento *</label>

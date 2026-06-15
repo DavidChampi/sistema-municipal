@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Megaphone, CalendarHeart, AlertCircle, Bell, X } from 'lucide-react';
+import { Megaphone, CalendarHeart, AlertCircle, Bell, X, Lock, MapPin } from 'lucide-react';
 import api from '../../api/axios';
 
 import PublicPostCard from '../../components/public/PublicPostCard';
@@ -82,13 +82,13 @@ export default function LandingPage() {
   const fetchPosts = async (page: number) => {
     try {
       setLoadingPosts(true);
-      const res = await api.get('/posts', { params: { page, per_page: 10 } });
+      const res = await api.get('/posts', { params: { page, per_page: 6 } });
       const newPosts = res.data.data || res.data;
       
       if (Array.isArray(newPosts)) {
         if (page === 1) setPosts(newPosts);
         else setPosts(prev => [...prev, ...newPosts]);
-        setHasMorePosts(newPosts.length === 10);
+        setHasMorePosts(newPosts.length === 6);
       }
       setPostsError(false);
     } catch (err) {
@@ -170,9 +170,9 @@ export default function LandingPage() {
             </motion.div>
             
             <div className="flex flex-col text-center lg:text-left items-center lg:items-start max-w-2xl">
-              <h1 className="font-['Anton'] text-[40px] md:text-[56px] lg:text-[64px] font-normal text-white mb-4 tracking-[1.5px] leading-[1.05] uppercase drop-shadow-2xl">
+              <h1 className="font-['Anton'] text-[32px] sm:text-[40px] md:text-[56px] lg:text-[64px] font-normal text-white mb-4 tracking-[1.5px] leading-[1.05] uppercase drop-shadow-2xl">
                 {renderAnimatedText("BIENESTAR ANIMAL", 0)}
-                <br className="hidden lg:block" />
+                <br />
                 {renderAnimatedText("SAN JERÓNIMO", 0.56, "text-[#e8a020]")}
               </h1>
 
@@ -216,13 +216,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <div className="max-w-[1400px] mx-auto px-5 flex flex-col lg:flex-row gap-8 lg:gap-10 mt-10 items-start justify-between">
+      <div className="max-w-[1400px] mx-auto px-5 flex flex-col mt-10 items-center justify-center">
         
-        {/* Spacer for perfect centering */}
-        <div className="hidden lg:block w-[320px] shrink-0"></div>
-
-        {/* Main Feed (Posts) - Perfectly Centered */}
-        <div className="w-full lg:flex-1 max-w-3xl mx-auto space-y-6">
+        {/* Main Unified Feed */}
+        <div className="w-full max-w-6xl space-y-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-[#0B1E2A]/10 text-[#0B1E2A] rounded-xl">
               <Megaphone size={24} />
@@ -233,7 +230,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {loadingPosts && posts.length === 0 ? (
+          {(loadingPosts || loadingCampaigns) && posts.length === 0 && campaigns.length === 0 ? (
             <div className="space-y-6">
               {[1, 2, 3].map(i => (
                 <div key={i} className="animate-pulse bg-white rounded-2xl border border-slate-200 p-5 h-64">
@@ -249,80 +246,71 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
-          ) : postsError ? (
+          ) : postsError && campaignsError ? (
             <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-600">
               <AlertCircle size={32} className="mx-auto mb-2 opacity-80" />
-              <p className="font-medium">No se pudieron cargar las publicaciones.</p>
-              <button onClick={() => fetchPosts(1)} className="mt-3 text-sm underline hover:text-red-700">Reintentar</button>
+              <p className="font-medium">No se pudieron cargar las publicaciones ni campañas.</p>
+              <button onClick={() => { fetchPosts(1); fetchCampaigns(1); }} className="mt-3 text-sm underline hover:text-red-700">Reintentar</button>
             </div>
-          ) : posts.length === 0 ? (
+          ) : posts.length === 0 && campaigns.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
               <p className="text-slate-500">No hay publicaciones disponibles por el momento.</p>
             </div>
           ) : (
-            <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
-              {posts.map(post => (
-                <motion.div key={post.id} variants={itemVariants}>
-                  <PublicPostCard post={post} onInteract={handleInteract} />
-                </motion.div>
-              ))}
-              
-              {hasMorePosts && (
-                <div className="text-center pt-4">
-                  <button
-                    onClick={() => {
-                      const nextPage = postsPage + 1;
-                      setPostsPage(nextPage);
-                      fetchPosts(nextPage);
-                    }}
-                    disabled={loadingPosts}
-                    className="px-6 py-2.5 bg-[#EAF5FA] hover:bg-[#3484A5]/15 text-[#3484A5] font-bold rounded-xl transition-colors disabled:opacity-50"
+            <div className="space-y-8">
+              <motion.div variants={containerVariants} initial="hidden" animate="visible" className="flex flex-col gap-8 max-w-2xl mx-auto">
+                {campaigns.map(camp => (
+                  <motion.div key={`camp-${camp.id}`} variants={itemVariants}>
+                    <PublicCampaignCard campaign={camp} onInteract={handleInteract} />
+                  </motion.div>
+                ))}
+                
+                {posts.map((post, index) => (
+                  <motion.div 
+                    key={`post-${post.id}`} 
+                    variants={itemVariants}
+                    className={index >= 3 ? "opacity-30 pointer-events-none select-none transition-all duration-1000 grayscale-[50%]" : ""}
                   >
-                    {loadingPosts ? 'Cargando...' : 'Ver más publicaciones'}
-                  </button>
+                    <PublicPostCard post={post} onInteract={handleInteract} />
+                  </motion.div>
+                ))}
+              </motion.div>
+              
+              {(hasMorePosts || hasMoreCampaigns) && (
+                <div className="text-center pb-12 relative z-20 -mt-48 lg:-mt-80">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#F2F9FC] via-[#F2F9FC]/95 to-transparent pointer-events-none h-[500px] -top-[350px]" />
+                  
+                  <div className="relative z-30 bg-white max-w-2xl mx-auto rounded-3xl border-2 border-[#F0C84F]/50 shadow-2xl p-8 transform hover:scale-[1.02] transition-transform duration-300">
+                    <div className="w-16 h-16 bg-[#F0C84F]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Lock size={32} className="text-[#C9A028]" />
+                    </div>
+                    
+                    <h3 className="text-2xl font-black text-[#0B1E2A] mb-3">
+                      ¿Quieres seguir viendo más publicaciones?
+                    </h3>
+                    
+                    <p className="text-slate-600 mb-6 text-lg">
+                      Únete a la comunidad de <span className="font-bold text-[#2CA792]">Bienestar Animal San Jerónimo</span>. Podrás ver cientos de adopciones, interactuar con otros ciudadanos, dar en adopción y reportar extravíos.
+                    </p>
+                    
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                      <button
+                        onClick={() => navigate('/register')}
+                        className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#2CA792] to-[#3484A5] hover:opacity-90 text-white font-bold rounded-2xl shadow-lg transition-all hover:-translate-y-0.5 text-lg"
+                      >
+                        Registrarme Gratis
+                      </button>
+                      <button
+                        onClick={handleInteract}
+                        className="w-full sm:w-auto px-8 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all"
+                      >
+                        Ya tengo una cuenta
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
-            </motion.div>
-          )}
-        </div>
-
-        {/* Sidebar (Campaigns) - Desktop */}
-        <div className="hidden lg:block w-[320px] shrink-0 space-y-6 sticky top-8">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-[#2CA792]/15 text-[#2CA792] rounded-xl">
-              <CalendarHeart size={24} />
             </div>
-            <div>
-              <h2 className="text-2xl font-[700] text-[#0B1E2A]">Campañas</h2>
-              <p className="text-[#0B1E2A]/70 font-medium text-sm">Próximos eventos vigentes</p>
-            </div>
-          </div>
-
-          {loadingCampaigns && campaigns.length === 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
-              {[1, 2].map(i => (
-                <div key={i} className="animate-pulse bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 h-72" />
-              ))}
-            </div>
-          ) : campaignsError ? (
-            <div className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/50 rounded-2xl p-6 text-center text-red-600 dark:text-red-400">
-              <AlertCircle size={24} className="mx-auto mb-2 opacity-80" />
-              <p className="font-medium text-sm">Error cargando campañas.</p>
-            </div>
-          ) : campaigns.length === 0 ? (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-8 text-center">
-              <p className="text-slate-500 dark:text-slate-400 text-sm">No hay campañas vigentes por ahora.</p>
-            </div>
-          ) : (
-            <motion.div variants={containerVariants} initial="hidden" animate="visible" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
-              {campaigns.map(camp => (
-                <motion.div key={camp.id} variants={itemVariants} className="h-full">
-                  <PublicCampaignCard campaign={camp} onInteract={handleInteract} />
-                </motion.div>
-              ))}
-
-              {/* Se eliminó el botón de 'Ver más campañas' por solicitud del cliente */}
-            </motion.div>
           )}
         </div>
       </div>
@@ -355,14 +343,15 @@ export default function LandingPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setShowMobileCampaigns(false)}
-              className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 lg:hidden"
+              className="fixed inset-0 bg-slate-900/70 z-50 lg:hidden"
             />
             <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              transition={{ type: 'tween', ease: 'easeOut', duration: 0.3 }}
               className="fixed bottom-0 left-0 right-0 max-h-[85vh] bg-slate-50 rounded-t-3xl shadow-2xl z-50 lg:hidden flex flex-col"
             >
               <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-white rounded-t-3xl">
@@ -402,8 +391,27 @@ export default function LandingPage() {
                 ) : (
                   <div className="space-y-5 pb-10">
                     {campaigns.map(camp => (
-                      <div key={camp.id} className="h-full">
-                        <PublicCampaignCard campaign={camp} onInteract={handleInteract} />
+                      <div key={camp.id} onClick={handleInteract} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col gap-2 relative overflow-hidden group hover:border-[#2CA792] transition-colors cursor-pointer shadow-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="font-bold text-[#0B1E2A] text-[15px] leading-tight">{camp.title}</h3>
+                          <span className="bg-[#F0C84F]/20 text-[#C9A028] text-[10px] px-2.5 py-1 rounded-full font-bold whitespace-nowrap">
+                            Campaña
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1.5 mt-1">
+                          {camp.scheduled_at && (
+                            <p className="text-[13px] text-slate-500 flex items-center gap-2">
+                              <CalendarHeart size={14} className="text-[#2CA792]" />
+                              {new Date(camp.scheduled_at).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}
+                            </p>
+                          )}
+                          {camp.location && (
+                            <p className="text-[13px] text-slate-500 flex items-center gap-2">
+                              <MapPin size={14} className="text-[#3484A5]" />
+                              {camp.location}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>

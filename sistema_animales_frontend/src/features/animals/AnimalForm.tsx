@@ -37,6 +37,8 @@ import type {
 import LoadingSpinner from '../../shared/components/LoadingSpinner';
 import UserSearchSelect from '../../shared/components/UserSearchSelect';
 import Modal from '../../shared/components/Modal';
+import ImageCropperModal from '../../shared/components/ImageCropperModal';
+import AlertDialog from '../../shared/components/AlertDialog';
 import { useBasePath } from '../../shared/hooks/useBasePath';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
@@ -130,6 +132,7 @@ export default function AnimalForm() {
     useState(false);
   const [saving, setSaving] =
     useState(false);
+  const [isAnalyzingIA, setIsAnalyzingIA] = useState(false);
   const [error, setError] = useState('');
 
   // Inline Breed Creation
@@ -147,6 +150,8 @@ export default function AnimalForm() {
     useState<File | null>(null);
   const [imagePreview, setImagePreview] =
     useState<string | null>(null);
+  const [showCropper, setShowCropper] = useState(false);
+  const [tempImageSrc, setTempImageSrc] = useState<string | null>(null);
   const fileInputRef =
     useRef<HTMLInputElement>(null);
   const speciesLoadedFromEdit = useRef(false);
@@ -194,6 +199,9 @@ export default function AnimalForm() {
 
           if (animal.cover_photo?.url) {
             setImagePreview(animal.cover_photo.url);
+          } else if (animal.photos && animal.photos.length > 0) {
+            const cover = animal.photos.find((p: any) => p.is_cover) || animal.photos[0];
+            if (cover) setImagePreview(cover.url);
           }
         })
         .catch(() =>
@@ -279,19 +287,28 @@ export default function AnimalForm() {
         return;
       }
 
-      setImageFile(file);
       setError('');
 
       const reader = new FileReader();
       reader.onload = (event) => {
-        setImagePreview(
-          event.target?.result as string
-        );
+        setTempImageSrc(event.target?.result as string);
+        setShowCropper(true);
       };
       reader.readAsDataURL(file);
+
+      if (e.target) {
+        e.target.value = '';
+      }
     },
     []
   );
+
+  const handleCropComplete = useCallback((croppedFile: File) => {
+    setImageFile(croppedFile);
+    setImagePreview(URL.createObjectURL(croppedFile));
+    setShowCropper(false);
+    setTempImageSrc(null);
+  }, []);
 
   const removeImage = useCallback(() => {
     setImageFile(null);
@@ -379,7 +396,17 @@ export default function AnimalForm() {
       if (imageFile) {
         const uploadData = new FormData();
         uploadData.append('file', imageFile);
+        uploadData.append('context', 'animal_photo');
 
+        const selectedSpecies = species.find(s => s.id.toString() === form.species_id?.toString());
+        const sNameLower = selectedSpecies?.name?.toLowerCase() || '';
+        if (sNameLower.includes('canino') || sNameLower.includes('perro')) {
+          uploadData.append('expected_species', 'dog');
+        } else if (sNameLower.includes('felino') || sNameLower.includes('gato')) {
+          uploadData.append('expected_species', 'cat');
+        }
+
+        setIsAnalyzingIA(true);
         const uploadRes = await api.post(
           '/upload',
           uploadData,
@@ -389,6 +416,7 @@ export default function AnimalForm() {
             },
           }
         );
+        setIsAnalyzingIA(false);
         imageUrl = uploadRes.data.url;
       }
 
@@ -424,6 +452,7 @@ export default function AnimalForm() {
       refreshAnimals?.();
       navigate(`${basePath}/animals`);
     } catch (err) {
+      setIsAnalyzingIA(false);
       const apiError = err as ApiError;
       setError(
         apiError.response?.data?.message ||
@@ -502,12 +531,25 @@ export default function AnimalForm() {
           transition={{ delay: 0.05 }}
           className="bg-white/80 backdrop-blur-xl rounded-[32px] shadow-xl shadow-slate-200/40 border border-white/60 p-5 md:p-8"
         >
-          {error && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl mb-5 text-sm font-bold flex items-center gap-2">
-              <Info size={16} />
-              {error}
-            </div>
+          {tempImageSrc && (
+            <ImageCropperModal
+              isOpen={showCropper}
+              onClose={() => {
+                setShowCropper(false);
+                setTempImageSrc(null);
+              }}
+              imageSrc={tempImageSrc}
+              onCropComplete={handleCropComplete}
+              aspect={4 / 3}
+            />
           )}
+
+          <AlertDialog
+            isOpen={!!error}
+            message={error}
+            variant={error.includes('Validación de IA') ? 'ai' : 'danger'}
+            onConfirm={() => setError('')}
+          />
 
           <form
             onSubmit={handleSubmit}
@@ -556,7 +598,6 @@ export default function AnimalForm() {
                       : 'min-h-[220px] border-slate-200 bg-slate-50 hover:border-[#3484A5]/40 hover:bg-[#3484A5]/5 p-8'
                   }`}
                   onClick={() =>
-                    !imagePreview &&
                     fileInputRef.current?.click()
                   }
                   onDragOver={(e) =>
@@ -582,7 +623,7 @@ export default function AnimalForm() {
                       <img
                         src={imagePreview}
                         alt="Vista previa"
-                        className="w-full h-auto max-h-[420px] object-cover rounded-3xl border border-slate-100 shadow-lg"
+                        className="w-full aspect-[4/3] sm:aspect-[16/9] object-cover rounded-3xl border border-slate-100 shadow-lg"
                       />
 
                       <button
@@ -908,12 +949,14 @@ export default function AnimalForm() {
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold shadow-lg shadow-[#3484A5]/20 hover:opacity-95 transition disabled:opacity-50"
                 disabled={saving}
               >
-                <Save size={18} />
-                {saving
-                  ? 'Procesando...'
-                  : isEdit
-                    ? 'Guardar Cambios'
-                    : 'Completar Registro'}
+                {isAnalyzingIA ? <Sparkles size={18} className="animate-pulse" /> : <Save size={18} />}
+                {isAnalyzingIA 
+                  ? 'Analizando imagen con IA...'
+                  : saving
+                    ? 'Procesando...'
+                    : isEdit
+                      ? 'Guardar Cambios'
+                      : 'Completar Registro'}
               </button>
             </div>
           </form>

@@ -7,10 +7,11 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: React.ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
+  preventOverlayClose?: boolean;
 }
 
-export default function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalProps) {
+export default function Modal({ isOpen, onClose, title, children, size = 'md', preventOverlayClose = false }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,17 +25,17 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !preventOverlayClose) onClose();
     };
     if (isOpen) window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, preventOverlayClose]);
 
   if (!isOpen) return null;
 
   return createPortal(
     <div className="modal-overlay" ref={overlayRef} onClick={(e) => {
-      if (e.target === overlayRef.current) onClose();
+      if (e.target === overlayRef.current && !preventOverlayClose) onClose();
     }}>
       <div className={`modal-container modal--${size}`}>
         <div className="modal-header">

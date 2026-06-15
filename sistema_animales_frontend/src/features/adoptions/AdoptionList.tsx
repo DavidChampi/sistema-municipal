@@ -38,6 +38,7 @@ import PageHeaderCard from '../../shared/components/PageHeaderCard';
 
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
+import { getThumbnailUrl } from '../../shared/utils/thumbnail';
 
 type AdoptionPost = {
   id: number;
@@ -1193,7 +1194,7 @@ export default function AdoptionList() {
                         {getAnimalPhoto(row.animal as any) ? (
                           <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
                             <img
-                              src={getAnimalPhoto(row.animal as any)}
+                              src={getThumbnailUrl(getAnimalPhoto(row.animal as any))}
                               alt={row.animal?.name}
                               className="w-full h-full object-cover"
                             />
@@ -1293,7 +1294,7 @@ export default function AdoptionList() {
                 <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#3484A5] via-[#2C7290] to-[#21586E] text-white flex items-center justify-center shadow-xl overflow-hidden">
                   {getAnimalPhoto(showDetail.animal as any) ? (
                     <img
-                      src={getAnimalPhoto(showDetail.animal as any)}
+                      src={getThumbnailUrl(getAnimalPhoto(showDetail.animal as any))}
                       alt={showDetail.animal?.name}
                       className="w-full h-full object-cover"
                     />

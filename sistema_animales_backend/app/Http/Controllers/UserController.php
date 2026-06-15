@@ -91,7 +91,7 @@ class UserController extends Controller
         $rules = [
             'first_name'  => 'sometimes|string|max:100',
             'last_name'   => 'sometimes|string|max:100',
-            'birth_date'  => 'nullable|date',
+            'birth_date'  => 'nullable|date|before:-18 years',
             'gender'      => ['nullable', Rule::in(['M','F','O'])],
             'phone'       => ['nullable', 'string', 'regex:/^9[0-9]{8}$/'],
             'address'     => 'nullable|string|max:255',
@@ -108,6 +108,7 @@ class UserController extends Controller
 
         $data = $request->validate($rules, [
             'username.regex' => 'El usuario debe tener el formato inicial.apellido (ejemplo: j.mamani) en minúsculas.',
+            'birth_date.before' => 'Debes ser mayor de 18 años.',
         ]);
 
         if ($isSelfUpdate) {

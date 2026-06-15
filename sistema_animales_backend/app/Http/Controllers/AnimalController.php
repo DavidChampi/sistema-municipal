@@ -29,9 +29,9 @@ class AnimalController extends Controller
         $animals = $query->when($request->species_id, fn($q) => $q->where('species_id', $request->species_id))
             ->when($request->status,    fn($q) => $q->where('status',    $request->status))
             ->when($request->search,    fn($q) => $q->where(function($q2) use ($request) {
-                                                         $q2->where('name', 'like', "%{$request->search}%")
-                                                            ->orWhere('municipal_code', 'like', "%{$request->search}%")
-                                                            ->orWhereHas('owner', fn($q3) => $q3->where('identity_document', 'like', "%{$request->search}%"));
+                                                         $q2->where('name', 'like', "{$request->search}%")
+                                                            ->orWhere('municipal_code', 'like', "{$request->search}%")
+                                                            ->orWhereHas('owner', fn($q3) => $q3->where('identity_document', 'like', "{$request->search}%"));
                                                      }))
             ->paginate($request->get('per_page', 15));
 
@@ -62,7 +62,7 @@ class AnimalController extends Controller
     {
         Gate::authorize('view', $animal);
         return new AnimalResource(
-            $animal->load(['species', 'breed', 'owner', 'photos', 'vaccinations', 'healthProcedures', 'adoption'])
+            $animal->load(['species', 'breed', 'owner', 'coverPhoto', 'photos', 'vaccinations', 'healthProcedures', 'adoption'])
         );
     }
 
@@ -71,7 +71,60 @@ class AnimalController extends Controller
         Gate::authorize('update', $animal);
         $data = $request->validated();
 
-        $previous = $animal->only(array_keys($data));
+        if (isset($data['species_id']) && $data['species_id'] != $animal->species_id) {
+            \Illuminate\Support\Facades\Log::info('Species changed from ' . $animal->species_id . ' to ' . $data['species_id']);
+            $coverPhoto = $animal->coverPhoto;
+            if ($coverPhoto) {
+                \Illuminate\Support\Facades\Log::info('Cover photo exists: ' . $coverPhoto->path);
+                $newSpecies = \App\Models\Species::find($data['species_id']);
+                if ($newSpecies) {
+                    $sNameLower = strtolower($newSpecies->name);
+                    $expected = null;
+                    if (str_contains($sNameLower, 'canino') || str_contains($sNameLower, 'perro')) {
+                        $expected = 'dog';
+                    } elseif (str_contains($sNameLower, 'felino') || str_contains($sNameLower, 'gato')) {
+                        $expected = 'cat';
+                    }
+
+                    \Illuminate\Support\Facades\Log::info('Expected species: ' . $expected);
+
+                    if ($expected) {
+                        $parsedUrl = parse_url($coverPhoto->path);
+                        $relativePath = null;
+                        if (isset($parsedUrl['query'])) {
+                            parse_str($parsedUrl['query'], $queryParams);
+                            if (isset($queryParams['path'])) {
+                                $relativePath = $queryParams['path'];
+                            }
+                        }
+
+                        if ($relativePath) {
+                            $path = \Illuminate\Support\Facades\Storage::disk('local')->path($relativePath);
+                            if (file_exists($path)) {
+                                $analysis = \App\Services\VisionAIService::analyzeLocalFile($path);
+                                if ($analysis && isset($analysis['success']) && $analysis['success']) {
+                                $detections = $analysis['detections'];
+                                if ($expected === 'dog' && !isset($detections['dog'])) {
+                                    return response()->json(['message' => 'Validación de IA: La foto actual no contiene un perro. Sube una nueva foto para cambiar la especie.'], 422);
+                                }
+                                if ($expected === 'dog' && isset($detections['cat'])) {
+                                    return response()->json(['message' => 'Validación de IA: La foto actual contiene un gato. Sube una nueva foto para cambiar la especie.'], 422);
+                                }
+                                if ($expected === 'cat' && !isset($detections['cat'])) {
+                                    return response()->json(['message' => 'Validación de IA: La foto actual no contiene un gato. Sube una nueva foto para cambiar la especie.'], 422);
+                                }
+                                if ($expected === 'cat' && isset($detections['dog'])) {
+                                    return response()->json(['message' => 'Validación de IA: La foto actual contiene un perro. Sube una nueva foto para cambiar la especie.'], 422);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    $previous = $animal->only(array_keys($data));
         $animal->update($data);
 
         AnimalHistory::create([

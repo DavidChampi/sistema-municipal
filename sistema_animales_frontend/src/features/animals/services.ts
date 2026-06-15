@@ -75,5 +75,9 @@ export const catalogService = {
   breeds: (speciesId: number) => api.get<Breed[]>(`/catalogs/species/${speciesId}/breeds`),
   createBreed: (data: { name: string; species_id: number }) => api.post<Breed>('/catalogs/breeds', data),
   vaccines: () => api.get('/catalogs/vaccines'),
+  updateVaccine: (id: number, data: Record<string, any>) => api.put(`/catalogs/vaccines/${id}`, data),
+  deleteVaccine: (id: number) => api.delete(`/catalogs/vaccines/${id}`),
   procedureTypes: () => api.get('/catalogs/procedure-types'),
+  updateProcedureType: (id: number, data: Record<string, any>) => api.put(`/catalogs/procedure-types/${id}`, data),
+  deleteProcedureType: (id: number) => api.delete(`/catalogs/procedure-types/${id}`),
 };

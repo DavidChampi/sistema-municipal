@@ -27,6 +27,142 @@ const timeAgo = (date?: string) => {
   return `Hace ${Math.floor(diff / 86400)} d`;
 };
 
+const renderWithLinks = (text: string) => {
+  if (!text) return null;
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return parts.map((part, i) => {
+    if (part.match(/https?:\/\/[^\s]+/)) {
+      return (
+        <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-[#3484A5] hover:underline break-all">
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+};
+
+const RichPostContent = ({ content, isInstitutional = false }: { content: string, isInstitutional?: boolean }) => {
+  if (!content) return null;
+
+  const contentToParse = content.replace(/\*\*/g, '');
+  const lines = contentToParse.split('\n');
+  const attributes: { key: string; value: string }[] = [];
+  let description = '';
+  let motivo = '';
+  let requisitos = '';
+  let contacto = '';
+  const otherText: string[] = [];
+
+  const regex = /^(Motivo de Adopción|Motivo|Descripción del Animal|Descripción|Requisitos o Condiciones|Requisitos|Datos de Contacto|Contacto|Número de Contacto|Especie|Raza|Sexo|Color|Tamaño|Señas particulares):\s*(.*)/i;
+
+  let currentSection = 'other';
+
+  lines.forEach((line) => {
+    if (line.trim().toUpperCase() === 'DETALLES DE LA MASCOTA:') {
+      return;
+    }
+
+    const match = line.match(regex);
+    if (match) {
+      const [, key, value] = match;
+      const k = key.toLowerCase();
+      
+      if (k.includes('descripc')) {
+        currentSection = 'description';
+        if (value.trim()) description += value.trim() + '\n';
+      } else if (k.includes('motivo')) {
+        currentSection = 'motivo';
+        if (value.trim()) motivo += value.trim() + '\n';
+      } else if (k.includes('requisit')) {
+        currentSection = 'requisitos';
+        if (value.trim()) requisitos += value.trim() + '\n';
+      } else if (k.includes('contact')) {
+        currentSection = 'contacto';
+        if (value.trim()) contacto += value.trim() + '\n';
+      } else {
+        currentSection = 'attributes';
+        if (value.trim()) attributes.push({ key, value: value.trim() });
+      }
+    } else {
+      if (!line.trim() && currentSection === 'other') {
+         otherText.push(line);
+      } else if (line.trim()) {
+        if (currentSection === 'description') description += line + '\n';
+        else if (currentSection === 'motivo') motivo += line + '\n';
+        else if (currentSection === 'requisitos') requisitos += line + '\n';
+        else if (currentSection === 'contacto') contacto += line + '\n';
+        else if (currentSection === 'other') otherText.push(line);
+      }
+    }
+  });
+
+  const hasRichData = attributes.length > 0 || description || motivo || requisitos || contacto;
+
+  if (!hasRichData) {
+    return <p className="text-[14px] leading-relaxed text-slate-600 whitespace-pre-wrap">{renderWithLinks(content)}</p>;
+  }
+
+  const renderTextBlock = (label: string, text: string) => (
+    <div className="mt-3">
+      <p className="text-[14px] font-semibold text-slate-700 mb-0.5">{label}:</p>
+      <p className="text-[14px] leading-relaxed text-slate-600 font-normal whitespace-pre-wrap">{renderWithLinks(text.trim())}</p>
+    </div>
+  );
+
+  const isAdoption = Boolean(requisitos) || content.toLowerCase().includes('adopc');
+  const showBanner = isAdoption;
+
+  return (
+    <div className="space-y-3 font-sans tracking-wide">
+      {showBanner && (
+        <div className="mb-2 bg-gradient-to-br from-[#F0C84F]/15 via-[#F0C84F]/5 to-transparent border border-[#F0C84F]/40 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm shadow-[#F0C84F]/20">
+          <h3 className="text-[18px] sm:text-[20px] font-black text-[#C9A028] tracking-wide mb-0.5 flex items-center gap-2">
+             ¡Adóptame y cambia mi vida! <span className="text-2xl">🐾</span>
+          </h3>
+          <p className="text-[11px] font-bold text-[#C9A028]/80 uppercase tracking-widest mt-1">Busco una familia que me brinde amor</p>
+        </div>
+      )}
+
+      {otherText.length > 0 && otherText.join('\n').trim() && (
+        <p className="text-[14.5px] leading-relaxed text-slate-600 whitespace-pre-wrap font-normal">
+          {renderWithLinks(otherText.join('\n').trim())}
+        </p>
+      )}
+
+      {motivo && renderTextBlock('Motivo de adopción', motivo)}
+      {description && renderTextBlock('Descripción del animal', description)}
+      {requisitos && renderTextBlock('Requisitos o condiciones', requisitos)}
+
+      {attributes.length > 0 && (
+        <div className="mt-3 bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+          <p className="text-[13px] font-bold text-slate-500 uppercase tracking-wider mb-2">Detalles de la mascota</p>
+          <ul className="space-y-1.5 list-none">
+            {attributes.map((attr, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="mt-[7px] w-1 h-1 rounded-full bg-[#3484A5]/60 shrink-0" />
+                <p className="text-[13.5px] leading-relaxed text-slate-500">
+                  <span className="font-semibold text-slate-700">{attr.key}: </span>
+                  <span className="font-normal text-slate-600">{attr.value}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {contacto && (
+        <div className="mt-3 p-3 bg-[#3484A5]/5 rounded-xl border border-[#3484A5]/10">
+          <p className="text-[14.5px] leading-relaxed flex items-center gap-2">
+            <span className="font-semibold text-[#2a6a85]">Contacto: </span>
+            <span className="font-medium text-slate-700">{contacto.trim()}</span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export default function PublicPostCard({ post, onInteract }: Props) {
   const isInstitutional = post.author?.roles?.some((r: any) =>
     typeof r === 'string' ? ['ADMIN', 'COORDINATOR'].includes(r) : ['ADMIN', 'COORDINATOR'].includes(r?.name)
@@ -40,39 +176,7 @@ export default function PublicPostCard({ post, onInteract }: Props) {
 
   const photoUrl = post.photos?.[0]?.url;
 
-  const formatText = (text?: string) => {
-    if (!text) return null;
-    return text.split('\n').map((line, index) => {
-      if (!line.trim()) return <div key={index} className="h-1.5" />; // Espaciado para saltos de línea
 
-      // Limpiar markdown bold
-      const cleanLine = line.replace(/\*\*(.*?)\*\*/g, '$1');
-
-      // Detectar encabezados en mayúscula (ej. "DETALLES DE LA MASCOTA:")
-      if (cleanLine === cleanLine.toUpperCase() && cleanLine.trim().length > 3) {
-        return (
-          <span key={index} className="block font-bold text-slate-800 mt-3 mb-1 text-sm">
-            {cleanLine}
-          </span>
-        );
-      }
-
-      // Detectar formato "Etiqueta: Valor"
-      const colonIndex = cleanLine.indexOf(':');
-      if (colonIndex > 0 && colonIndex < 35) { // Si hay dos puntos y la etiqueta no es excesivamente larga
-        const label = cleanLine.substring(0, colonIndex + 1);
-        const value = cleanLine.substring(colonIndex + 1);
-        return (
-          <span key={index} className="block mb-0.5 text-sm">
-            <strong className="font-semibold text-slate-700">{label}</strong>
-            {value}
-          </span>
-        );
-      }
-
-      return <span key={index} className="block mb-0.5 text-sm">{cleanLine}</span>;
-    });
-  };
 
   const rawContent = post.content || '';
   const lines = rawContent.split('\n');
@@ -119,7 +223,7 @@ export default function PublicPostCard({ post, onInteract }: Props) {
           {post.title}
         </h3>
         <div className="text-slate-600 text-sm leading-relaxed">
-          {formatText(displayContent)}
+          <RichPostContent content={displayContent} isInstitutional={isInstitutional} />
           {isLong && (
             <button 
               onClick={onInteract}

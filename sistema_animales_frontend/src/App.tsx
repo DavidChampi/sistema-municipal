@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import RoleRedirect from './auth/RoleRedirect';
+import AutoLogout from './shared/components/AutoLogout';
 import escudoColor from './assets/ESCUDO COLOR.png';
 
 // Layouts (loaded eagerly — they wrap everything)
@@ -86,6 +87,7 @@ function App() {
 
   return (
     <AuthProvider>
+      <AutoLogout />
       <Router>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
@@ -99,7 +101,7 @@ function App() {
             </Route>
 
             {/* ═══ Admin Routes ═══ */}
-            <Route element={<ProtectedRoute allowedRoles={ADMIN_ROLES} />}>
+            <Route element={<ProtectedRoute allowedRoles={ADMIN_ROLES} redirectTo="/admin/login" />}>
               <Route element={<AdminLayout />}>
                 <Route path="/admin/dashboard" element={<Dashboard />} />
                 

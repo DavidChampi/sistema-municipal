@@ -9,6 +9,10 @@ export type PublicCampaign = {
   capacity?: number;
   participants_count?: number;
   cover_photo_url?: string;
+  banner_url?: string;
+  photo_url?: string;
+  image_url?: string;
+  photos?: { url: string }[];
   campaign_type?: { name: string };
 };
 
@@ -20,6 +24,7 @@ interface Props {
 export default function PublicCampaignCard({ campaign, onInteract }: Props) {
   const date = campaign.scheduled_at ? new Date(campaign.scheduled_at) : null;
   const isFull = campaign.capacity && campaign.participants_count && campaign.participants_count >= campaign.capacity;
+  const campaignPhoto = campaign.banner_url || campaign.cover_photo_url || campaign.photo_url || campaign.image_url || campaign.photos?.[0]?.url || '';
 
   const rawDescription = campaign.description || '';
   const isLong = rawDescription.length > 90;
@@ -31,21 +36,23 @@ export default function PublicCampaignCard({ campaign, onInteract }: Props) {
 
   return (
     <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_4px_20px_rgba(11,30,42,0.04)] overflow-hidden transition-all hover:shadow-[0_8px_30px_rgba(11,30,42,0.08)] hover:-translate-y-0.5 flex flex-col h-full">
-      {campaign.cover_photo_url ? (
-        <div className="h-28 w-full relative bg-slate-100">
-          <img src={campaign.cover_photo_url} alt={campaign.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1E2A]/90 via-[#0B1E2A]/20 to-transparent pointer-events-none" />
+      {campaignPhoto ? (
+        <div className="w-full relative bg-slate-900 group overflow-hidden">
+          <img src={campaignPhoto} alt={campaign.title} className="w-full h-auto min-h-[300px] object-cover transition-transform duration-700 group-hover:scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1E2A]/95 via-transparent to-transparent pointer-events-none" />
           {campaign.campaign_type && (
-            <span className="absolute top-2 right-2 bg-[#F0C84F]/95 backdrop-blur-sm text-[#0B1E2A] text-[10px] uppercase tracking-wider font-black px-2 py-1 rounded-full shadow-md">
+            <span className="absolute top-4 right-4 bg-[#F0C84F]/95 backdrop-blur-sm text-[#0B1E2A] text-[11px] uppercase tracking-wider font-black px-3 py-1.5 rounded-full shadow-xl">
               {campaign.campaign_type.name}
             </span>
           )}
         </div>
       ) : (
-        <div className="h-24 w-full bg-gradient-to-br from-[#0B1E2A] via-[#3484A5] to-[#2CA792] relative flex items-center justify-center">
-          <h3 className="text-white font-black text-xl opacity-20 px-4 text-center tracking-widest uppercase">{campaign.campaign_type?.name || 'Campaña'}</h3>
+        <div className="aspect-[4/5] w-full bg-gradient-to-br from-[#0B1E2A] via-[#3484A5] to-[#2CA792] relative flex flex-col items-center justify-center p-6 group overflow-hidden">
+          <div className="absolute inset-0 bg-black/10 transition-opacity duration-500 group-hover:bg-transparent" />
+          <CalendarClock size={64} className="text-white/20 mb-6 group-hover:scale-110 transition-transform duration-500" />
+          <h3 className="text-white font-black text-2xl opacity-90 px-4 text-center tracking-widest uppercase drop-shadow-lg leading-tight relative z-10">{campaign.campaign_type?.name || 'Campaña'}</h3>
           {campaign.campaign_type && (
-            <span className="absolute top-2 right-2 bg-[#F0C84F]/95 backdrop-blur-sm text-[#0B1E2A] text-[10px] uppercase tracking-wider font-black px-2 py-1 rounded-full shadow-md">
+            <span className="absolute top-4 right-4 bg-[#F0C84F]/95 backdrop-blur-sm text-[#0B1E2A] text-[11px] uppercase tracking-wider font-black px-3 py-1.5 rounded-full shadow-xl z-10">
               {campaign.campaign_type.name}
             </span>
           )}

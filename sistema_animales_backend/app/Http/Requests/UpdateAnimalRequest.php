@@ -19,6 +19,7 @@ class UpdateAnimalRequest extends FormRequest
     {
         return [
             'name'                 => 'sometimes|string|max:100',
+            'species_id'           => 'sometimes|exists:species,id',
             'breed_id'             => 'nullable|exists:breeds,id',
             'gender'               => ['sometimes', Rule::in(['M', 'F', 'UNKNOWN'])],
             'birth_date'           => 'nullable|date|before_or_equal:today',

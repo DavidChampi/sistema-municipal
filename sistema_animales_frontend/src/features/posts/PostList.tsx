@@ -50,6 +50,9 @@ import {
   Maximize,
   VenusAndMars,
   ArrowUp,
+  ExternalLink,
+  FileText,
+  Download,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -70,7 +73,7 @@ import loginBg from '../../assets/login-bg3.png';
 import mdsjBlanco from '../../assets/MDSJ BLANCO.png';
 import mdsjColor from '../../assets/MDSJ COLOR.png';
 import api from '../../api/axios';
-
+import { compressImage } from '../../shared/utils/imageCompression';
 
 type PostType = {
   id: number;
@@ -115,6 +118,7 @@ type CampaignFeed = {
   id: number;
   title: string;
   description?: string;
+  banner_url?: string;
   scheduled_at?: string;
   created_at?: string;
   location?: string;
@@ -359,20 +363,12 @@ const RichPostContent = ({ content, isInstitutional = false }: { content: string
     return <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">{renderWithLinks(content)}</p>;
   }
 
-  const getIconForKey = (key: string) => {
-    const k = key.toLowerCase();
-    if (k.includes('especie') || k.includes('raza')) return <Tag size={13} className="text-[#3484A5]" />;
-    if (k.includes('sexo')) return <VenusAndMars size={13} className="text-[#3484A5]" />;
-    if (k.includes('color')) return <Palette size={13} className="text-[#3484A5]" />;
-    if (k.includes('tamaño')) return <Maximize size={13} className="text-[#3484A5]" />;
-    if (k.includes('señas')) return <Search size={13} className="text-[#3484A5]" />;
-    return <Info size={13} className="text-[#3484A5]" />;
-  };
-
-  const renderTextBlock = (label: string, text: string) => (
+  const renderTextBlockNoIcon = (label: string, text: string) => (
     <div className="mt-3">
-      <p className="text-[14px] font-semibold text-slate-700 mb-0.5">{label}:</p>
-      <p className="text-[14px] leading-relaxed text-slate-600 font-normal whitespace-pre-wrap">{renderWithLinks(text.trim())}</p>
+      <h4 className="text-[11px] font-semibold text-[#2a6a85] uppercase tracking-widest mb-0.5">{label}</h4>
+      <p className="text-[13px] leading-snug text-slate-800 font-medium whitespace-pre-wrap">
+        {renderWithLinks(text.trim())}
+      </p>
     </div>
   );
 
@@ -380,49 +376,47 @@ const RichPostContent = ({ content, isInstitutional = false }: { content: string
   const showBanner = isAdoption && isInstitutional;
 
   return (
-    <div className="space-y-3 font-sans tracking-wide">
+    <div className="space-y-1.5 font-sans tracking-wide">
       {showBanner && (
-        <div className="mb-2 bg-gradient-to-br from-[#F0C84F]/15 via-[#F0C84F]/5 to-transparent border border-[#F0C84F]/40 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm shadow-[#F0C84F]/20">
-          <h3 className="text-[18px] sm:text-[20px] font-black text-[#C9A028] tracking-wide mb-0.5 flex items-center gap-2">
-             ¡Adóptame y cambia mi vida! <span className="text-2xl">🐾</span>
+        <div className="mb-3 pb-3 border-b border-slate-100/60 flex items-center justify-center gap-2">
+          <Heart size={16} className="text-rose-500" />
+          <h3 className="text-[14px] font-semibold text-[#2a6a85] tracking-wide">
+             ¡Adóptame y cambia mi vida!
           </h3>
-          <p className="text-[11px] font-bold text-[#C9A028]/80 uppercase tracking-widest mt-1">Busco una familia que me brinde amor</p>
         </div>
       )}
 
       {otherText.length > 0 && otherText.join('\n').trim() && (
-        <p className="text-[14.5px] leading-relaxed text-slate-600 whitespace-pre-wrap font-normal">
+        <p className="text-[13px] leading-snug text-slate-800 font-medium whitespace-pre-wrap mb-3">
           {renderWithLinks(otherText.join('\n').trim())}
         </p>
       )}
 
-      {motivo && renderTextBlock('Motivo de adopción', motivo)}
-      {description && renderTextBlock('Descripción del animal', description)}
-      {requisitos && renderTextBlock('Requisitos o condiciones', requisitos)}
-
       {attributes.length > 0 && (
-        <div className="mt-3 bg-slate-50/50 p-3 rounded-xl border border-slate-100">
-          <p className="text-[13px] font-bold text-slate-500 uppercase tracking-wider mb-2">Detalles de la mascota</p>
-          <ul className="space-y-1.5 list-none">
+        <div className="mt-1 mb-4 pb-3 border-b border-slate-100/60">
+          <ul className="flex flex-wrap gap-2 list-none">
             {attributes.map((attr, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="mt-[7px] w-1 h-1 rounded-full bg-[#3484A5]/60 shrink-0" />
-                <p className="text-[13.5px] leading-relaxed text-slate-500">
-                  <span className="font-semibold text-slate-700">{attr.key}: </span>
-                  <span className="font-normal text-slate-600">{attr.value}</span>
-                </p>
+              <li key={idx} className="px-3 py-1 bg-[#3484A5]/10 text-[#2a6a85] rounded-full text-[13px] font-semibold border border-[#3484A5]/20">
+                {attr.value}
               </li>
             ))}
           </ul>
         </div>
       )}
 
+      {motivo && renderTextBlockNoIcon('Motivo', motivo)}
+      {description && renderTextBlockNoIcon('Descripción', description)}
+      {requisitos && renderTextBlockNoIcon('Requisitos', requisitos)}
+
       {contacto && (
-        <div className="mt-3 p-3 bg-[#3484A5]/5 rounded-xl border border-[#3484A5]/10">
-          <p className="text-[14.5px] leading-relaxed flex items-center gap-2">
-            <span className="font-semibold text-[#2a6a85]">Contacto: </span>
-            <span className="font-medium text-slate-700">{contacto.trim()}</span>
-          </p>
+        <div className="mt-4 pt-3 border-t border-slate-100/60">
+          <a
+            href={`tel:${contacto.trim().replace(/\D/g, '')}`}
+            className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#3484A5] hover:bg-[#2a6a85] text-white rounded-full text-[15px] font-bold transition-colors shadow-sm"
+          >
+            <Phone size={18} />
+            Contactar: {contacto.trim()}
+          </a>
         </div>
       )}
     </div>
@@ -452,6 +446,7 @@ function getAnimalPhoto(animal: Animal) {
 
 function getCampaignPhoto(campaign: CampaignFeed) {
   return (
+    campaign.banner_url ||
     campaign.cover_photo_url ||
     campaign.photo_url ||
     campaign.image_url ||
@@ -813,7 +808,17 @@ export default function PostList() {
           new Date(a.created_at).getTime()
       );
 
-      setFeed(unified);
+      setFeed((prev) => {
+        if (page === 1) return unified;
+        // Avoid duplicates if appending
+        const existingIds = new Set(prev.map(p => `${p.kind}-${p.data.id}`));
+        const newItems = unified.filter(item => !existingIds.has(`${item.kind}-${item.data.id}`));
+        return [...prev, ...newItems].sort(
+          (a, b) =>
+            new Date(b.created_at).getTime() -
+            new Date(a.created_at).getTime()
+        );
+      });
     } catch (err) {
       console.error('Error general del feed:', err);
     } finally {
@@ -876,7 +881,7 @@ export default function PostList() {
     if (pendingFeed) {
       setFeed(pendingFeed);
       setPendingFeed(null);
-      setVisibleCount(3);
+      setVisibleCount(4);
       setPage(1);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -906,11 +911,11 @@ export default function PostList() {
     [feed]
   );
 
-  const [visibleCount, setVisibleCount] = useState(3);
+  const [visibleCount, setVisibleCount] = useState(4);
   const observer = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
-    setVisibleCount(3);
+    setVisibleCount(4);
   }, [activeFilter, searchTerm]);
 
   const filteredFeed = useMemo(() => {
@@ -974,13 +979,17 @@ export default function PostList() {
     if (observer.current) observer.current.disconnect();
     
     observer.current = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && visibleCount < filteredFeed.length) {
-        setVisibleCount((prev) => prev + 3);
+      if (entries[0].isIntersecting) {
+        if (visibleCount < filteredFeed.length) {
+          setVisibleCount((prev) => prev + 3);
+        } else if (page < pagination.last_page && !loading) {
+          setPage((prev) => prev + 1);
+        }
       }
     }, { threshold: 0.1 });
 
     if (node) observer.current.observe(node);
-  }, [filteredFeed.length, visibleCount]);
+  }, [filteredFeed.length, visibleCount, page, pagination.last_page, loading]);
 
   const processImageFile = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -1070,8 +1079,9 @@ export default function PostList() {
   );
 
   const uploadFile = async (file: File) => {
+    const compressedFile = await compressImage(file, 1024, 0.8);
     const data = new FormData();
-    data.append('file', file);
+    data.append('file', compressedFile);
 
     const response = await api.post<{
       url: string;
@@ -1453,72 +1463,26 @@ export default function PostList() {
             .includes('adopci')
         ) || (typesRes.data as PostType[])[0];
 
-      const sizeMap: Record<string, string> = {
-        SMALL: 'Pequeño',
-        MEDIUM: 'Mediano',
-        LARGE: 'Grande',
-        GIANT: 'Gigante'
-      };
-
-      const animalDetailsArr = [];
-      if (selectedAnimal.species?.name) animalDetailsArr.push(`Especie: ${selectedAnimal.species.name}`);
-      if (selectedAnimal.breed?.name) animalDetailsArr.push(`Raza: ${selectedAnimal.breed.name}`);
-      if (selectedAnimal.gender) {
-        const genderStr = selectedAnimal.gender === 'M' ? 'Macho' : selectedAnimal.gender === 'F' ? 'Hembra' : 'Otro';
-        animalDetailsArr.push(`Sexo: ${genderStr}`);
-      }
-      if (selectedAnimal.color) animalDetailsArr.push(`Color: ${selectedAnimal.color}`);
-      if (selectedAnimal.size) animalDetailsArr.push(`Tamaño: ${sizeMap[selectedAnimal.size] || selectedAnimal.size}`);
-      if (selectedAnimal.distinctive_features && selectedAnimal.distinctive_features.trim() !== '') {
-        animalDetailsArr.push(`Señas particulares: ${selectedAnimal.distinctive_features}`);
-      }
-
-      const animalDetails = animalDetailsArr.join('\n');
-
-      const contentLines = [];
-      if (citizenForm.reason) contentLines.push(`**Motivo de Adopción:** ${citizenForm.reason}`);
-      if (citizenForm.description) contentLines.push(`**Descripción del Animal:** ${citizenForm.description}`);
-      if (citizenForm.requirements) contentLines.push(`**Requisitos o Condiciones:** ${citizenForm.requirements}`);
-      contentLines.push('');
-      contentLines.push('**DETALLES DE LA MASCOTA:**');
-      contentLines.push(animalDetails);
-      if (citizenForm.contact) {
-        contentLines.push('');
-        contentLines.push(`**Datos de Contacto:** ${citizenForm.contact}`);
-      }
-
-      await postService.create({
-        post_type_id: type.id,
-        title: `En Adopción: ${selectedAnimal.name}`,
-        content: contentLines.join('\n'),
-        animal_id: selectedAnimal.id,
-        photos: citizenForm.selected_photos.length > 0 
-          ? citizenForm.selected_photos 
-          : getAnimalPhoto(selectedAnimal)
-            ? [getAnimalPhoto(selectedAnimal)]
-            : [],
-        allow_comments: true,
-      });
-
       try {
         await adoptionService.create({
           animal_id: selectedAnimal.id,
-          reason: 'Publicado desde el portal ciudadano',
-          description: citizenForm.content,
+          reason: citizenForm.reason,
+          description: citizenForm.description,
+          requirements: citizenForm.requirements,
           contact: citizenForm.contact,
-          photo_url: getAnimalPhoto(selectedAnimal),
+          photo_url: citizenForm.selected_photos.length > 0 
+            ? citizenForm.selected_photos[0] 
+            : getAnimalPhoto(selectedAnimal)
+              ? getAnimalPhoto(selectedAnimal)
+              : undefined,
         });
       } catch (adoptionError) {
         console.error(
           'Error creando registro de adopcion:',
           adoptionError
         );
+        throw adoptionError;
       }
-
-      await animalService.updateStatus(
-        selectedAnimal.id,
-        'FOR_ADOPTION'
-      );
 
       setShowCitizenAdoptionModal(false);
       setCitizenForm(emptyCitizenForm);
@@ -1539,8 +1503,32 @@ export default function PostList() {
   ) => {
     e.preventDefault();
     setSaving(true);
+    setStrayFormMessage('');
 
     try {
+      const uploadedUrls: string[] = [];
+      if (strayImageFiles.length > 0) {
+        for (const file of strayImageFiles) {
+          const compressedFile = await compressImage(file, 1024, 0.8);
+          const data = new FormData();
+          data.append('file', compressedFile);
+          data.append('context', 'animal_report');
+          
+          const selectedSpecies = species.find(s => s.id.toString() === citizenStrayForm.species_id?.toString());
+          const sNameLower = selectedSpecies?.name?.toLowerCase() || '';
+          if (sNameLower.includes('canino') || sNameLower.includes('perro')) {
+            data.append('expected_species', 'dog');
+          } else if (sNameLower.includes('felino') || sNameLower.includes('gato')) {
+            data.append('expected_species', 'cat');
+          }
+
+          const uploadRes = await api.post<{ url: string }>('/upload', data, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+          uploadedUrls.push(uploadRes.data.url);
+        }
+      }
+
       const res = await strayAnimalService.create({
         ...citizenStrayForm,
         estimated_age: '',
@@ -1553,27 +1541,23 @@ export default function PostList() {
         res.data as WrappedResponse<StrayFeed>
       );
 
-      const uploadedUrls: string[] = [];
-      if (strayImageFiles.length > 0) {
-        for (const file of strayImageFiles) {
-          uploadedUrls.push(await uploadFile(file));
-        }
-
-        if (createdStray.id && uploadedUrls.length > 0) {
-          await strayAnimalService.addPhotos(
-            createdStray.id,
-            uploadedUrls
-          );
-        }
+      if (createdStray.id && uploadedUrls.length > 0) {
+        await strayAnimalService.addPhotos(
+          createdStray.id,
+          uploadedUrls
+        );
       }
 
       setCitizenStrayForm(emptyStrayForm);
       setStrayImageFiles([]);
+      fetchPosts();
       setStrayFormMessage(
         'Informe enviado correctamente. Puedes registrar otro reporte.'
       );
-    } catch {
+    } catch (err) {
+      const apiError = err as ApiError;
       setStrayFormMessage(
+        apiError.response?.data?.message ||
         'Error al reportar animal callejero.'
       );
     } finally {
@@ -1791,36 +1775,8 @@ export default function PostList() {
                         : 'border border-slate-200 shadow-sm transition-shadow duration-300 hover:shadow-md'
                     }`}
                   >
-                    {/* Top Banner Image (if exists) */}
-                    {campaignPhoto && (
-                      <div className="relative h-48 sm:h-56 w-full">
-                        <img
-                          src={campaignPhoto}
-                          alt={campaign.title}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute top-4 left-4 flex gap-2">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-black text-[#3484A5] shadow-sm">
-                            <Sparkles size={14} />
-                            Campaña Oficial
-                          </span>
-                          {campaign.status === 'CANCELLED' && (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 backdrop-blur-sm text-xs font-black shadow-sm">
-                              Cancelada
-                            </span>
-                          )}
-                          {campaign.status === 'FINISHED' && (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 backdrop-blur-sm text-xs font-black shadow-sm">
-                              Finalizada
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Solid Header Block (if no image, we still want the badge) */}
-                    {!campaignPhoto && (
-                      <div className="bg-[#3484A5] px-5 py-4 flex items-center justify-between">
+                    {/* Solid Header Block (Badge always shown) */}
+                    <div className="bg-[#3484A5] px-5 py-4 flex items-center justify-between">
                         <div className="flex gap-2">
                           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-xs font-black">
                             <Sparkles size={14} />
@@ -1839,113 +1795,167 @@ export default function PostList() {
                         </div>
                         <CalendarHeart className="text-white/50" size={24} />
                       </div>
-                    )}
 
                     <div className="p-5 flex-1 flex flex-col">
-                      <div className="mb-4 flex items-center justify-between">
-                        <div className="flex flex-col items-start min-w-0">
-                          <img src={mdsjColor} alt="MDSJ" className="h-14 sm:h-16 object-contain drop-shadow-sm mb-1" />
-                          <p className="text-[11px] font-bold text-[#3484A5] uppercase tracking-widest ml-1">
-                            Campaña Institucional
-                          </p>
-                        </div>
+                      <div className="mb-4 flex flex-col items-center justify-center w-full">
+                        <img src={mdsjColor} alt="MDSJ" className="h-14 sm:h-16 object-contain drop-shadow-sm mb-1" />
+                        <p className="text-[11px] font-bold text-[#3484A5] uppercase tracking-widest text-center">
+                          Campaña Institucional
+                        </p>
                       </div>
-                      <h3 className="text-xl sm:text-2xl font-black text-slate-800 mb-4 leading-tight">
+                      <h3 className="text-xl sm:text-2xl font-black text-slate-800 mb-5 leading-tight text-center">
                         {campaign.title}
                       </h3>
+                      <details className="group mb-5">
+                        <summary className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none outline-none select-none cursor-default [&::-webkit-details-marker]:hidden w-full">
+                          {campaign.location && (
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(campaign.location + ", San Jerónimo, Cusco")}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                              }}
+                              className="flex items-center gap-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 hover:border-emerald-300 px-3 py-2 rounded-2xl w-full h-[52px] transition-all group/link shadow-sm hover:shadow cursor-pointer relative overflow-hidden"
+                              title="Abrir en Google Maps"
+                            >
+                              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/50 to-transparent -translate-x-full group-hover/link:translate-x-full duration-1000 transition-transform"></div>
+                              
+                              <div className="bg-emerald-200/80 text-emerald-700 p-1.5 rounded-lg group-hover/link:bg-emerald-300 group-hover/link:text-emerald-800 transition-colors z-10 shrink-0">
+                                <MapPin size={18} className="group-hover/link:-translate-y-0.5 transition-transform duration-300" />
+                              </div>
+                              <div className="flex flex-col text-left z-10 min-w-0 overflow-hidden flex-1">
+                                <span className="text-[9px] text-emerald-600 uppercase tracking-widest font-black leading-none mb-0.5">Abrir en Google Maps</span>
+                                <span className="text-xs sm:text-sm font-bold text-emerald-800 group-hover/link:underline decoration-emerald-500/40 underline-offset-2 leading-tight truncate">
+                                  {campaign.location}
+                                </span>
+                              </div>
+                              <ExternalLink size={14} className="ml-1 text-emerald-500 group-hover/link:text-emerald-600 z-10 transition-colors shrink-0" />
+                            </a>
+                          )}
 
-                      {/* Solid Data Grid */}
-                      <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-5">
-                        <div className="flex flex-col p-3 rounded-2xl bg-blue-50/50 border border-blue-100">
-                          <div className="flex items-center gap-2 text-blue-600 mb-1.5">
-                            <CalendarClock size={16} />
-                            <span className="text-[10px] font-bold uppercase tracking-wider">Fecha</span>
+                          <div className="flex items-center justify-between gap-2 px-4 py-2 rounded-2xl bg-[#3484A5]/5 hover:bg-[#3484A5]/10 border border-[#3484A5]/20 text-sm font-bold text-[#3484A5] transition-all cursor-pointer shadow-sm hover:shadow w-full group-open:bg-[#3484A5]/10 h-[52px]">
+                            <div className="flex items-center gap-2 overflow-hidden">
+                              <Info size={18} className="shrink-0" />
+                              <span className="truncate">Más info y requisitos</span>
+                            </div>
+                            <ChevronRight size={18} className="group-open:rotate-90 transition-transform duration-200 shrink-0" />
                           </div>
-                          <p className="text-sm font-semibold text-slate-700 leading-tight">
-                            {(campaign.scheduled_at || campaign.created_at) && !isNaN(new Date(campaign.scheduled_at || campaign.created_at || '').getTime())
-                              ? new Date(campaign.scheduled_at || campaign.created_at || '').toLocaleString('es-PE', {
-                                  dateStyle: 'short',
-                                  timeStyle: 'short',
-                                })
-                              : 'Por definir'}
-                          </p>
+                        </summary>
+
+                        <div className="mt-4 p-5 bg-slate-50/80 border border-slate-200/60 rounded-3xl shadow-inner text-left cursor-text space-y-5">
+                          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                            <div className="flex flex-col p-3 rounded-2xl bg-blue-50/50 border border-blue-100">
+                              <div className="flex items-center gap-2 text-blue-600 mb-1.5">
+                                <CalendarClock size={16} />
+                                <span className="text-[10px] font-bold uppercase tracking-wider">Fecha</span>
+                              </div>
+                              <p className="text-sm font-semibold text-slate-700 leading-tight">
+                                {(campaign.scheduled_at || campaign.created_at) && !isNaN(new Date(campaign.scheduled_at || campaign.created_at || '').getTime())
+                                  ? new Date(campaign.scheduled_at || campaign.created_at || '').toLocaleString('es-PE', {
+                                      dateStyle: 'short',
+                                      timeStyle: 'short',
+                                    })
+                                  : 'Por definir'}
+                              </p>
+                            </div>
+
+                            {!!campaign.capacity && (
+                              <div className="flex flex-col p-3 rounded-2xl bg-orange-50/50 border border-orange-100">
+                                <div className="flex items-center gap-2 text-orange-600 mb-1.5">
+                                  <Users size={16} />
+                                  <span className="text-[10px] font-bold uppercase tracking-wider">Capacidad</span>
+                                </div>
+                                <p className="text-sm font-semibold text-slate-700 leading-tight">
+                                  {campaign.capacity} cupos
+                                </p>
+                              </div>
+                            )}
+
+                            {campaign.target_audience && (
+                              <div className="flex flex-col p-3 rounded-2xl bg-purple-50/50 border border-purple-100">
+                                <div className="flex items-center gap-2 text-purple-600 mb-1.5">
+                                  <HeartHandshake size={16} />
+                                  <span className="text-[10px] font-bold uppercase tracking-wider">Público</span>
+                                </div>
+                                <p className="text-sm font-semibold text-slate-700 leading-tight">
+                                  {campaign.target_audience}
+                                </p>
+                              </div>
+                            )}
+
+                            {campaign.vaccine_catalog && (
+                              <div className="col-span-2 flex flex-col p-3 rounded-2xl bg-[#3484A5]/10 border border-[#3484A5]/20">
+                                <div className="flex items-center gap-2 text-[#3484A5] mb-1.5">
+                                  <Syringe size={16} />
+                                  <span className="text-[10px] font-bold uppercase tracking-wider">Vacuna a aplicar</span>
+                                </div>
+                                <p className="text-sm font-semibold text-slate-800 leading-tight">
+                                  {campaign.vaccine_catalog.name}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+
+                          {campaign.description && (
+                            <div className="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm">
+                              <h4 className="font-black text-slate-400 uppercase tracking-wider text-[10px] mb-2 flex items-center gap-1.5">
+                                <FileText size={12} className="text-slate-400" /> DESCRIPCIÓN EXTENSA
+                              </h4>
+                              <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{renderWithLinks(campaign.description)}</p>
+                            </div>
+                          )}
+                          {campaign.requirements && (
+                            <div className="p-4 rounded-2xl bg-amber-50/30 border border-amber-100 shadow-sm">
+                              <h4 className="font-black text-amber-500 uppercase tracking-wider text-[10px] mb-2 flex items-center gap-1.5">
+                                <ListChecks size={12} className="text-amber-500" /> REQUISITOS PARA ASISTIR
+                              </h4>
+                              <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{renderWithLinks(campaign.requirements)}</p>
+                            </div>
+                          )}
                         </div>
+                      </details>
 
-                        {campaign.location && (
-                          <div className="flex flex-col p-3 rounded-2xl bg-emerald-50/50 border border-emerald-100">
-                            <div className="flex items-center gap-2 text-emerald-600 mb-1.5">
-                              <MapPin size={16} />
-                              <span className="text-[10px] font-bold uppercase tracking-wider">Ubicación</span>
-                            </div>
-                            <p className="text-sm font-semibold text-slate-700 leading-tight">
-                              {campaign.location}
-                            </p>
+                      {campaignPhoto && (
+                        <div className="mt-5 relative rounded-2xl overflow-hidden border border-slate-200 group/photo bg-slate-50">
+                          <img
+                            src={campaignPhoto}
+                            alt={campaign.title}
+                            className="w-full h-auto object-contain"
+                          />
+                          
+                          <div className="absolute bottom-3 right-3 flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover/photo:opacity-100 transition-all sm:translate-y-2 sm:group-hover/photo:translate-y-0">
+                            <a
+                              href={campaignPhoto}
+                              download={`flyer-campana.jpg`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={async (e) => {
+                                e.preventDefault();
+                                try {
+                                  const response = await fetch(campaignPhoto);
+                                  const blob = await response.blob();
+                                  const blobUrl = window.URL.createObjectURL(blob);
+                                  const link = document.createElement('a');
+                                  link.href = blobUrl;
+                                  link.download = `flyer-campana-${campaign.id}.jpg`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  window.URL.revokeObjectURL(blobUrl);
+                                } catch (error) {
+                                  window.open(campaignPhoto, '_blank');
+                                }
+                              }}
+                              className="flex items-center gap-2 bg-white/90 backdrop-blur-md text-slate-700 hover:text-[#3484A5] px-4 py-2 sm:p-2.5 sm:px-2.5 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.15)] border border-white/50 hover:scale-105 transition-transform"
+                              title="Descargar Flyer"
+                            >
+                              <Download size={20} strokeWidth={2.5} />
+                              <span className="text-sm font-bold sm:hidden">Descargar</span>
+                            </a>
                           </div>
-                        )}
-
-                        {!!campaign.capacity && (
-                          <div className="flex flex-col p-3 rounded-2xl bg-orange-50/50 border border-orange-100">
-                            <div className="flex items-center gap-2 text-orange-600 mb-1.5">
-                              <Users size={16} />
-                              <span className="text-[10px] font-bold uppercase tracking-wider">Capacidad</span>
-                            </div>
-                            <p className="text-sm font-semibold text-slate-700 leading-tight">
-                              {campaign.capacity} cupos
-                            </p>
-                          </div>
-                        )}
-
-                        {campaign.target_audience && (
-                          <div className="flex flex-col p-3 rounded-2xl bg-purple-50/50 border border-purple-100">
-                            <div className="flex items-center gap-2 text-purple-600 mb-1.5">
-                              <HeartHandshake size={16} />
-                              <span className="text-[10px] font-bold uppercase tracking-wider">Público</span>
-                            </div>
-                            <p className="text-sm font-semibold text-slate-700 leading-tight">
-                              {campaign.target_audience}
-                            </p>
-                          </div>
-                        )}
-
-                        {campaign.vaccine_catalog && (
-                          <div className="col-span-2 flex flex-col p-3 rounded-2xl bg-[#3484A5]/10 border border-[#3484A5]/20">
-                            <div className="flex items-center gap-2 text-[#3484A5] mb-1.5">
-                              <Syringe size={16} />
-                              <span className="text-[10px] font-bold uppercase tracking-wider">Vacuna a aplicar</span>
-                            </div>
-                            <p className="text-sm font-semibold text-slate-800 leading-tight">
-                              {campaign.vaccine_catalog.name}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Info Blocks */}
-                      <div className="space-y-3 mt-auto">
-                        {campaign.description && (
-                          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                              <Info size={14} />
-                              Descripción
-                            </p>
-                            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                              {renderWithLinks(campaign.description)}
-                            </p>
-                          </div>
-                        )}
-
-                        {campaign.requirements && (
-                          <div className="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-100/50">
-                            <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                              <ListChecks size={14} />
-                              Requisitos
-                            </p>
-                            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                              {renderWithLinks(campaign.requirements)}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3 mt-auto">
@@ -2204,7 +2214,7 @@ export default function PostList() {
 
                       <div className="mb-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap font-medium">
                         {post.title && (
-                          <h3 className="text-[17px] font-black text-slate-800 mb-2 leading-tight">
+                          <h3 className="text-[17px] font-black text-[#2a6a85] mb-2 leading-tight uppercase tracking-wide">
                             {post.title}
                           </h3>
                         )}
@@ -2445,25 +2455,12 @@ export default function PostList() {
               </div>
             )}
             
-            {visibleCount >= filteredFeed.length && filteredFeed.length > 0 && (
+            {visibleCount >= filteredFeed.length && filteredFeed.length > 0 && page >= pagination.last_page && (
               <div className="py-8 flex justify-center items-center">
                 <span className="text-xs font-bold text-slate-400 bg-slate-100 px-4 py-2 rounded-full">Has llegado al final del muro</span>
               </div>
             )}
 
-            {pagination.last_page > 1 && (
-              <button
-                className="mx-auto inline-flex items-center justify-center px-5 py-3 rounded-2xl bg-white/80 border border-white/60 text-slate-700 font-bold shadow-lg hover:bg-white transition"
-                disabled={page >= pagination.last_page}
-                onClick={() =>
-                  setPage((current) => current + 1)
-                }
-              >
-                {page >= pagination.last_page
-                  ? 'No hay mas publicaciones'
-                  : 'Cargar mas'}
-              </button>
-            )}
           </motion.div>
         )}
 
@@ -2968,6 +2965,41 @@ function CitizenModals({
   myAnimalsError: string;
 }) {
   const [selectedAnimalDetails, setSelectedAnimalDetails] = useState<Animal | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Tu navegador no soporta geolocalización.");
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          if (response.ok) {
+            const data = await response.json();
+            setCitizenStrayForm(prev => ({
+              ...prev,
+              location: data.display_name || `Lat: ${latitude}, Lng: ${longitude}`
+            }));
+          } else {
+            setCitizenStrayForm(prev => ({ ...prev, location: `Lat: ${latitude}, Lng: ${longitude}` }));
+          }
+        } catch (err) {
+          setCitizenStrayForm(prev => ({ ...prev, location: `Lat: ${latitude}, Lng: ${longitude}` }));
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (error) => {
+        alert("No se pudo obtener tu ubicación. Por favor revisa los permisos de GPS.");
+        setIsLocating(false);
+      }
+    );
+  };
 
   useEffect(() => {
     if (citizenForm.animal_id) {
@@ -3301,114 +3333,121 @@ function CitizenModals({
           setStrayFormMessage('');
         }}
         title="Reportar Animal Callejero"
-        size="sm"
+        size="lg"
       >
-        <form
-          onSubmit={onStraySubmit}
-          className="space-y-4 py-2"
-        >
+        <form onSubmit={onStraySubmit} className="space-y-5 py-2">
           {strayFormMessage && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
-              {strayFormMessage}
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-700 flex items-center gap-2">
+              <AlertTriangle size={18} /> {strayFormMessage}
             </div>
           )}
 
-          <div className="bg-rose-50 p-4 rounded-2xl text-[13px] leading-relaxed text-rose-800 border border-rose-200 font-medium">
-            <strong className="text-rose-900 block mb-1 text-sm">Aviso Legal Importante:</strong>
-            El reporte de animales callejeros es una herramienta oficial. El uso indebido, la publicación de contenido inapropiado, difamatorio o información falsa resultará en la <strong>suspensión permanente</strong> de su cuenta y se reportará a las autoridades municipales correspondientes para acciones legales.
+          <div className="bg-amber-50 p-4 rounded-xl text-sm leading-relaxed text-amber-900 border border-amber-200">
+            <strong className="block mb-1 font-bold text-amber-950 flex items-center gap-1">
+              <AlertTriangle size={16} /> Aviso Importante
+            </strong>
+            El reporte de animales callejeros es una herramienta oficial. El uso indebido o información falsa resultará en la <strong>suspensión</strong> de tu cuenta.
           </div>
-          <div className="border-2 border-dashed border-slate-200 bg-slate-50 rounded-2xl p-4 relative flex items-center gap-3">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Left Column: Photos */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">Evidencia Fotográfica</label>
+              <div className="border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl p-6 relative flex flex-col items-center justify-center gap-2 h-full min-h-[140px] hover:bg-slate-100 transition-colors group cursor-pointer">
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                  onChange={(e) => {
+                    if (e.target.files) setStrayImageFiles(Array.from(e.target.files));
+                  }}
+                />
+                <Camera size={32} className="text-slate-400 group-hover:text-orange-500 transition-colors" />
+                <p className="text-sm font-bold text-slate-600 text-center">
+                  {strayImageFiles.length > 0
+                    ? <span className="text-orange-600">{strayImageFiles.length} foto(s) seleccionada(s)</span>
+                    : 'Toca para adjuntar fotos'}
+                </p>
+                <p className="text-xs text-slate-400 text-center">Recomendamos al menos una foto clara</p>
+              </div>
+            </div>
+
+            {/* Right Column: Details */}
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5"><PawPrint size={14}/> Especie</label>
+                <select
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all"
+                  required
+                  value={citizenStrayForm.species_id}
+                  onChange={(e) => setCitizenStrayForm(cur => ({ ...cur, species_id: e.target.value }))}
+                >
+                  <option value="">Seleccionar especie...</option>
+                  {species.map(item => (
+                    <option key={item.id} value={item.id}>{item.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5"><AlertTriangle size={14}/> Nivel de Riesgo</label>
+                <select
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all"
+                  required
+                  value={citizenStrayForm.risk_level}
+                  onChange={(e) => setCitizenStrayForm(cur => ({ ...cur, risk_level: e.target.value }))}
+                >
+                  <option value="">Evalúa el comportamiento...</option>
+                  <option value="BAJO">🟢 BAJO: Asustado, amigable o inofensivo</option>
+                  <option value="MEDIO">🟠 MEDIO: A la defensiva, gruñe o ladra</option>
+                  <option value="ALTO">🔴 ALTO: Muy agresivo o intentó atacar</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <MapPin size={14}/> Ubicación del avistamiento
+              </label>
+              <button 
+                type="button" 
+                onClick={handleGetLocation}
+                disabled={isLocating}
+                className="text-[11px] font-bold text-white bg-orange-500 hover:bg-orange-600 px-3 py-1 rounded-full flex items-center gap-1 transition-colors disabled:opacity-50 shadow-sm"
+              >
+                {isLocating ? <><span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin"/> Buscando...</> : <><MapPin size={12}/> Usar mi ubicación</>}
+              </button>
+            </div>
             <input
-              type="file"
-              multiple
-              accept="image/*"
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              onChange={(e) => {
-                if (e.target.files) {
-                  setStrayImageFiles(
-                    Array.from(e.target.files)
-                  );
-                }
-              }}
+              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all placeholder:text-slate-400"
+              placeholder="Ej: Esquina de Av. Principal con Las Lomas"
+              required
+              value={citizenStrayForm.location}
+              onChange={(e) => setCitizenStrayForm(cur => ({ ...cur, location: e.target.value }))}
             />
-            <Camera
-              size={20}
-              className="text-orange-600"
-            />
-            <p className="text-sm font-bold text-orange-800">
-              {strayImageFiles.length > 0
-                ? `${strayImageFiles.length} foto(s) seleccionada(s)`
-                : 'Adjuntar fotos del animal'}
-            </p>
           </div>
-          <select
-            className={fieldClass}
-            required
-            value={citizenStrayForm.species_id}
-            onChange={(e) =>
-              setCitizenStrayForm((current) => ({
-                ...current,
-                species_id: e.target.value,
-              }))
-            }
-          >
-            <option value="">
-              Seleccionar especie...
-            </option>
-            {species.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <input
-            className={fieldClass}
-            placeholder="Ubicacion del avistamiento"
-            required
-            value={citizenStrayForm.location}
-            onChange={(e) =>
-              setCitizenStrayForm((current) => ({
-                ...current,
-                location: e.target.value,
-              }))
-            }
-          />
-          <select
-            className={fieldClass}
-            required
-            value={citizenStrayForm.risk_level}
-            onChange={(e) =>
-              setCitizenStrayForm((current) => ({
-                ...current,
-                risk_level: e.target.value,
-              }))
-            }
-          >
-            <option value="">Seleccionar riesgo...</option>
-            <option value="BAJO">Bajo</option>
-            <option value="MEDIO">Medio</option>
-            <option value="ALTO">Alto</option>
-          </select>
-          <textarea
-            className={fieldClass}
-            rows={3}
-            placeholder="Detalles sobre el animal"
-            value={citizenStrayForm.description}
-            onChange={(e) =>
-              setCitizenStrayForm((current) => ({
-                ...current,
-                description: e.target.value,
-              }))
-            }
-          />
-          <ModalFooter
-            onCancel={() => {
-              setShowStray(false);
-              setStrayFormMessage('');
-            }}
-            saving={saving}
-            label="Publicar Alerta"
-          />
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5"><FileText size={14}/> Detalles adicionales</label>
+            <textarea
+              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all placeholder:text-slate-400 resize-none"
+              rows={3}
+              placeholder="¿De qué color es? ¿Tiene collar? ¿Está herido? Cualquier detalle ayuda."
+              value={citizenStrayForm.description}
+              onChange={(e) => setCitizenStrayForm(cur => ({ ...cur, description: e.target.value }))}
+            />
+          </div>
+
+          <div className="pt-2">
+            <ModalFooter
+              onCancel={() => { setShowStray(false); setStrayFormMessage(''); }}
+              saving={saving}
+              label="Publicar Alerta"
+            />
+          </div>
         </form>
       </Modal>
     </>
