@@ -69,7 +69,7 @@ class UploadController extends Controller
                 $image->cover(200, 200);
                 $encoded = $image->encodeUsingFileExtension('jpg', 70);
                 \Illuminate\Support\Facades\Storage::disk('local')->put('uploads/thumbnails/' . basename($path), $encoded->toString());
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Error generating thumbnail: ' . $e->getMessage());
             }
 
