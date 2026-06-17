@@ -588,6 +588,16 @@ export default function Register() {
         <div className="absolute bottom-10 left-10 w-64 h-64 bg-[#2CA792]/18 rounded-full blur-[100px]" />
         <div className="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-[#3484A5]/35 to-transparent" />
 
+        <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 px-3 py-2 sm:px-4 sm:py-2 rounded-xl backdrop-blur-md border border-white/10"
+          >
+            <ArrowLeft size={16} />
+            Volver al Muro
+          </Link>
+        </div>
+
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

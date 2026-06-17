@@ -5,6 +5,7 @@ import api from '../../api/axios';
 import type { User } from '../../types/auth';
 
 import {
+  ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
@@ -315,6 +316,15 @@ export default function Login() {
 
         {/* Compact Form Container */}
         <div className="flex-1 flex flex-col justify-center items-center relative z-10 px-4 sm:px-6">
+          <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
+            <Link
+              to="/"
+              className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 px-3 py-2 sm:px-4 sm:py-2 rounded-xl backdrop-blur-md border border-white/10"
+            >
+              <ArrowLeft size={16} />
+              Volver al Muro
+            </Link>
+          </div>
           <motion.div
             {...fadeUp}
             transition={{ duration: 0.3, delay: 0.04 }}
