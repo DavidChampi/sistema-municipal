@@ -123,6 +123,7 @@ type CampaignFeed = {
   scheduled_at?: string;
   created_at?: string;
   location?: string;
+  google_maps_url?: string;
   capacity?: number;
   participants_count?: number;
   cover_photo_url?: string;

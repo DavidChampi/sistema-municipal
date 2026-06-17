@@ -2,6 +2,7 @@ import type { CampaignStatus, CampaignType } from '../../shared/types/common';
 
 export interface Campaign {
   id: number;
+  uuid?: string;
   title: string;
   campaign_type_id: number;
   description?: string;
@@ -29,6 +30,7 @@ export interface Campaign {
 }
 
 export interface CampaignFormData {
+  uuid?: string;
   title: string;
   campaign_type_id: number | string;
   description?: string;

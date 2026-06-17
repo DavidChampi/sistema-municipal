@@ -25,7 +25,7 @@ export interface FlyerData {
   note_position?: 'left' | 'center' | 'right';
   services_position?: 'left' | 'center' | 'right';
   services?: string[];
-  flyer_layout?: Record<string, { x: number; y: number; scale?: number; width?: number }>;
+  flyer_layout?: Record<string, any>;
 }
 
 interface CampaignFlyerPreviewProps {

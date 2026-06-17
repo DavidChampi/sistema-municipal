@@ -41,6 +41,7 @@ type AnimalResult = {
 
 type Participant = {
   id: number;
+  user_id?: number;
   animal_id?: number;
   attended?: boolean;
   animal?: {
