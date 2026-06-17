@@ -1794,10 +1794,8 @@ export default function PostList() {
                   <motion.div
                     
                     key={`campaign-${campaign.id}`}
-                    className={`bg-white rounded-3xl overflow-hidden flex flex-col ${
-                      isActiveForCitizen
-                        ? 'campaign-active-glow'
-                        : 'border border-slate-200 shadow-sm transition-shadow duration-300 hover:shadow-md'
+                    className={`bg-white rounded-3xl overflow-hidden flex flex-col border border-slate-200 shadow-sm transition-shadow duration-300 hover:shadow-md ${
+                      isActiveForCitizen ? 'ring-2 ring-[#3484A5]/30' : ''
                     }`}
                   >
                     {/* Solid Header Block (Badge always shown) */}
@@ -3546,9 +3544,9 @@ function FeedFilterButton({
         active
           ? 'bg-[#3484A5] border-[#3484A5] text-white shadow-md shadow-[#3484A5]/20'
           : 'bg-white border-slate-200 text-slate-600 hover:border-[#3484A5]/30 hover:bg-[#3484A5]/5 hover:text-[#3484A5]'
-      } ${isAnimated && !active ? 'animate-attention' : ''}`}
+      } ${isAnimated && !active ? 'border-[#F0C84F] bg-[#FFF7DD] text-[#B45309]' : ''}`}
     >
-      <Icon size={16} className={`${active ? 'text-white' : 'text-[#2CA792] group-hover:text-[#3484A5] transition-colors'} ${isAnimated && !active ? 'animate-bell-ring text-[#B45309]' : ''}`} />
+      <Icon size={16} className={`${active ? 'text-white' : 'text-[#2CA792] group-hover:text-[#3484A5] transition-colors'} ${isAnimated && !active ? 'text-[#B45309]' : ''}`} />
       {label}
       <span
         className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors ${

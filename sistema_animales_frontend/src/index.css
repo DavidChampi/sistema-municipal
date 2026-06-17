@@ -1241,20 +1241,7 @@ img {
   }
 }
 
-@keyframes campaign-glow {
-  0%, 100% {
-    border-color: rgba(52, 132, 165, 0.3);
-  }
-  50% {
-    border-color: rgba(52, 132, 165, 0.8);
-    background-color: rgba(52, 132, 165, 0.02);
-  }
-}
 
-.campaign-active-glow {
-  animation: campaign-glow 2.5s infinite ease-in-out;
-  border-width: 2px;
-}
 
 @keyframes vibrate {
   0% { transform: translate(0); }
@@ -1294,26 +1281,7 @@ img {
   60% { transform: rotate(-4deg); }
   70% { transform: rotate(0); }
   100% { transform: rotate(0); }
-}
 
-.animate-bell-ring {
-  animation: bell-ring 2s infinite;
-}
-
-@keyframes attention-seeker {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
-}
-
-.animate-attention {
-  animation: attention-seeker 2s infinite;
-  background: linear-gradient(135deg, #FFF7DD, #F7DB7C);
-  border: 2px solid #F0C84F;
-  color: #B45309 !important;
-}
-
-@keyframes bell-ring {
-  0% { transform: rotate(0); }
   10% { transform: rotate(15deg); }
   20% { transform: rotate(-10deg); }
   30% { transform: rotate(5deg); }
