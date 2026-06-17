@@ -1243,12 +1243,11 @@ img {
 
 @keyframes campaign-glow {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(52, 132, 165, 0);
     border-color: rgba(52, 132, 165, 0.3);
   }
   50% {
-    box-shadow: 0 0 20px 6px rgba(52, 132, 165, 0.35);
     border-color: rgba(52, 132, 165, 0.8);
+    background-color: rgba(52, 132, 165, 0.02);
   }
 }
 
@@ -1302,15 +1301,12 @@ img {
 }
 
 @keyframes attention-seeker {
-  0%, 100% { transform: scale(1) rotate(0); }
-  10%, 20% { transform: scale(0.95) rotate(-3deg); }
-  30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
-  40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
 }
 
 .animate-attention {
   animation: attention-seeker 2s infinite;
-  box-shadow: 0 0 12px 4px rgba(240, 200, 79, 0.8), 0 0 20px 8px rgba(240, 200, 79, 0.4);
   background: linear-gradient(135deg, #FFF7DD, #F7DB7C);
   border: 2px solid #F0C84F;
   color: #B45309 !important;

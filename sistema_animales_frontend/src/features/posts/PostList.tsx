@@ -1601,7 +1601,7 @@ export default function PostList() {
         backgroundImage: isInternalUser
           ? 'radial-gradient(circle at 18% 12%, rgba(44, 167, 146, 0.18), transparent 28%), radial-gradient(circle at 84% 18%, rgba(92, 166, 197, 0.24), transparent 30%), linear-gradient(135deg, #f8fbfd 0%, #eaf5fa 48%, #f5fbf9 100%)'
           : `linear-gradient(135deg, rgba(248, 251, 253, 0.9) 0%, rgba(234, 245, 250, 0.78) 46%, rgba(245, 251, 249, 0.9) 100%), url(${loginBg})`,
-        backgroundAttachment: isInternalUser ? 'scroll' : 'fixed',
+        backgroundAttachment: 'scroll',
         backgroundPosition: isInternalUser ? 'center top' : 'center center',
         backgroundRepeat: 'no-repeat',
       }}
@@ -1613,7 +1613,7 @@ export default function PostList() {
           animate={{ opacity: 1, y: 0 }}
           className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#3484A5] via-[#2C7290] to-[#21586E] p-6 sm:p-8 shadow-2xl shadow-[#3484A5]/25 mb-6 ring-1 ring-white/25"
         >
-          <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 opacity-10 hidden md:block pointer-events-none">
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
             <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full blur-2xl -translate-x-1/2 translate-y-1/2" />
           </div>
