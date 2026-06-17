@@ -21,7 +21,6 @@ class UploadController extends Controller
         ]);
 
         if ($request->hasFile('file')) {
-            \Illuminate\Support\Facades\Log::info('Upload Request Data:', $request->all());
             // Validación de IA para fotos de animales
             if ($request->context === 'animal_photo' || $request->context === 'animal_report') {
                 $analysis = \App\Services\VisionAIService::analyzeImage($request->file('file'));

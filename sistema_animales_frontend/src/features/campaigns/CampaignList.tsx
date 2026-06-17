@@ -591,8 +591,6 @@ export default function CampaignList() {
     const campaign = campaigns.find((c) => c.id === id) || showDetail;
     const requiresAnimal = campaign?.campaign_type ? campaign.campaign_type.requires_animal : true;
     
-    console.log("DEBUG handlePreParticipate", { id, campaign_type: campaign?.campaign_type, requiresAnimal });
-
     if (hasRole('CITIZEN') && requiresAnimal) {
       try {
         const animalsRes = await animalService.list({});
@@ -616,8 +614,6 @@ export default function CampaignList() {
 
     const campaign = campaigns.find((c) => c.id === id) || showDetail;
     const requiresAnimal = campaign?.campaign_type ? campaign.campaign_type.requires_animal : true;
-
-    console.log("DEBUG handleParticipate", { id, campaign_type: campaign?.campaign_type, requiresAnimal });
 
     if (hasRole('CITIZEN') && requiresAnimal) {
       try {

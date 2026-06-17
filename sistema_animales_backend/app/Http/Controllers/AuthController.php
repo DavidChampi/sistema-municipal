@@ -80,7 +80,8 @@ class AuthController extends Controller
             
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['message' => 'Error al registrar el usuario', 'error' => $e->getMessage()], 500);
+            \Illuminate\Support\Facades\Log::error('Error en registro: ' . $e->getMessage());
+            return response()->json(['message' => 'Error al registrar el usuario.'], 500);
         }
     }
 
