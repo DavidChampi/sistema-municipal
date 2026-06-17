@@ -1620,7 +1620,7 @@ export default function PostList() {
 
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="flex items-center gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 shadow-lg ring-1 ring-white/20">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15  border border-white/25 shadow-lg ring-1 ring-white/20">
                 <Share2 className="w-8 h-8 text-white" />
               </div>
               <div>
@@ -1764,14 +1764,12 @@ export default function PostList() {
         {feedLoading && feed.length === 0 ? (
           <LoadingSpinner />
         ) : filteredFeed.length === 0 ? (
-          <div className="bg-white/85 backdrop-blur-xl border border-white/70 rounded-3xl p-8 shadow-xl shadow-[#3484A5]/10">
+          <div className="bg-white  border border-white/70 rounded-3xl p-8 shadow-xl shadow-[#3484A5]/10">
             <EmptyState message="No hay publicaciones que coincidan." />
           </div>
         ) : (
           <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
+            
             className="max-w-[520px] mx-auto flex flex-col gap-6"
           >
             {filteredFeed.slice(0, visibleCount).map((item) => {
@@ -1794,7 +1792,7 @@ export default function PostList() {
 
                 return (
                   <motion.div
-                    variants={itemVariants}
+                    
                     key={`campaign-${campaign.id}`}
                     className={`bg-white rounded-3xl overflow-hidden flex flex-col ${
                       isActiveForCitizen
@@ -1825,7 +1823,7 @@ export default function PostList() {
 
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="mb-4 flex flex-col items-center justify-center w-full">
-                        <img src={mdsjColor} alt="MDSJ" className="h-14 sm:h-16 object-contain drop-shadow-sm mb-1" />
+                        <img loading="lazy" src={mdsjColor} alt="MDSJ" className="h-14 sm:h-16 object-contain drop-shadow-sm mb-1" />
                         <p className="text-[11px] font-bold text-[#3484A5] uppercase tracking-widest text-center">
                           Campaña Institucional
                         </p>
@@ -1945,7 +1943,7 @@ export default function PostList() {
 
                       {campaignPhoto && (
                         <div className="mt-5 relative rounded-2xl overflow-hidden border border-slate-200 group/photo bg-slate-50">
-                          <img
+                          <img loading="lazy"
                             src={campaignPhoto}
                             alt={campaign.title}
                             className="w-full h-auto object-contain"
@@ -1974,7 +1972,7 @@ export default function PostList() {
                                   window.open(campaignPhoto, '_blank');
                                 }
                               }}
-                              className="flex items-center gap-2 bg-white/90 backdrop-blur-md text-slate-700 hover:text-[#3484A5] px-4 py-2 sm:p-2.5 sm:px-2.5 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.15)] border border-white/50 hover:scale-105 transition-transform"
+                              className="flex items-center gap-2 bg-white  text-slate-700 hover:text-[#3484A5] px-4 py-2 sm:p-2.5 sm:px-2.5 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.15)] border border-white/50 hover:scale-105 transition-transform"
                               title="Descargar Flyer"
                             >
                               <Download size={20} strokeWidth={2.5} />
@@ -2055,7 +2053,7 @@ export default function PostList() {
                   stray.reporter?.id || stray.reported_by;
                 return (
                   <motion.div
-                    variants={itemVariants}
+                    
                     key={`stray-${stray.id}`}
                     className="relative bg-gradient-to-br from-white via-[#FFFBF3] to-orange-50/80 border border-white/80 rounded-3xl overflow-hidden shadow-xl shadow-orange-500/10 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-orange-500/15"
                   >
@@ -2109,7 +2107,7 @@ export default function PostList() {
                         )}
                       </div>
                       {photoUrl && (
-                        <img
+                        <img loading="lazy"
                           src={photoUrl}
                           alt=""
                           className="w-full max-h-[340px] object-cover rounded-2xl mb-4 border border-slate-100"
@@ -2151,7 +2149,7 @@ export default function PostList() {
 
               return (
                   <motion.div
-                    variants={itemVariants}
+                    
                     key={`post-${post.id}`}
                     className="relative rounded-3xl border border-white/80 bg-gradient-to-br from-white via-white to-slate-50/50 overflow-hidden shadow-xl shadow-[#3484A5]/5 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#3484A5]/10"
                   >
@@ -2161,7 +2159,7 @@ export default function PostList() {
                         <div className="flex items-center gap-3 min-w-0">
                           {(post.author as any) && (post.author as any).roles?.some((r: any) => ['ADMIN', 'COORDINATOR'].includes(r.name)) ? (
                             <div className="flex flex-col items-start min-w-0">
-                              <img src={mdsjColor} alt="MDSJ" className="h-14 sm:h-16 object-contain drop-shadow-sm mb-1" />
+                              <img loading="lazy" src={mdsjColor} alt="MDSJ" className="h-14 sm:h-16 object-contain drop-shadow-sm mb-1" />
                               <p className="text-[11px] font-bold text-[#3484A5] uppercase tracking-widest ml-1">
                                 {post.post_type?.name || 'Publicación Institucional'}
                               </p>
@@ -2255,7 +2253,7 @@ export default function PostList() {
                           className="mb-5 overflow-hidden rounded-2xl cursor-pointer ring-1 ring-slate-100 group"
                           onClick={() => openDetail(post)}
                         >
-                          <img
+                          <img loading="lazy"
                             src={photoUrl}
                             alt=""
                             className="w-full max-h-[400px] object-cover transition duration-500 group-hover:scale-105"
@@ -2475,7 +2473,7 @@ export default function PostList() {
             {/* Elemento de carga para el IntersectionObserver */}
             {visibleCount < filteredFeed.length && (
               <div ref={lastElementRef} className="py-8 flex justify-center items-center">
-                <div className="flex items-center gap-3 px-6 py-3 rounded-full bg-white/80 border border-slate-100 shadow-sm">
+                <div className="flex items-center gap-3 px-6 py-3 rounded-full bg-white/95 border border-slate-100 shadow-sm">
                   <div className="w-5 h-5 rounded-full border-2 border-[#3484A5] border-t-transparent animate-spin"></div>
                   <span className="text-sm font-bold text-slate-500">Cargando más publicaciones...</span>
                 </div>
@@ -2507,7 +2505,7 @@ export default function PostList() {
                     />
                   </div>
                 {getPostPhoto(showDetail) && (
-                  <img
+                  <img loading="lazy"
                     src={getPostPhoto(showDetail)}
                     alt={showDetail.title}
                     className="mt-4 w-full max-h-[360px] object-cover rounded-2xl border border-slate-100"
@@ -2772,7 +2770,7 @@ export default function PostList() {
               >
                 {imagePreview ? (
                   <div className="relative">
-                    <img
+                    <img loading="lazy"
                       src={imagePreview}
                       alt="Vista previa"
                       className="w-full max-h-32 object-cover rounded-md"
@@ -3136,7 +3134,7 @@ function CitizenModals({
                           isSelected ? 'border-[#3484A5] ring-2 ring-[#3484A5]/30 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'
                         }`}
                       >
-                        <img src={photo.url} alt="" className="w-full h-full object-cover" />
+                        <img loading="lazy" src={photo.url} alt="" className="w-full h-full object-cover" />
                         {isSelected && (
                           <div className="absolute top-1 right-1 bg-[#3484A5] text-white rounded-full">
                             <CheckCircle2 size={16} />
@@ -3267,7 +3265,7 @@ function CitizenModals({
                           isSelected ? 'border-[#3484A5] ring-2 ring-[#3484A5]/30 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'
                         }`}
                       >
-                        <img src={photo.url} alt="" className="w-full h-full object-cover" />
+                        <img loading="lazy" src={photo.url} alt="" className="w-full h-full object-cover" />
                         {isSelected && (
                           <div className="absolute top-1 right-1 bg-[#3484A5] text-white rounded-full">
                             <CheckCircle2 size={16} />
@@ -3503,7 +3501,7 @@ function PostStatCard({
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/80 p-4 shadow-xl shadow-[#3484A5]/10 backdrop-blur-xl transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#3484A5]/16">
+    <div className="group relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/80 p-4 shadow-xl shadow-[#3484A5]/10  transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#3484A5]/16">
       <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-[#3484A5]/18 via-[#2CA792]/10 to-transparent transition group-hover:scale-125" />
       <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#3484A5] via-[#2CA792] to-[#5CA6C5] opacity-60" />
       <div className="flex items-center gap-3">
@@ -3746,7 +3744,7 @@ function PostImageCarousel({ photos, onClick }: { photos: Photo[], onClick?: () 
         className="mb-5 overflow-hidden rounded-2xl cursor-pointer ring-1 ring-slate-100 group"
         onClick={onClick}
       >
-        <img
+        <img loading="lazy"
           src={src}
           alt=""
           className="w-full max-h-[400px] object-cover transition duration-500 group-hover:scale-105"
@@ -3770,7 +3768,7 @@ function PostImageCarousel({ photos, onClick }: { photos: Photo[], onClick?: () 
 
   return (
     <div className="mb-5 relative overflow-hidden rounded-2xl cursor-pointer ring-1 ring-slate-100 group" onClick={onClick}>
-      <img
+      <img loading="lazy"
         src={src}
         alt={`Foto ${currentIndex + 1}`}
         className="w-full max-h-[400px] object-cover transition duration-500"
@@ -3779,7 +3777,7 @@ function PostImageCarousel({ photos, onClick }: { photos: Photo[], onClick?: () 
       <button
         type="button"
         onClick={handlePrevious}
-        className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition opacity-0 group-hover:opacity-100 backdrop-blur-sm"
+        className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition opacity-0 group-hover:opacity-100 "
       >
         <ChevronLeft size={20} />
       </button>
@@ -3787,7 +3785,7 @@ function PostImageCarousel({ photos, onClick }: { photos: Photo[], onClick?: () 
       <button
         type="button"
         onClick={handleNext}
-        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition opacity-0 group-hover:opacity-100 backdrop-blur-sm"
+        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition opacity-0 group-hover:opacity-100 "
       >
         <ChevronRight size={20} />
       </button>
