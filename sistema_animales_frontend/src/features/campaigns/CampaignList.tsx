@@ -861,7 +861,7 @@ export default function CampaignList() {
 
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="flex items-center gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 shadow-lg">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15  border border-white/20 shadow-lg">
                 <Megaphone className="w-8 h-8 text-white" />
               </div>
 
@@ -893,7 +893,7 @@ export default function CampaignList() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-4 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30 mb-6"
+            className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-4 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30 mb-6"
           >
             <div className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#3484A5]/10 blur-3xl" />
             <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#2CA792] via-[#5CA6C5] to-[#F0C84F]" />
@@ -925,7 +925,7 @@ export default function CampaignList() {
         {loading ? (
           <LoadingSpinner />
         ) : campaigns.length === 0 ? (
-          <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-8 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30">
+          <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-8 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30">
             <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#2CA792]/12 blur-3xl" />
             <div className="absolute -bottom-12 left-10 h-32 w-32 rounded-full bg-[#F0C84F]/10 blur-3xl" />
             <div className="relative">
@@ -938,10 +938,10 @@ export default function CampaignList() {
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30"
+              className="overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30"
             >
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1000px] text-left text-sm text-slate-600">
+                <table className="w-full min-w-full lg:min-w-[1000px] text-left text-sm text-slate-600">
                   <thead className="border-b border-[#B7D6E3]/50 bg-gradient-to-r from-[#F8FCFD] via-white to-[#EAF5FA] text-[#5B7290] font-black uppercase text-[11px] tracking-wider">
                     <tr>
                       <th className="px-5 py-4">

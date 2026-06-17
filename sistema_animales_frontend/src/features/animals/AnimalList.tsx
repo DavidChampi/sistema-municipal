@@ -365,7 +365,7 @@ export default function AnimalList() {
 
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="flex items-center gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 shadow-lg ring-1 ring-white/20">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15  border border-white/25 shadow-lg ring-1 ring-white/20">
                 <PawPrint className="w-8 h-8 text-white" />
               </div>
 
@@ -430,7 +430,7 @@ export default function AnimalList() {
             opacity: 1,
             y: 0,
           }}
-          className="relative overflow-hidden bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80 backdrop-blur-xl border border-white/75 rounded-3xl p-4 shadow-xl shadow-[#3484A5]/10"
+          className="relative overflow-hidden bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80  border border-white/75 rounded-3xl p-4 shadow-xl shadow-[#3484A5]/10"
         >
           <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gradient-to-br from-[#3484A5]/14 via-[#2CA792]/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#3484A5] via-[#2CA792] to-[#5CA6C5] opacity-60" />
@@ -507,7 +507,7 @@ export default function AnimalList() {
           {loading ? (
             <LoadingSpinner />
           ) : animals.length === 0 ? (
-            <div className="bg-white/85 backdrop-blur-xl border border-white/70 rounded-3xl p-8 shadow-xl shadow-[#3484A5]/10">
+            <div className="bg-white/85  border border-white/70 rounded-3xl p-8 shadow-xl shadow-[#3484A5]/10">
               <EmptyState message="No se encontraron expedientes animales con los filtros aplicados." />
             </div>
           ) : (
@@ -516,11 +516,11 @@ export default function AnimalList() {
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
-                className="relative bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/75 backdrop-blur-xl rounded-3xl border border-white/75 shadow-xl shadow-[#3484A5]/10 overflow-hidden"
+                className="relative bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/75  rounded-3xl border border-white/75 shadow-xl shadow-[#3484A5]/10 overflow-hidden"
               >
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#3484A5] via-[#2CA792] to-[#5CA6C5]" />
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1000px] text-left text-sm text-slate-600">
+                  <table className="w-full min-w-full lg:min-w-[1000px] text-left text-sm text-slate-600">
                     <thead className="bg-gradient-to-r from-[#F4FBFD]/95 via-[#EAF5FA]/95 to-[#E8F8F5]/95 border-b border-[#D9E7EE] text-[#256B88] font-bold uppercase text-[11px] tracking-wider">
                       <tr>
                         <th className="px-5 py-4">

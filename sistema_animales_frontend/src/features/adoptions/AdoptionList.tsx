@@ -1067,7 +1067,7 @@ export default function AdoptionList() {
             opacity: 1,
             y: 0,
           }}
-          className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-4 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30"
+          className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-4 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30"
         >
           <div className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#3484A5]/10 blur-3xl" />
           <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#2CA792] via-[#5CA6C5] to-[#F0C84F]" />
@@ -1165,7 +1165,7 @@ export default function AdoptionList() {
           {loading ? (
             <LoadingSpinner />
           ) : adoptions.length === 0 ? (
-            <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-8 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30">
+            <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-8 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30">
               <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#2CA792]/12 blur-3xl" />
               <div className="absolute -bottom-12 left-10 h-32 w-32 rounded-full bg-[#F0C84F]/10 blur-3xl" />
               <div className="relative">
@@ -1184,7 +1184,7 @@ export default function AdoptionList() {
                   <motion.div
                     key={row.id}
                     variants={itemVariants}
-                    className="relative group overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-r from-white via-[#F8FCFD]/90 to-[#EAF5FA]/30 p-4 shadow-md shadow-[#3484A5]/5 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30 transition-all hover:shadow-lg hover:shadow-[#3484A5]/10 flex flex-col sm:flex-row items-center gap-4 sm:gap-6"
+                    className="relative group overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-r from-white via-[#F8FCFD]/90 to-[#EAF5FA]/30 p-4 shadow-md shadow-[#3484A5]/5  ring-1 ring-[#B7D6E3]/30 transition-all hover:shadow-lg hover:shadow-[#3484A5]/10 flex flex-col sm:flex-row items-center gap-4 sm:gap-6"
                   >
                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#2CA792] via-[#5CA6C5] to-[#F0C84F] opacity-70 group-hover:opacity-100 transition-opacity" />
                     

@@ -215,7 +215,7 @@ export default function NotificationList() {
 
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div className="flex items-center gap-5">
-              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 shadow-lg shadow-[#123647]/20">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15  border border-white/20 shadow-lg shadow-[#123647]/20">
                 <Bell className="w-8 h-8 text-white" />
                 {unread > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-6 h-6 px-1 rounded-full bg-gradient-to-br from-rose-500 to-orange-400 text-white text-[11px] font-black flex items-center justify-center border-2 border-white shadow-lg shadow-rose-500/25">
@@ -256,7 +256,7 @@ export default function NotificationList() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80 backdrop-blur-xl border border-white/75 rounded-3xl p-4 shadow-xl shadow-[#3484A5]/10 mb-6"
+          className="relative overflow-hidden bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80  border border-white/75 rounded-3xl p-4 shadow-xl shadow-[#3484A5]/10 mb-6"
         >
           <div className="flex flex-col sm:flex-row gap-4 items-center">
             <div className="flex-1 w-full">
@@ -281,7 +281,7 @@ export default function NotificationList() {
             <LoadingSpinner />
           </div>
         ) : notifications.length === 0 ? (
-          <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-8 shadow-2xl shadow-[#3484A5]/10 backdrop-blur-xl ring-1 ring-[#B7D6E3]/30">
+          <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-8 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30">
             <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#2CA792]/12 blur-3xl" />
             <div className="absolute -bottom-12 left-10 h-32 w-32 rounded-full bg-[#F0C84F]/10 blur-3xl" />
             <div className="relative">

@@ -406,7 +406,7 @@ export default function CitizenLayout() {
           </div>
           <button 
             onClick={handleLogout} 
-            className="p-2 -mr-2 text-white/75 hover:text-white hover:bg-white/10 rounded-xl transition-colors flex items-center gap-2"
+            className="p-2 -mr-2 text-rose-300 hover:text-rose-100 hover:bg-rose-500/20 rounded-xl transition-colors flex items-center gap-2"
             aria-label="Cerrar sesión"
           >
             <LogOut size={22} />
