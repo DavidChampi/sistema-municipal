@@ -28,6 +28,15 @@ import {
   Upload
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import bg1 from '../../../assets/campaigns/bg1.png';
+import bg2 from '../../../assets/campaigns/bg2.png';
+import bg3 from '../../../assets/campaigns/bg3.png';
+
+const backgrounds: Record<string, string> = {
+  bg1,
+  bg2,
+  bg3,
+};
 // @ts-ignore
 import * as htmlToImage from 'html-to-image';
 
@@ -452,7 +461,7 @@ export default function CampaignWizardModal({
                                 : 'border-slate-200 hover:border-[#3484A5]/50'
                             }`}
                           >
-                            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(/src/assets/campaigns/${bg}.png)` }} />
+                            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${backgrounds[bg]})` }} />
                             {selectedBackground === bg && (
                               <div className="absolute inset-0 bg-[#3484A5]/30 flex items-center justify-center">
                                 <div className="bg-white rounded-full p-1.5 shadow-md text-[#3484A5]">
