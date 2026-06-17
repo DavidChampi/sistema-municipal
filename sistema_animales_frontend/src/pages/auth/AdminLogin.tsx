@@ -115,7 +115,7 @@ export default function AdminLogin() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
+        transition={{ duration: 0.3 }}
         className="hidden lg:flex lg:flex-col lg:w-[55%] relative h-full overflow-hidden"
       >
         {/* Background Effects */}
@@ -135,7 +135,7 @@ export default function AdminLogin() {
         <div className="absolute top-0 left-0 w-full flex justify-between items-start p-6 xl:p-10 z-20">
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.25, duration: 0.7 }}
+            transition={{ delay: 0.07, duration: 0.3 }}
             className="flex items-center gap-3"
           >
             <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg shrink-0">
@@ -153,7 +153,7 @@ export default function AdminLogin() {
 
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.35, duration: 0.7 }}
+            transition={{ delay: 0.10, duration: 0.3 }}
             className="flex items-center gap-3"
           >
             <div className="text-right hidden sm:block">
@@ -174,7 +174,7 @@ export default function AdminLogin() {
         <div className="w-full h-full flex flex-col justify-center items-center relative z-10 text-center px-6">
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.45, duration: 0.7 }}
+            transition={{ delay: 0.14, duration: 0.3 }}
             className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 mb-4 xl:mb-6 mt-16"
           >
             <span className="w-2 h-2 bg-[#2CA792] rounded-full animate-pulse" />
@@ -185,7 +185,7 @@ export default function AdminLogin() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.55, duration: 0.7 }}
+            transition={{ delay: 0.17, duration: 0.3 }}
             className="text-white text-5xl xl:text-7xl font-black tracking-[0.28em] pl-[0.28em] mb-1"
           >
             SIRACOM
@@ -193,7 +193,7 @@ export default function AdminLogin() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.65, duration: 0.7 }}
+            transition={{ delay: 0.20, duration: 0.3 }}
             className="text-[#8FE7D7] text-[10px] xl:text-xs font-black tracking-[0.18em] pl-[0.18em] mb-10 xl:mb-14 max-w-[90%]"
           >
             SISTEMA DE REGISTRO DE ANIMALES DE COMPANIA
@@ -201,7 +201,7 @@ export default function AdminLogin() {
 
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.75, duration: 0.7 }}
+            transition={{ delay: 0.22, duration: 0.3 }}
             className="flex justify-center mb-6 xl:mb-8"
           >
             <img
@@ -213,7 +213,7 @@ export default function AdminLogin() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.85, duration: 0.7 }}
+            transition={{ delay: 0.26, duration: 0.3 }}
             className="text-[#DDEEF5]/85 text-sm xl:text-base leading-relaxed font-medium max-w-sm mx-auto"
           >
             Plataforma administrativa para gestionar usuarios, animales,
@@ -243,13 +243,13 @@ export default function AdminLogin() {
         <div className="flex-1 flex flex-col justify-center items-center relative z-10 px-4 sm:px-6">
           <motion.div
             {...fadeUp}
-            transition={{ duration: 0.8, delay: 0.15 }}
+            transition={{ duration: 0.3, delay: 0.04 }}
             className="w-full max-w-[380px] shrink-0"
           >
             <div className="bg-white/[0.06] backdrop-blur-2xl rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-6 sm:p-8">
               <motion.div
                 {...fadeUp}
-                transition={{ delay: 0.25, duration: 0.7 }}
+                transition={{ delay: 0.07, duration: 0.3 }}
                 className="flex justify-center mb-5"
               >
                 <img
@@ -262,7 +262,7 @@ export default function AdminLogin() {
               <div className="mb-6 text-center">
                 <motion.div
                   {...fadeUp}
-                  transition={{ delay: 0.35, duration: 0.7 }}
+                  transition={{ delay: 0.10, duration: 0.3 }}
                   className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#3484A5] to-[#2CA792] mb-3 shadow-lg shadow-[#3484A5]/30"
                 >
                   <ShieldCheck size={22} className="text-white" />
@@ -270,7 +270,7 @@ export default function AdminLogin() {
 
                 <motion.h2
                   {...fadeUp}
-                  transition={{ delay: 0.45, duration: 0.7 }}
+                  transition={{ delay: 0.14, duration: 0.3 }}
                   className="text-2xl sm:text-3xl font-black text-white mb-2 tracking-tight"
                 >
                   Administración
@@ -278,7 +278,7 @@ export default function AdminLogin() {
 
                 <motion.p
                   {...fadeUp}
-                  transition={{ delay: 0.55, duration: 0.7 }}
+                  transition={{ delay: 0.17, duration: 0.3 }}
                   className="text-[#DDEEF5]/70 text-xs sm:text-sm font-medium leading-relaxed"
                 >
                   Ingresa tus credenciales institucionales para acceder al panel.
@@ -299,7 +299,7 @@ export default function AdminLogin() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <motion.div
                   {...fadeUp}
-                  transition={{ delay: 0.65, duration: 0.7 }}
+                  transition={{ delay: 0.20, duration: 0.3 }}
                 >
                   <label className="block text-xs font-bold text-[#DDEEF5]/85 mb-1.5">
                     Usuario o Correo
@@ -316,7 +316,7 @@ export default function AdminLogin() {
 
                 <motion.div
                   {...fadeUp}
-                  transition={{ delay: 0.75, duration: 0.7 }}
+                  transition={{ delay: 0.22, duration: 0.3 }}
                 >
                   <label className="block text-xs font-bold text-[#DDEEF5]/85 mb-1.5">
                     Contraseña
@@ -347,7 +347,7 @@ export default function AdminLogin() {
 
                 <motion.button
                   {...fadeUp}
-                  transition={{ delay: 0.85, duration: 0.7 }}
+                  transition={{ delay: 0.26, duration: 0.3 }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="submit"
@@ -373,7 +373,7 @@ export default function AdminLogin() {
 
               <motion.div
                 {...fadeUp}
-                transition={{ delay: 0.95, duration: 0.7 }}
+                transition={{ delay: 0.28, duration: 0.3 }}
                 className="mt-6 pt-5 border-t border-white/10 text-center"
               >
                 <p className="text-xs text-white/55 leading-relaxed">
@@ -385,7 +385,7 @@ export default function AdminLogin() {
 
             <motion.p
               {...fadeUp}
-              transition={{ delay: 1.05, duration: 0.7 }}
+              transition={{ delay: 0.32, duration: 0.3 }}
               className="text-center text-white/35 text-[10px] mt-4 font-medium"
             >
               Desarrollado por OTI — Oficina de Tecnologías de la Información

@@ -394,7 +394,7 @@ export default function Register() {
 <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
+        transition={{ duration: 0.3 }}
         className="hidden lg:flex lg:w-[55%] relative overflow-hidden items-center justify-center p-12"
       >
         <div className="absolute inset-0 bg-gradient-to-br from-[#3484A5] via-[#2F6F8D] to-[#1F4F66]" />
@@ -413,7 +413,7 @@ export default function Register() {
 
         <motion.div
           {...fadeUp}
-          transition={{ delay: 0.25, duration: 0.7 }}
+          transition={{ delay: 0.07, duration: 0.3 }}
           className="absolute top-10 left-10 z-20 flex items-center gap-3"
         >
           <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg">
@@ -431,7 +431,7 @@ export default function Register() {
 
         <motion.div
           {...fadeUp}
-          transition={{ delay: 0.35, duration: 0.7 }}
+          transition={{ delay: 0.10, duration: 0.3 }}
           className="absolute top-10 right-10 z-20 flex items-center gap-3"
         >
           <div className="text-right">
@@ -450,7 +450,7 @@ export default function Register() {
         <div className="relative z-10 text-center max-w-2xl px-4 -translate-y-8">
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.45, duration: 0.7 }}
+            transition={{ delay: 0.14, duration: 0.3 }}
             className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 mb-8"
           >
             <span className="w-2 h-2 bg-[#2CA792] rounded-full animate-pulse" />
@@ -461,7 +461,7 @@ export default function Register() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.55, duration: 0.7 }}
+            transition={{ delay: 0.17, duration: 0.3 }}
             className="text-white text-7xl xl:text-8xl font-black tracking-[0.28em] mb-3"
           >
             SIRACOM
@@ -469,7 +469,7 @@ export default function Register() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.65, duration: 0.7 }}
+            transition={{ delay: 0.20, duration: 0.3 }}
             className="text-[#8FE7D7] text-base xl:text-lg font-black tracking-[0.18em] mb-7"
           >
             SISTEMA DE REGISTRO DE ANIMALES DE COMPANIA
@@ -477,7 +477,7 @@ export default function Register() {
 
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.75, duration: 0.7 }}
+            transition={{ delay: 0.22, duration: 0.3 }}
             className="flex justify-center mb-7"
           >
             <img
@@ -489,7 +489,7 @@ export default function Register() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.85, duration: 0.7 }}
+            transition={{ delay: 0.26, duration: 0.3 }}
             className="text-[#DDEEF5]/85 text-xl leading-relaxed font-medium max-w-lg mx-auto mt-2 translate-x-6"
           >
             Crea tu cuenta para registrar, controlar y cuidar responsablemente
@@ -499,7 +499,7 @@ export default function Register() {
 
         <motion.div
           {...fadeUp}
-          transition={{ delay: 1.05, duration: 0.7 }}
+          transition={{ delay: 0.32, duration: 0.3 }}
           className="absolute bottom-9 left-0 right-0 flex flex-col items-center z-20 px-12"
         >
           <div className="grid grid-cols-3 w-full max-w-[720px] divide-x divide-white/15 mb-5">
@@ -591,7 +591,7 @@ export default function Register() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.15 }}
+          transition={{ duration: 0.3, delay: 0.04 }}
           className="relative z-10 w-full max-w-2xl mx-5 my-8 sm:my-10"
         >
           <div className="bg-white/[0.06] backdrop-blur-2xl rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-5 sm:p-8">
@@ -641,7 +641,7 @@ export default function Register() {
               
               {/* Paso 1: Datos Personales */}
               {step === 1 && (
-                <motion.div key="step1" {...fadeUp} transition={{ duration: 0.4 }} className="space-y-4">
+                <motion.div key="step1" {...fadeUp} transition={{ duration: 0.2 }} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <div className="flex items-center justify-between mb-1">
@@ -750,7 +750,7 @@ export default function Register() {
 
               {/* Paso 2: Datos de Contacto */}
               {step === 2 && (
-                <motion.div key="step2" {...fadeUp} transition={{ duration: 0.4 }} className="space-y-4">
+                <motion.div key="step2" {...fadeUp} transition={{ duration: 0.2 }} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Celular</label>
@@ -812,7 +812,7 @@ export default function Register() {
 
               {/* Paso 3: Seguridad de tu Cuenta */}
               {step === 3 && (
-                <motion.div key="step3" {...fadeUp} transition={{ duration: 0.4 }} className="space-y-4">
+                <motion.div key="step3" {...fadeUp} transition={{ duration: 0.2 }} className="space-y-4">
                   
                   <div className={`p-3 bg-white/5 rounded-2xl border ${fieldErrors.security_questions ? 'border-red-400/50' : 'border-white/10'}`}>
                     <p className="text-[#DDEEF5]/85 font-bold mb-3 text-sm flex items-center gap-2">

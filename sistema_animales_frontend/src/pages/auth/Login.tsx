@@ -116,7 +116,7 @@ export default function Login() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
+        transition={{ duration: 0.3 }}
         className="hidden lg:flex lg:flex-col lg:w-[55%] relative h-full overflow-hidden"
       >
         {/* Background Effects */}
@@ -136,7 +136,7 @@ export default function Login() {
         <div className="w-full flex justify-between items-start p-6 xl:p-10 relative z-20 shrink-0">
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.25, duration: 0.7 }}
+            transition={{ delay: 0.07, duration: 0.3 }}
             className="flex items-center gap-3"
           >
             <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg shrink-0">
@@ -154,7 +154,7 @@ export default function Login() {
 
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.35, duration: 0.7 }}
+            transition={{ delay: 0.10, duration: 0.3 }}
             className="flex items-center gap-3"
           >
             <div className="text-right hidden sm:block">
@@ -175,7 +175,7 @@ export default function Login() {
         <div className="flex-1 flex flex-col justify-center items-center relative z-10 text-center px-6 min-h-0">
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.45, duration: 0.7 }}
+            transition={{ delay: 0.14, duration: 0.3 }}
             className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 mb-4 xl:mb-6"
           >
             <span className="w-2 h-2 bg-[#2CA792] rounded-full animate-pulse" />
@@ -186,7 +186,7 @@ export default function Login() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.55, duration: 0.7 }}
+            transition={{ delay: 0.17, duration: 0.3 }}
             className="text-white text-5xl xl:text-7xl font-black tracking-[0.28em] pl-[0.28em] mb-1"
           >
             SIRACOM
@@ -194,7 +194,7 @@ export default function Login() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.65, duration: 0.7 }}
+            transition={{ delay: 0.20, duration: 0.3 }}
             className="text-[#8FE7D7] text-[10px] xl:text-xs font-black tracking-[0.18em] pl-[0.18em] mb-4 xl:mb-6 max-w-[90%]"
           >
             SISTEMA DE REGISTRO DE ANIMALES DE COMPANIA
@@ -202,7 +202,7 @@ export default function Login() {
 
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.75, duration: 0.7 }}
+            transition={{ delay: 0.22, duration: 0.3 }}
             className="flex justify-center mb-4 xl:mb-6"
           >
             <img
@@ -214,7 +214,7 @@ export default function Login() {
 
           <motion.p
             {...fadeUp}
-            transition={{ delay: 0.85, duration: 0.7 }}
+            transition={{ delay: 0.26, duration: 0.3 }}
             className="text-[#DDEEF5]/85 text-sm xl:text-base leading-relaxed font-medium max-w-sm mx-auto"
           >
             Plataforma municipal para el registro, control y cuidado
@@ -225,7 +225,7 @@ export default function Login() {
         {/* Bottom Features */}
         <motion.div
           {...fadeUp}
-          transition={{ delay: 1.05, duration: 0.7 }}
+          transition={{ delay: 0.32, duration: 0.3 }}
           className="w-full flex flex-col items-center relative z-20 p-6 xl:p-10 shrink-0"
         >
           <div className="grid grid-cols-3 w-full max-w-[500px] divide-x divide-white/15 mb-4 xl:mb-6">
@@ -317,13 +317,13 @@ export default function Login() {
         <div className="flex-1 flex flex-col justify-center items-center relative z-10 px-4 sm:px-6">
           <motion.div
             {...fadeUp}
-            transition={{ duration: 0.8, delay: 0.15 }}
+            transition={{ duration: 0.3, delay: 0.04 }}
             className="relative z-10 w-full max-w-xl mx-5 my-2"
           >
             <div className="bg-white/[0.06] backdrop-blur-2xl rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-6 sm:p-8">
               <motion.div
                 {...fadeUp}
-                transition={{ delay: 0.25, duration: 0.7 }}
+                transition={{ delay: 0.07, duration: 0.3 }}
                 className="flex justify-center mb-4"
               >
                 <img
@@ -336,7 +336,7 @@ export default function Login() {
               <div className="mb-6 text-center">
                 <motion.div
                   {...fadeUp}
-                  transition={{ delay: 0.35, duration: 0.7 }}
+                  transition={{ delay: 0.10, duration: 0.3 }}
                   className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#3484A5] to-[#2CA792] mb-3 shadow-lg shadow-[#3484A5]/30"
                 >
                   <Shield size={26} className="text-white" />
@@ -344,7 +344,7 @@ export default function Login() {
 
                 <motion.h2
                   {...fadeUp}
-                  transition={{ delay: 0.45, duration: 0.7 }}
+                  transition={{ delay: 0.14, duration: 0.3 }}
                   className="text-3xl sm:text-4xl font-black text-white mb-2 tracking-tight"
                 >
                   Bienvenido
@@ -352,7 +352,7 @@ export default function Login() {
 
                 <motion.p
                   {...fadeUp}
-                  transition={{ delay: 0.55, duration: 0.7 }}
+                  transition={{ delay: 0.17, duration: 0.3 }}
                   className="text-[#DDEEF5]/70 font-medium leading-relaxed"
                 >
                   Inicia sesion para continuar en SIRACOM.
@@ -373,7 +373,7 @@ export default function Login() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <motion.div
                   {...fadeUp}
-                  transition={{ delay: 0.65, duration: 0.7 }}
+                  transition={{ delay: 0.20, duration: 0.3 }}
                 >
                   <label className="block text-xs font-bold text-[#DDEEF5]/85 mb-1.5">
                     Documento de Identidad (DNI)
@@ -401,7 +401,7 @@ export default function Login() {
 
                 <motion.div
                   {...fadeUp}
-                  transition={{ delay: 0.75, duration: 0.7 }}
+                  transition={{ delay: 0.22, duration: 0.3 }}
                 >
                   <label className="block text-xs font-bold text-[#DDEEF5]/85 mb-1.5">
                     Contraseña
@@ -438,7 +438,7 @@ export default function Login() {
 
                 <motion.button
                   {...fadeUp}
-                  transition={{ delay: 0.9, duration: 0.7 }}
+                  transition={{ delay: 0.27, duration: 0.3 }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="submit"
@@ -463,7 +463,7 @@ export default function Login() {
 
                 <motion.div
                   {...fadeUp}
-                  transition={{ delay: 0.95, duration: 0.7 }}
+                  transition={{ delay: 0.28, duration: 0.3 }}
                   className="text-center mt-3"
                 >
                   <Link 
@@ -483,7 +483,7 @@ export default function Login() {
 
               <motion.div
                 {...fadeUp}
-                transition={{ delay: 0.95, duration: 0.7 }}
+                transition={{ delay: 0.28, duration: 0.3 }}
                 className="text-center"
               >
                 <p className="text-white/70 text-xs sm:text-sm font-medium">
@@ -500,7 +500,7 @@ export default function Login() {
 
             <motion.p
               {...fadeUp}
-              transition={{ delay: 1.05, duration: 0.7 }}
+              transition={{ delay: 0.32, duration: 0.3 }}
               className="text-center text-white/35 text-[10px] mt-4 font-medium"
             >
               SIRACOM - Municipalidad. Portal ciudadano seguro.
