@@ -19,7 +19,7 @@ export default function DraggableQR({ uuid, onRemove, initialPosition = { x: 860
   const containerRef = useRef<HTMLDivElement>(null);
   
   // The public inscription URL
-  const qrUrl = `https://siracom.gob.pe/campana/${uuid}/inscripcion`;
+  const qrUrl = `${window.location.origin}/campana/${uuid}/inscripcion`;
 
   const handleDragStart = (e: React.PointerEvent) => {
     e.preventDefault();
