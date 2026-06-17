@@ -404,7 +404,13 @@ export default function CitizenLayout() {
               SIRACOM
             </span>
           </div>
-          <Menu className="text-white/75" size={22} />
+          <button 
+            onClick={handleLogout} 
+            className="p-2 -mr-2 text-white/75 hover:text-white hover:bg-white/10 rounded-xl transition-colors flex items-center gap-2"
+            aria-label="Cerrar sesión"
+          >
+            <LogOut size={22} />
+          </button>
         </header>
 
         <div className="w-full">
