@@ -837,6 +837,7 @@ img {
   z-index: 9999;
 
   padding: 24px;
+  padding-left: calc(24px + var(--sidebar-offset, 0px));
 }
 
 .modal-container {
@@ -883,6 +884,14 @@ img {
 
 .modal--2xl {
   max-width: 1100px;
+}
+
+.modal--3xl {
+  max-width: 1280px;
+}
+
+.modal--4xl {
+  max-width: 1440px;
 }
 
 .modal--full {

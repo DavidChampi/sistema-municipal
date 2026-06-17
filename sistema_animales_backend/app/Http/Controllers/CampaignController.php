@@ -57,12 +57,14 @@ class CampaignController extends Controller
         Gate::authorize('create', Campaign::class);
 
         $data = $request->validate([
+            'uuid'             => 'required|string|max:36|unique:campaigns,uuid',
             'title'            => 'required|string|max:150',
             'campaign_type_id' => 'required|exists:campaign_types,id',
             'description'      => 'nullable|string',
             'scheduled_at'     => 'required|date|after_or_equal:today',
             'end_time'         => 'nullable|date_format:H:i',
             'location'         => 'nullable|string|max:200',
+            'google_maps_url'  => 'nullable|url|max:255',
             'capacity'         => 'nullable|integer|min:1',
             'target_audience'  => 'nullable|string',
             'requirements'     => 'nullable|string',
@@ -106,12 +108,14 @@ class CampaignController extends Controller
         }
 
         $data = $request->validate([
+            'uuid'             => 'sometimes|required|string|max:36|unique:campaigns,uuid,' . $campaign->id,
             'title'            => 'sometimes|required|string|max:150',
             'campaign_type_id' => 'sometimes|required|exists:campaign_types,id',
             'description'      => 'nullable|string',
             'scheduled_at'     => 'sometimes|required|date',
             'end_time'         => 'nullable|date_format:H:i',
             'location'         => 'nullable|string|max:200',
+            'google_maps_url'  => 'nullable|url|max:255',
             'capacity'         => 'nullable|integer|min:1',
             'target_audience'  => 'nullable|string',
             'requirements'     => 'nullable|string',
@@ -229,6 +233,14 @@ class CampaignController extends Controller
             'user_id'   => 'required|exists:users,id',
             'animal_id' => 'nullable|exists:animals,id',
         ]);
+
+        if ($campaign->campaignType->requires_animal && empty($data['animal_id'])) {
+            // Check if the user actually has any animals
+            $userHasAnimals = \App\Models\Animal::where('user_id', $data['user_id'])->exists();
+            if (!$userHasAnimals) {
+                return response()->json(['message' => 'Para inscribirte en esta campaña, primero debes registrar al menos un animal a tu nombre.'], 422);
+            }
+        }
 
         // Check capacity against pre-registrations (animal_id is null)
         if ($campaign->capacity && $campaign->participants()->whereNull('animal_id')->count() >= $campaign->capacity) {

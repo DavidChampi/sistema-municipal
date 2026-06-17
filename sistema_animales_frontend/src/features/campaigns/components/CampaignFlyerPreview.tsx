@@ -32,6 +32,7 @@ interface CampaignFlyerPreviewProps {
   data: FlyerData;
   scale?: number; // Optional scaling for smaller viewports
   onLayoutChange?: (layout: Record<string, { x: number; y: number; scale?: number; width?: number }>) => void;
+  children?: React.ReactNode;
 }
 
 function DraggableWidget({ 
@@ -219,7 +220,7 @@ function DraggableWidget({
   );
 }
 
-export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }: CampaignFlyerPreviewProps) {
+export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange, children }: CampaignFlyerPreviewProps) {
   const [noteWidth, setNoteWidth] = useState(data.flyer_layout?.['note']?.width || 450);
 
   const handlePositionChange = (id: string, layoutObj: { x: number; y: number; scale: number; width?: number }) => {
@@ -328,13 +329,30 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
     return ShieldAlert;
   };
 
+  const globalStyle = data.flyer_layout?.globalStyle || 'formal';
+  const baseFontClass = 
+    globalStyle === 'elegant' ? 'font-nunito-black' :
+    globalStyle === 'fun' ? 'font-outfit' : 
+    globalStyle === 'modern' ? 'font-fredoka' :
+    'font-montserrat';
+
   return (
     <div className="w-full flex justify-center items-center overflow-hidden rounded-2xl shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1)] border border-[#e2e8f0]">
       <style>
         {`
-          @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Paytone+One&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Paytone+One&family=Yellowtail&family=Satisfy&display=swap');
           .font-paytone { font-family: 'Paytone One', sans-serif; }
           .font-fredoka { font-family: 'Fredoka', sans-serif; }
+          .font-fredoka-one { font-family: 'Fredoka One', cursive; }
+          .font-nunito-black { font-family: 'Nunito', sans-serif; font-weight: 900; }
+          .font-dancing-script { font-family: 'Dancing Script', cursive; font-weight: 700; }
+          .font-pacifico { font-family: 'Pacifico', cursive; }
+          .font-titan-one { font-family: 'Titan One', cursive; }
+          .font-great-vibes { font-family: 'Great Vibes', cursive; }
+          .font-caveat { font-family: 'Caveat', cursive; }
+          .font-outfit { font-family: 'Outfit', sans-serif; }
+          .font-yellowtail { font-family: 'Yellowtail', cursive; }
+          .font-satisfy { font-family: 'Satisfy', cursive; }
         `}
       </style>
       {/* 
@@ -351,7 +369,7 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
       >
         <div 
           id="flyer-capture-zone"
-          className="relative bg-[#0f172a] font-montserrat flex flex-col justify-between overflow-hidden"
+          className={`relative bg-[#0f172a] ${baseFontClass} flex flex-col justify-between overflow-hidden`}
           style={{
             width: BASE_WIDTH,
             height: BASE_HEIGHT,
@@ -366,8 +384,8 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
           <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, transparent 50%, rgba(0,0,0,0.6) 100%)' }}></div>
 
           {/* Logos Header */}
-          <div className="relative z-10 flex flex-col items-center justify-center pt-12 px-12 w-full font-montserrat">
-            <span className="text-[rgba(255,255,255,0.9)] text-xl tracking-widest font-medium mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">#JuntosPorElDesarrollo</span>
+          <div className={`relative z-10 flex flex-col items-center justify-center pt-12 px-12 w-full ${baseFontClass}`}>
+            <span className="text-[rgba(255,255,255,0.9)] text-xl tracking-widest font-medium mb-6" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>#JuntosPorElDesarrollo</span>
             <div className="flex items-center justify-center gap-12">
               <img src={logoMuni} alt="Muni" className="h-24 object-contain brightness-0 invert opacity-100" />
               <img src={logoOficial} alt="Logo" className="h-24 object-contain opacity-100" />
@@ -375,24 +393,115 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
           </div>
 
           {/* Content Area */}
-          <div className="relative z-10 px-12 pt-12 flex flex-col items-center text-center w-full">
-            <div className="w-[65%] mx-auto mb-8">
-              <svg viewBox="0 0 900 220" className="w-full overflow-visible drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]">
-                <text x="450" y="50" textAnchor="middle" textLength="900" lengthAdjust="spacing" className="fill-[#095779] uppercase">
-                  {titleSmall && (
-                    <tspan className="font-fredoka font-bold text-[55px]">{titleSmall}</tspan>
-                  )}
-                  {titleMedium && (
-                    <tspan className="font-fredoka font-black text-[70px]" dx={titleSmall ? "25" : "0"}>{titleMedium}</tspan>
-                  )}
-                </text>
-                <text x="450" y="210" textAnchor="middle" textLength="900" lengthAdjust="spacingAndGlyphs" className="fill-[#095779] font-paytone uppercase text-[150px]">
-                  {titleBig}
-                </text>
-              </svg>
+          <div className="relative z-10 px-12 pt-4 flex flex-col items-center text-center w-full">
+            <div className="w-[85%] mx-auto mb-6">
+              {(() => {
+                // Helpers para formato
+                const toTitleCase = (str: string) => {
+                  if (!str) return '';
+                  return str.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+                };
+                
+                const topText = titleMedium ? titleSmall.replace(/\s+DE$/i, '') : titleSmall;
+                const bottomText = titleMedium ? `DE ${titleMedium}` : '';
+
+                const splitBigText = (text: string) => {
+                  if (text.length <= 16 || !text.includes(' ')) return [text];
+                  const words = text.split(' ');
+                  const mid = Math.ceil(words.length / 2);
+                  return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+                };
+                
+                const titleBigLines = splitBigText(titleBig);
+
+                if (globalStyle === 'elegant') {
+                  // Style 2: Elegant (Image 3)
+                  return (
+                    <div className="w-full flex flex-col items-center justify-center relative py-4 gap-1">
+                      <div className="text-[rgba(255,255,255,0.8)] font-nunito-black uppercase text-[20px] tracking-[2px]" style={{ textShadow: '0 4px 10px rgba(0,0,0,0.4)' }}>
+                        {topText}
+                      </div>
+                      <div className="text-white font-dancing-script text-[85px] leading-[0.9] text-center pb-4" style={{ textShadow: '0 4px 10px rgba(0,0,0,0.4)' }}>
+                        {titleBigLines.map((line, i) => (
+                           <div key={i} style={{ transform: line.length > 13 ? 'scaleX(0.85)' : 'none' }}>
+                             {toTitleCase(line)}
+                           </div>
+                        ))}
+                      </div>
+                      <div className="text-[rgba(255,255,255,0.8)] font-nunito-black uppercase text-[18px] tracking-[2px]" style={{ textShadow: '0 4px 10px rgba(0,0,0,0.4)' }}>
+                        {bottomText}
+                      </div>
+                    </div>
+                  );
+                } else if (globalStyle === 'fun') {
+                  // Style 3: Fun / Impact (Image 1)
+                  return (
+                    <div className="w-full flex flex-col items-center justify-center relative py-4 -space-y-2">
+                      <div className="text-[rgba(255,255,255,0.9)] font-pacifico text-[36px] -rotate-2" style={{ textShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                        {toTitleCase(titleSmall)}
+                      </div>
+                      <div className="text-[#095779] font-titan-one uppercase text-[75px] leading-[0.9] text-center" style={{ transform: titleMedium.length > 10 ? 'scaleX(0.85)' : 'none', textShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                        {titleMedium}
+                      </div>
+                      <div className="text-white font-titan-one uppercase text-[85px] leading-[0.9] text-center pb-2" style={{ textShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                        {titleBigLines.map((line, i) => (
+                           <div key={i} style={{ transform: line.length > 10 ? 'scaleX(0.85)' : 'none' }}>
+                             {line}
+                           </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                } else if (globalStyle === 'modern') {
+                  // Style 1: Familiar / Modern (Image 2)
+                  return (
+                    <div className="w-full flex flex-col items-center justify-center relative py-4 -space-y-1">
+                      <div className="text-[#F0C84F] font-nunito-black uppercase text-[20px] tracking-[2px]" style={{ textShadow: '0 4px 10px rgba(0,0,0,0.4)' }}>
+                        {topText}
+                      </div>
+                      <div className="text-white font-yellowtail text-[85px] leading-[0.9] text-center" style={{ transform: titleMedium.length > 10 ? 'scaleX(0.85)' : 'none', textShadow: '0 4px 10px rgba(0,0,0,0.4)' }}>
+                        {toTitleCase(titleMedium)}
+                      </div>
+                      <div className="text-white font-yellowtail text-[95px] leading-[0.9] text-center pb-2" style={{ textShadow: '0 4px 10px rgba(0,0,0,0.4)' }}>
+                        {titleBigLines.map((line, i) => (
+                           <div key={i} style={{ transform: line.length > 10 ? 'scaleX(0.85)' : 'none' }}>
+                             {toTitleCase(line)}
+                           </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+                
+                // Formal (Default)
+                return (
+                  <div className="w-full flex flex-col items-center justify-center relative py-4 gap-1">
+                    <div className="uppercase tracking-[1px] flex items-baseline justify-center gap-2" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.15)' }}>
+                      {titleSmall && (
+                        <span className="text-[#107099] font-montserrat font-medium text-[24px]">{titleSmall}</span>
+                      )}
+                      {titleMedium && (
+                        <span className="text-[#095779] font-montserrat font-bold text-[36px]">{titleMedium}</span>
+                      )}
+                    </div>
+                    <div className="text-[#095779] font-paytone uppercase text-[100px] leading-[0.9] text-center" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.15)' }}>
+                      {titleBigLines.map((line, i) => (
+                         <div key={i} style={{ transform: line.length > 10 ? 'scaleX(0.85)' : 'none' }}>
+                           {line}
+                         </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
             
-            <div className="border-[1.5px] border-[rgba(255,255,255,0.4)] bg-[rgba(255,255,255,0.05)] backdrop-blur-sm text-white font-medium px-8 py-1.5 rounded-md text-lg tracking-[0.25em] font-montserrat uppercase z-20 shadow-[0_2px_4px_rgba(0,0,0,0.2)]">
+            <div className={`flex items-center justify-center border-[1.5px] border-[rgba(255,255,255,0.4)] backdrop-blur-sm text-white px-8 py-3 text-lg leading-none tracking-[0.25em] uppercase z-20 shadow-[0_2px_4px_rgba(0,0,0,0.2)] ${
+              (data.flyer_layout?.globalStyle === 'elegant') ? `bg-[rgba(26,74,138,0.3)] ${baseFontClass} border-[rgba(255,255,255,0.5)] text-white rounded-none` :
+              (data.flyer_layout?.globalStyle === 'fun') ? `bg-[rgba(52,132,165,0.9)] ${baseFontClass} border-[rgba(255,255,255,1)] rounded-full` :
+              (data.flyer_layout?.globalStyle === 'modern') ? `bg-[rgba(52,132,165,0.9)] ${baseFontClass} border-transparent rounded-xl` :
+              `bg-[rgba(255,255,255,0.05)] ${baseFontClass} rounded-md`
+            }`}>
               {(() => {
                 const aud = data.target_audience || "PERROS Y GATOS";
                 if (aud.includes("CANINO")) return "SOLO PARA CANINOS";
@@ -422,10 +531,10 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
                  >
                     <div className="flex items-center gap-5 text-left w-fit pr-8">
                        <div className="w-20 h-20 shrink-0 rounded-full border-[3px] border-white flex items-center justify-center bg-[rgba(255,255,255,0.1)] backdrop-blur-md shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1)]">
-                         <Icon size={40} className="text-white drop-shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)]" strokeWidth={2} />
+                         <Icon size={40} className="text-white" strokeWidth={2} />
                        </div>
-                       <div className="flex flex-col flex-1 justify-center">
-                          <span className="text-white font-bold text-2xl uppercase leading-tight drop-shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] font-montserrat">{serviceName}</span>
+                       <div className="flex flex-col flex-1 justify-center pl-2">
+                          <span className={`text-white text-2xl uppercase leading-tight ${baseFontClass}`} style={{ textShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>{serviceName}</span>
                        </div>
                     </div>
                  </DraggableWidget>
@@ -459,7 +568,7 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
                     </div>
                   </div>
                   
-                  <p className="text-[#0A4D68] text-2xl font-montserrat font-medium text-center leading-relaxed">
+                  <p className={`text-[#0A4D68] text-2xl ${baseFontClass} text-center leading-relaxed`}>
                     {data.description}
                   </p>
                 </div>
@@ -475,7 +584,7 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
             {/* IZQUIERDA: FECHA */}
             <div className="flex flex-col items-center justify-center border-r-2 border-[rgba(255,255,255,0.3)] pr-12">
               <span className="text-[rgba(255,255,255,0.8)] text-xl font-bold tracking-[0.3em] uppercase mb-1">{dayName}</span>
-              <span className="text-white text-[7.5rem] font-black tracking-tighter drop-shadow-[0_4px_6px_rgba(0,0,0,0.3)] leading-none py-2">
+              <span className="text-white text-[7.5rem] font-black tracking-tighter leading-none py-2" style={{ textShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
                 {dayNumber}
               </span>
               <span className="text-white text-3xl font-bold tracking-[0.25em] uppercase mt-2">{monthName}</span>
@@ -500,12 +609,14 @@ export default function CampaignFlyerPreview({ data, scale = 1, onLayoutChange }
                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                    HORARIO:
                  </span>
-                 <span className="text-white text-4xl font-bold uppercase block leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">
+                 <span className="text-white text-4xl font-bold uppercase block leading-none" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
                    {timeStr}
                  </span>
               </div>
             </div>
           </div>
+          {/* Render children (like QR sticker) over the flyer */}
+          {children}
         </div>
       </div>
     </div>

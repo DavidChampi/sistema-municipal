@@ -37,6 +37,7 @@ export interface CampaignType {
   id: number;
   name: string;
   description?: string;
+  requires_animal?: boolean;
 }
 
 /** Status color mapping helper */

@@ -5,6 +5,7 @@ import {
   Search,
   Syringe,
   User,
+  Users,
   Calendar,
   CheckCircle,
   PawPrint,
@@ -133,9 +134,14 @@ export default function CampaignAttendanceDialog({
   const [applying, setApplying] =
     useState<number | null>(null);
 
+  const [searchUserTerm, setSearchUserTerm] = useState('');
+  const [searchedUsers, setSearchedUsers] = useState<any[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+
   const isInProgress =
     campaign.status === 'IN_PROGRESS';
   const isFinished = campaign.status === 'FINISHED';
+  const requiresAnimal = campaign.campaign_type ? campaign.campaign_type.requires_animal : true;
   const attentionLabel = (campaign.procedure_types && campaign.procedure_types.length > 0)
     ? 'procedimientos'
     : 'vacunas';
@@ -162,6 +168,61 @@ export default function CampaignAttendanceDialog({
   useEffect(() => {
     loadParticipants();
   }, [loadParticipants]);
+
+  const handleSearchUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchUserTerm.trim()) {
+      setSearchedUsers([]);
+      return;
+    }
+    setLoadingUsers(true);
+    try {
+      const res = await api.get('/users', {
+        params: { search: searchUserTerm, role: 'CITIZEN' }
+      });
+      setSearchedUsers(Array.isArray(res.data) ? res.data : res.data.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
+
+  const hasUserAttended = (userId: number) => {
+    return participants.some(p => p.user_id === userId && p.attended);
+  };
+
+  const markUserAttendance = async (userId: number, attended: boolean) => {
+    if (applying) return;
+    setApplying(userId);
+
+    try {
+      // First, ensure the user is registered as a participant (walk-in logic)
+      let participant = participants.find(p => p.user_id === userId);
+      
+      if (!participant) {
+        // Register walk-in
+        const res = await api.post(`/campaigns/${campaign.id}/register-participant`, {
+          user_id: userId,
+          animal_id: null
+        });
+        participant = res.data;
+      }
+
+      // Mark attendance
+      await api.patch(`/campaigns/${campaign.id}/participants/attendance`, {
+        participant_id: participant!.id,
+        attended: attended
+      });
+
+      loadParticipants();
+    } catch (err: any) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Error al marcar asistencia.');
+    } finally {
+      setApplying(null);
+    }
+  };
 
   const handleSearch = async (
     e: React.FormEvent
@@ -298,7 +359,7 @@ export default function CampaignAttendanceDialog({
         </div>
 
         <div className="flex-1 overflow-hidden flex flex-col bg-transparent">
-          {isInProgress ? (
+          {isInProgress && requiresAnimal ? (
             <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
               <div className="flex-1 flex flex-col border-r border-white/60 min-w-0">
                 <div className="p-5 border-b border-white/60 bg-white/80 backdrop-blur-xl">
@@ -443,6 +504,131 @@ export default function CampaignAttendanceDialog({
                       </p>
                     </div>
                   )}
+                </div>
+              </div>
+            </div>
+          ) : isInProgress && !requiresAnimal ? (
+            <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
+              <div className="flex-1 flex flex-col border-r border-white/60 min-w-0">
+                <div className="p-5 border-b border-white/60 bg-white/80 backdrop-blur-xl">
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div>
+                      <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">
+                        Buscar Ciudadano
+                      </h3>
+                      <p className="text-xs text-slate-500 font-medium mt-1">
+                        DNI o nombre para registrar asistencia presencial.
+                      </p>
+                    </div>
+
+                    <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-[#3484A5] bg-[#3484A5]/10 px-3 py-2 rounded-xl">
+                      <Calendar size={14} />
+                      Asistencia General
+                    </div>
+                  </div>
+
+                  <form
+                    onSubmit={handleSearchUser}
+                    className="flex flex-col sm:flex-row gap-3"
+                  >
+                    <div className="relative flex-1">
+                      <Search
+                        size={17}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+                      <input
+                        type="text"
+                        value={searchUserTerm}
+                        onChange={(e) =>
+                          setSearchUserTerm(e.target.value)
+                        }
+                        className={`${fieldClass} pl-11`}
+                        placeholder="Buscar ciudadano por DNI o nombre..."
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loadingUsers}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white text-sm font-bold shadow-lg shadow-[#3484A5]/20 hover:opacity-95 transition disabled:opacity-50"
+                    >
+                      <Search size={16} />
+                      {loadingUsers ? 'Buscando...' : 'Buscar'}
+                    </button>
+                  </form>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5">
+                  {(() => {
+                    const displayUsers = searchUserTerm.trim() 
+                      ? searchedUsers 
+                      : participants.map(p => ({ ...p.user, id: p.user_id }));
+                      
+                    return displayUsers.length > 0 ? (
+                    <div className="space-y-3">
+                      {displayUsers.map((u) => {
+                        const attended = hasUserAttended(u.id);
+
+                        return (
+                          <div
+                            key={u.id}
+                            className="bg-white/85 backdrop-blur-xl border border-white/70 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200 overflow-hidden text-slate-400">
+                                <User size={20} />
+                              </div>
+
+                              <div className="min-w-0">
+                                <h4 className="font-black text-slate-800 text-sm truncate">
+                                  {u.first_name} {u.last_name}
+                                </h4>
+                                <p className="text-xs text-slate-500 truncate mt-1">
+                                  {u.identity_document ? `DNI: ${u.identity_document}` : 'Sin DNI'}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="shrink-0">
+                              {attended ? (
+                                <span className="inline-flex items-center gap-2 px-3 py-2 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-xl text-xs font-black">
+                                  <CheckCircle size={15} />
+                                  Presente
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => markUserAttendance(u.id, true)}
+                                  disabled={applying === u.id}
+                                  className="px-4 py-2.5 bg-[#3484A5] hover:bg-[#2C7290] text-white rounded-xl text-xs font-black transition-all shadow-sm shadow-[#3484A5]/20 disabled:opacity-50 flex items-center gap-2"
+                                >
+                                  {applying === u.id ? 'Marcando...' : (
+                                    <>
+                                      <CheckCircle size={15} />
+                                      Marcar Asistencia
+                                    </>
+                                  )}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="h-full min-h-[320px] flex flex-col items-center justify-center text-center px-4">
+                      <div className="w-16 h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
+                        <Users className="text-slate-300" size={24} />
+                      </div>
+                      <h4 className="font-black text-slate-700 mb-1">
+                        {searchUserTerm.trim() ? 'No se encontraron ciudadanos' : 'Aún no hay pre-inscritos'}
+                      </h4>
+                      <p className="text-sm text-slate-500 max-w-sm mx-auto">
+                        {searchUserTerm.trim() 
+                          ? 'Intenta buscar con otro DNI o nombre.' 
+                          : 'No hay ciudadanos registrados en esta campaña. Usa el buscador para registrar asistencia presencial (walk-ins).'}
+                      </p>
+                    </div>
+                  ); })()}
                 </div>
               </div>
 

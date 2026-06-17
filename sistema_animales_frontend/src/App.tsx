@@ -10,6 +10,7 @@ import escudoColor from './assets/ESCUDO COLOR.png';
 import AdminLayout from './layouts/AdminLayout';
 import CitizenLayout from './layouts/CitizenLayout';
 import PublicLayout from './layouts/PublicLayout';
+import BackupsPage from './pages/admin/BackupsPage';
 import CitizenProfile from './pages/citizen/Profile';
 
 // ── Lazy-loaded pages (PERF-04: code splitting) ────────────────────────
@@ -145,6 +146,10 @@ function App() {
                 <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'COORDINATOR']} />}>
                   <Route path="/admin/notifications" element={<NotificationList />} />
                   <Route path="/admin/posts" element={<PostList />} />
+                </Route>
+
+                <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+                  <Route path="/admin/backups" element={<BackupsPage />} />
                 </Route>
               </Route>
             </Route>

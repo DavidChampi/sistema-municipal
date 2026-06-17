@@ -240,7 +240,9 @@ export default function Register() {
       setFormData(prev => ({
         ...prev,
         first_name: response.data.first_name,
-        last_name: response.data.last_name
+        last_name: response.data.last_name,
+        gender: response.data.gender || prev.gender,
+        birth_date: response.data.birth_date || prev.birth_date
       }));
       setFailedAttempts(0);
       localStorage.removeItem('dni_failed_attempts');
@@ -642,33 +644,6 @@ export default function Register() {
                 <motion.div key="step1" {...fadeUp} transition={{ duration: 0.4 }} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Nombres</label>
-                      <input
-                        type="text"
-                        name="first_name"
-                        readOnly={!isManualEntryEnabled}
-                        onChange={handleChange}
-                        value={formData.first_name}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.first_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
-                      />
-                      {fieldErrors.first_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.first_name}</p>}
-                    </div>
-                    <div>
-                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Apellidos</label>
-                      <input
-                        type="text"
-                        name="last_name"
-                        readOnly={!isManualEntryEnabled}
-                        onChange={handleChange}
-                        value={formData.last_name}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.last_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
-                      />
-                      {fieldErrors.last_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.last_name}</p>}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-sm font-bold text-[#DDEEF5]/85">DNI y Código</label>
                         <button
@@ -724,6 +699,33 @@ export default function Register() {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Nombres</label>
+                      <input
+                        type="text"
+                        name="first_name"
+                        readOnly={!isManualEntryEnabled}
+                        onChange={handleChange}
+                        value={formData.first_name}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.first_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
+                      />
+                      {fieldErrors.first_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.first_name}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Apellidos</label>
+                      <input
+                        type="text"
+                        name="last_name"
+                        readOnly={!isManualEntryEnabled}
+                        onChange={handleChange}
+                        value={formData.last_name}
+                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.last_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
+                      />
+                      {fieldErrors.last_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.last_name}</p>}
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Sexo</label>
                     <div className="relative">
@@ -736,7 +738,6 @@ export default function Register() {
                         <option value="" className="bg-[#0B1E2A]">Seleccionar</option>
                         <option value="M" className="bg-[#0B1E2A]">Masculino</option>
                         <option value="F" className="bg-[#0B1E2A]">Femenino</option>
-                        <option value="O" className="bg-[#0B1E2A]">Otro</option>
                       </select>
                       <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-white/50">
                         <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>

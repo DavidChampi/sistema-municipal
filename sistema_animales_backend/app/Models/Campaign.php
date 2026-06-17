@@ -35,6 +35,7 @@ class Campaign extends Model
 {
     use HasFactory;
     protected $fillable = [
+        'uuid',
         'title',
         'campaign_type_id',
         'description',
@@ -42,6 +43,7 @@ class Campaign extends Model
         'scheduled_at',
         'end_time',
         'location',
+        'google_maps_url',
         'capacity',
         'status',
         'target_audience',

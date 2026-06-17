@@ -24,12 +24,13 @@ class CatalogSeeder extends Seeder
             'Boxer', 'Dachshund (Salchicha)', 'Shih Tzu', 'Doberman', 'Schnauzer', 'Pug', 
             'Rottweiler', 'Husky Siberiano', 'Gran Danés', 'Pomerania', 'Boston Terrier', 
             'Bull Terrier', 'Collie', 'Dálmata', 'Pitbull', 'Cocker Spaniel', 'Bichón Frisé', 
-            'San Bernardo'
+            'San Bernardo', 'Pekinés'
         ];
         $catBreeds = [
             'Mestizo', 'Persa', 'Siamés', 'Angora', 'Maine Coon', 'Azul Ruso', 'Bengala', 
             'Esfinge (Sphynx)', 'Ragdoll', 'Británico de Pelo Corto', 'Scottish Fold', 
-            'Abisinio', 'Birmano', 'Bobtail', 'Bosque de Noruega', 'Bombay', 'Exótico de Pelo Corto'
+            'Abisinio', 'Birmano', 'Bobtail', 'Bosque de Noruega', 'Bombay', 'Exótico de Pelo Corto',
+            'Pelo Corto Americano'
         ];
 
         foreach ($dogBreeds as $b) {

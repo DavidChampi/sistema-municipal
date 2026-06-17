@@ -163,6 +163,20 @@ const RichPostContent = ({ content, isInstitutional = false }: { content: string
   );
 };
 
+const renderFriendlyTitle = (title: string) => {
+  if (!title) return title;
+  const upper = title.toUpperCase();
+  if (upper.startsWith('EN ADOPCIÓN:')) {
+    const name = title.substring(12).trim();
+    return <span className="block text-center w-full text-[19px]">🐾 ¡<span className="text-[#2CA792] font-black text-[22px] tracking-wide">{name}</span> busca una familia!</span>;
+  }
+  if (upper.startsWith('SE BUSCA:')) {
+    const name = title.substring(9).trim();
+    return <span className="block text-center w-full text-[19px]">🔍 ¡Buscamos a <span className="text-orange-500 font-black text-[22px] tracking-wide">{name}</span>!</span>;
+  }
+  return title;
+};
+
 export default function PublicPostCard({ post, onInteract }: Props) {
   const isInstitutional = post.author?.roles?.some((r: any) =>
     typeof r === 'string' ? ['ADMIN', 'COORDINATOR'].includes(r) : ['ADMIN', 'COORDINATOR'].includes(r?.name)
@@ -220,7 +234,7 @@ export default function PublicPostCard({ post, onInteract }: Props) {
 
       <div className="p-4">
         <h3 className="font-black text-lg text-[#0B1E2A] mb-2.5 leading-snug">
-          {post.title}
+          {renderFriendlyTitle(post.title)}
         </h3>
         <div className="text-slate-600 text-sm leading-relaxed">
           <RichPostContent content={displayContent} isInstitutional={isInstitutional} />

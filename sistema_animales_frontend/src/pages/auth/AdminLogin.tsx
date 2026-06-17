@@ -388,7 +388,7 @@ export default function AdminLogin() {
               transition={{ delay: 1.05, duration: 0.7 }}
               className="text-center text-white/35 text-[10px] mt-4 font-medium"
             >
-              SIRACOM - Municipalidad. Panel administrativo seguro.
+              Desarrollado por OTI — Oficina de Tecnologías de la Información
             </motion.p>
           </motion.div>
         </div>

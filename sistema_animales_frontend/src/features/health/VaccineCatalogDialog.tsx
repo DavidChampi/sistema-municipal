@@ -58,6 +58,8 @@ export default function VaccineCatalogForm({ onSuccess, editItem, onCancel }: { 
     
     const payload = {
       ...form,
+      name: form.name.toUpperCase(),
+      description: form.description.toUpperCase(),
       species_id: form.species_id === '' ? null : form.species_id
     };
 
@@ -91,7 +93,7 @@ export default function VaccineCatalogForm({ onSuccess, editItem, onCancel }: { 
           <input 
             className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs uppercase font-bold focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all" 
             value={form.name} 
-            onChange={e => setForm({ ...form, name: e.target.value.toUpperCase() })} 
+            onChange={e => setForm({ ...form, name: e.target.value })} 
             placeholder="EJ: ANTIRRÁBICA" 
             required 
           />
@@ -113,7 +115,7 @@ export default function VaccineCatalogForm({ onSuccess, editItem, onCancel }: { 
             className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs uppercase font-medium focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all resize-none" 
             rows={2}
             value={form.description} 
-            onChange={e => setForm({ ...form, description: e.target.value.toUpperCase() })} 
+            onChange={e => setForm({ ...form, description: e.target.value })} 
             placeholder="EJ: DOSIS ANUAL..." 
             required 
           />

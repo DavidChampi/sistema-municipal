@@ -23,9 +23,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CampaignType extends Model
 {
     use HasFactory;
-    protected $fillable = ['name', 'description', 'icon', 'active'];
+    protected $fillable = ['name', 'description', 'icon', 'active', 'requires_animal'];
 
-    protected $casts = ['active' => 'boolean'];
+    protected $casts = ['active' => 'boolean', 'requires_animal' => 'boolean'];
 
     public function scopeActive($query)
     {

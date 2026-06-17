@@ -290,6 +290,16 @@ export default function CitizenLayout() {
               Cerrar Sesión
             </span>
           </button>
+
+          {/* OTI Credit */}
+          <div className="mt-3 pt-3 border-t border-white/10 text-left">
+            <p className="text-[9px] text-white/40 leading-tight font-medium">
+              Desarrollado por OTI
+            </p>
+            <p className="text-[8px] text-white/25 leading-tight mt-0.5">
+              Oficina de Tecnologías de la Información
+            </p>
+          </div>
         </div>
       </aside>
 

@@ -11,6 +11,7 @@ export interface Campaign {
   services_position?: 'left' | 'center' | 'right';
   flyer_layout?: any;
   location?: string;
+  google_maps_url?: string;
   capacity?: number;
   status: CampaignStatus;
   target_audience?: string;
@@ -37,6 +38,7 @@ export interface CampaignFormData {
   services_position?: 'left' | 'center' | 'right';
   flyer_layout?: any;
   location?: string;
+  google_maps_url?: string;
   capacity?: number | string;
   target_audience?: string;
   requirements?: string;

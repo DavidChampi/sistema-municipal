@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Megaphone, CalendarHeart, AlertCircle, Bell, X, Lock, MapPin } from 'lucide-react';
@@ -9,29 +9,14 @@ import type { PublicPost } from '../../components/public/PublicPostCard';
 import PublicCampaignCard from '../../components/public/PublicCampaignCard';
 import type { PublicCampaign } from '../../components/public/PublicCampaignCard';
 import AuthPromptModal from '../../components/public/AuthPromptModal';
+import FacebookStyleLoginModal from '../../components/public/FacebookStyleLoginModal';
 import { useAuth } from '../../context/AuthContext';
 
 import logoMuni from '../../assets/ESCUDO BLANCO.png';
 import fondoBg from '../../assets/fondo.png';
 import loginBg from '../../assets/login-bg3.png';
 
-const renderAnimatedText = (text: string, delayOffset: number, className: string = "") => {
-  return text.split("").map((char, index) => (
-    <motion.span
-      key={index}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ 
-        duration: 0.3, 
-        ease: "easeOut",
-        delay: delayOffset + index * 0.03 
-      }}
-      className={`inline-block ${className}`}
-    >
-      {char === " " ? "\u00A0" : char}
-    </motion.span>
-  ));
-};
+
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -54,6 +39,23 @@ export default function LandingPage() {
 
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [showMobileCampaigns, setShowMobileCampaigns] = useState(false);
+
+  const [showFacebookModal, setShowFacebookModal] = useState(false);
+  const observerTarget = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const target = observerTarget.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && (hasMorePosts || hasMoreCampaigns)) {
+        setShowFacebookModal(true);
+      }
+    }, { threshold: 0.1 });
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMorePosts, hasMoreCampaigns, posts.length]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -130,15 +132,6 @@ export default function LandingPage() {
     setShowAuthPrompt(true);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
-  };
 
   return (
     <div className="h-screen overflow-y-auto overflow-x-hidden bg-[#F2F9FC] font-sans selection:bg-[var(--primary)] selection:text-white pb-20 border-t-4 border-[#F0C84F]">
@@ -156,41 +149,26 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 relative z-20">
           <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16">
             
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="flex-shrink-0"
-            >
+            <div className="flex-shrink-0 animate-in fade-in duration-500">
               <img 
                 src={logoMuni} 
                 alt="Municipalidad" 
                 className="w-48 md:w-56 lg:w-[280px] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
               />
-            </motion.div>
+            </div>
             
-            <div className="flex flex-col text-center lg:text-left items-center lg:items-start max-w-2xl">
+            <div className="flex flex-col text-center lg:text-left items-center lg:items-start max-w-2xl animate-in fade-in duration-500">
               <h1 className="font-['Anton'] text-[32px] sm:text-[40px] md:text-[56px] lg:text-[64px] font-normal text-white mb-4 tracking-[1.5px] leading-[1.05] uppercase drop-shadow-2xl">
-                {renderAnimatedText("BIENESTAR ANIMAL", 0)}
+                BIENESTAR ANIMAL
                 <br />
-                {renderAnimatedText("SAN JERÓNIMO", 0.56, "text-[#e8a020]")}
+                <span className="text-[#e8a020]">SAN JERÓNIMO</span>
               </h1>
 
-              <motion.p 
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: "easeOut", delay: 1.04 }}
-                className="text-[15px] text-white/55 font-['Outfit'] mt-[14px] leading-[1.65] max-w-[440px] mb-8"
-              >
+              <p className="text-[15px] text-white/55 font-['Outfit'] mt-[14px] leading-[1.65] max-w-[440px] mb-8">
                 Sistema oficial de registro y control de mascotas. Entérate de nuestras campañas de zoonosis, jornadas de vacunación y encuentra a tu nuevo mejor amigo en adopción.
-              </motion.p>
+              </p>
 
-              <motion.div 
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: "easeOut", delay: 1.24 }}
-                className="flex gap-3 mt-6"
-              >
+              <div className="flex gap-3 mt-6">
                 <button 
                   onClick={() => navigate('/login')}
                   className="bg-[#1a8f6f] text-white border-none py-3 px-6 rounded-lg font-['Outfit'] text-[14px] font-medium cursor-pointer transition-colors hover:bg-[#15795c]"
@@ -203,7 +181,7 @@ export default function LandingPage() {
                 >
                   Registrarme
                 </button>
-              </motion.div>
+              </div>
             </div>
           </div>
         </div>
@@ -211,7 +189,7 @@ export default function LandingPage() {
         {/* Wave bottom transition */}
         <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-[0] z-20 transform translate-y-[1px]">
           <svg className="relative block w-full h-[60px] md:h-[90px] lg:h-[120px]" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,121.22,200.5,115.1,241.67,111.45,283.47,100.93,321.39,56.44Z" fill="#F2F9FC"></path>
+            <path d="M0,120 L0,60 C400,150 800,0 1200,60 L1200,120 Z" fill="#F2F9FC"></path>
           </svg>
         </div>
       </section>
@@ -258,57 +236,28 @@ export default function LandingPage() {
             </div>
           ) : (
             <div className="space-y-8">
-              <motion.div variants={containerVariants} initial="hidden" animate="visible" className="flex flex-col gap-8 max-w-2xl mx-auto">
+              <div className="flex flex-col gap-8 max-w-2xl mx-auto">
                 {campaigns.map(camp => (
-                  <motion.div key={`camp-${camp.id}`} variants={itemVariants}>
+                  <div key={`camp-${camp.id}`}>
                     <PublicCampaignCard campaign={camp} onInteract={handleInteract} />
-                  </motion.div>
+                  </div>
                 ))}
                 
                 {posts.map((post, index) => (
-                  <motion.div 
+                  <div 
                     key={`post-${post.id}`} 
-                    variants={itemVariants}
-                    className={index >= 3 ? "opacity-30 pointer-events-none select-none transition-all duration-1000 grayscale-[50%]" : ""}
+                    className={index >= 3 ? "opacity-40 cursor-pointer select-none" : ""}
+                    onClick={index >= 3 ? () => setShowFacebookModal(true) : undefined}
                   >
-                    <PublicPostCard post={post} onInteract={handleInteract} />
-                  </motion.div>
-                ))}
-              </motion.div>
-              
-              {(hasMorePosts || hasMoreCampaigns) && (
-                <div className="text-center pb-12 relative z-20 -mt-48 lg:-mt-80">
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#F2F9FC] via-[#F2F9FC]/95 to-transparent pointer-events-none h-[500px] -top-[350px]" />
-                  
-                  <div className="relative z-30 bg-white max-w-2xl mx-auto rounded-3xl border-2 border-[#F0C84F]/50 shadow-2xl p-8 transform hover:scale-[1.02] transition-transform duration-300">
-                    <div className="w-16 h-16 bg-[#F0C84F]/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Lock size={32} className="text-[#C9A028]" />
-                    </div>
-                    
-                    <h3 className="text-2xl font-black text-[#0B1E2A] mb-3">
-                      ¿Quieres seguir viendo más publicaciones?
-                    </h3>
-                    
-                    <p className="text-slate-600 mb-6 text-lg">
-                      Únete a la comunidad de <span className="font-bold text-[#2CA792]">Bienestar Animal San Jerónimo</span>. Podrás ver cientos de adopciones, interactuar con otros ciudadanos, dar en adopción y reportar extravíos.
-                    </p>
-                    
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                      <button
-                        onClick={() => navigate('/register')}
-                        className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#2CA792] to-[#3484A5] hover:opacity-90 text-white font-bold rounded-2xl shadow-lg transition-all hover:-translate-y-0.5 text-lg"
-                      >
-                        Registrarme Gratis
-                      </button>
-                      <button
-                        onClick={handleInteract}
-                        className="w-full sm:w-auto px-8 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all"
-                      >
-                        Ya tengo una cuenta
-                      </button>
+                    <div className={index >= 3 ? "pointer-events-none" : ""}>
+                      <PublicPostCard post={post} onInteract={handleInteract} />
                     </div>
                   </div>
-                </div>
+                ))}
+              </div>
+              
+              {(hasMorePosts || hasMoreCampaigns) && (
+                <div ref={observerTarget} className="h-10 w-full" />
               )}
             </div>
           )}
@@ -318,6 +267,11 @@ export default function LandingPage() {
       <AuthPromptModal 
         isOpen={showAuthPrompt} 
         onClose={() => setShowAuthPrompt(false)} 
+      />
+
+      <FacebookStyleLoginModal 
+        isOpen={showFacebookModal} 
+        onClose={() => setShowFacebookModal(false)} 
       />
 
       {/* Floating Button for Mobile */}
@@ -421,6 +375,16 @@ export default function LandingPage() {
           </>
         )}
       </AnimatePresence>
+
+      {/* Footer con crédito OTI */}
+      <footer className="mt-16 py-8 border-t border-slate-200 text-center">
+        <p className="text-xs text-slate-400 font-medium">
+          Desarrollado por <span className="text-[#3484A5] font-bold">OTI</span> — Oficina de Tecnologías de la Información
+        </p>
+        <p className="text-[10px] text-slate-300 mt-1">
+          Municipalidad Distrital de San Jerónimo © {new Date().getFullYear()}
+        </p>
+      </footer>
     </div>
   );
 }

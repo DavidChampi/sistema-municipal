@@ -437,7 +437,7 @@ export default function AnimalList() {
           <div className="relative flex flex-col lg:flex-row gap-4 lg:items-center">
             <div className="flex-1 min-w-[240px]">
               <SearchInput
-                placeholder="Buscar por nombre o codigo..."
+                placeholder="Buscar por nombre, código o DNI..."
                 onSearch={handleSearch}
               />
             </div>

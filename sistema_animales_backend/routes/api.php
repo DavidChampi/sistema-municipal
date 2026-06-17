@@ -15,6 +15,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\BackupController;
 
 /*
 |--------------------------------------------------------------------------
@@ -268,5 +269,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('stray-animals/summary',  [ReportController::class, 'strayAnimalsSummary'])->name('stray-animals.summary');
             Route::get('campaigns/{id}/detailed-report', [ReportController::class, 'campaignReport'])->name('campaigns.detailed-report');
             Route::get('export',                 [ReportController::class, 'exportRawData'])->name('export');
+        });
+
+    // ── MÓDULO: BACKUPS ──────────────────────────────────────────────────
+    Route::middleware('role:ADMIN')
+        ->prefix('backups')->name('backups.')->group(function () {
+            Route::get('/',                      [BackupController::class, 'index'])->name('index');
+            Route::post('/',                     [BackupController::class, 'store'])->name('store');
+            Route::get('{filename}/download',    [BackupController::class, 'download'])->name('download');
+            Route::delete('{filename}',          [BackupController::class, 'destroy'])->name('destroy');
         });
 });

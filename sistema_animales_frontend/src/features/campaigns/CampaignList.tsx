@@ -28,6 +28,7 @@ import { useLocation } from 'react-router-dom';
 import { campaignService } from './services';
 import { catalogService } from '../catalogs/services';
 import { animalService } from '../animals/services';
+import { getGoogleMapsLink } from '../../shared/utils/maps';
 import type {
   Campaign,
   CampaignFilters,
@@ -477,6 +478,7 @@ export default function CampaignList() {
       services_position: campaign.services_position || 'center',
       flyer_layout: campaign.flyer_layout || null,
       location: campaign.location || '',
+      google_maps_url: campaign.google_maps_url || '',
       capacity: campaign.capacity
         ? campaign.capacity.toString()
         : '',
@@ -488,6 +490,7 @@ export default function CampaignList() {
       vaccine_catalog_ids: campaign.vaccine_catalogs?.map(v => v.id) || [],
       veterinarian_id:
         campaign.veterinarian?.id?.toString() || '',
+      banner_url: campaign.banner_url || null,
     });
     setShowForm(true);
   };
@@ -585,12 +588,17 @@ export default function CampaignList() {
   const handlePreParticipate = async (id: number) => {
     if (!user) return;
 
-    if (hasRole('CITIZEN')) {
+    const campaign = campaigns.find((c) => c.id === id) || showDetail;
+    const requiresAnimal = campaign?.campaign_type ? campaign.campaign_type.requires_animal : true;
+    
+    console.log("DEBUG handlePreParticipate", { id, campaign_type: campaign?.campaign_type, requiresAnimal });
+
+    if (hasRole('CITIZEN') && requiresAnimal) {
       try {
         const animalsRes = await animalService.list({});
         const listData = animalsRes.data as any;
         if (!listData.data || listData.data.length === 0) {
-          alert('Para inscribirte en una campaña, primero debes registrar al menos un animal a tu nombre.');
+          alert('Para inscribirte en esta campaña, primero debes registrar al menos un animal a tu nombre.');
           return;
         }
       } catch (error) {
@@ -606,12 +614,17 @@ export default function CampaignList() {
   const handleParticipate = async (id: number) => {
     if (!user) return;
 
-    if (hasRole('CITIZEN')) {
+    const campaign = campaigns.find((c) => c.id === id) || showDetail;
+    const requiresAnimal = campaign?.campaign_type ? campaign.campaign_type.requires_animal : true;
+
+    console.log("DEBUG handleParticipate", { id, campaign_type: campaign?.campaign_type, requiresAnimal });
+
+    if (hasRole('CITIZEN') && requiresAnimal) {
       try {
         const animalsRes = await animalService.list({});
         const listData = animalsRes.data as any;
         if (!listData.data || listData.data.length === 0) {
-          alert('Para inscribirte en una campaña, primero debes registrar al menos un animal a tu nombre.');
+          alert('Para inscribirte en esta campaña, primero debes registrar al menos un animal a tu nombre.');
           return;
         }
       } catch (error) {
@@ -1119,7 +1132,7 @@ export default function CampaignList() {
                   value={
                     showDetail.location ? (
                       <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(showDetail.location + ", San Jeronimo, Cusco")}`}
+                        href={getGoogleMapsLink(showDetail.location, showDetail.google_maps_url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#3484A5] font-semibold hover:text-[#256B88] hover:underline flex items-center gap-1"

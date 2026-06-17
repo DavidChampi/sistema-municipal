@@ -102,7 +102,7 @@ class AuthController extends Controller
         }
 
         try {
-            $response = Http::timeout(5)->get("https://api.perudevs.com/api/v1/dni/simple", [
+            $response = Http::timeout(5)->get("https://api.perudevs.com/api/v1/dni/complete", [
                 'document' => $dni,
                 'key' => $token
             ]);
@@ -116,9 +116,20 @@ class AuthController extends Controller
                         return response()->json(['message' => 'El código de verificación es incorrecto.'], 400);
                     }
 
+                    $birthDate = '';
+                    if (!empty($res['fecha_nacimiento'])) {
+                        try {
+                            $birthDate = \Carbon\Carbon::createFromFormat('d/m/Y', $res['fecha_nacimiento'])->format('Y-m-d');
+                        } catch (\Exception $e) {
+                            $birthDate = '';
+                        }
+                    }
+
                     return response()->json([
                         'first_name' => mb_strtoupper($res['nombres'], 'UTF-8'),
-                        'last_name' => mb_strtoupper(trim($res['apellido_paterno'] . ' ' . $res['apellido_materno']), 'UTF-8')
+                        'last_name' => mb_strtoupper(trim($res['apellido_paterno'] . ' ' . $res['apellido_materno']), 'UTF-8'),
+                        'gender' => $res['genero'] ?? '',
+                        'birth_date' => $birthDate
                     ]);
                 } else {
                     return response()->json(['message' => 'DNI no encontrado en la base de datos oficial.'], 404);

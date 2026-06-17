@@ -57,6 +57,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 import { postService } from './services';
+import { getGoogleMapsLink } from '../../shared/utils/maps';
 import type { Post, Comment } from './services';
 import { animalService } from '../animals/services';
 import type { Animal } from '../animals/types';
@@ -409,14 +410,11 @@ const RichPostContent = ({ content, isInstitutional = false }: { content: string
       {requisitos && renderTextBlockNoIcon('Requisitos', requisitos)}
 
       {contacto && (
-        <div className="mt-4 pt-3 border-t border-slate-100/60">
-          <a
-            href={`tel:${contacto.trim().replace(/\D/g, '')}`}
-            className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#3484A5] hover:bg-[#2a6a85] text-white rounded-full text-[15px] font-bold transition-colors shadow-sm"
-          >
-            <Phone size={18} />
-            Contactar: {contacto.trim()}
-          </a>
+        <div className="mt-3 p-3 bg-[#3484A5]/5 rounded-xl border border-[#3484A5]/10">
+          <p className="text-[14.5px] leading-relaxed flex items-center gap-2">
+            <span className="font-semibold text-[#2a6a85]">Contacto: </span>
+            <span className="font-medium text-slate-700">{contacto.trim()}</span>
+          </p>
         </div>
       )}
     </div>
@@ -490,6 +488,34 @@ function extractAnimalList(payload: unknown): Animal[] {
 
   return [];
 }
+
+const formatFriendlyTitle = (title: string) => {
+  if (!title) return title;
+  const upper = title.toUpperCase();
+  if (upper.startsWith('EN ADOPCIÓN:')) {
+    const name = title.substring(12).trim();
+    return `🐾 ¡${name} busca una familia!`;
+  }
+  if (upper.startsWith('SE BUSCA:')) {
+    const name = title.substring(9).trim();
+    return `🔍 ¡Buscamos a ${name}!`;
+  }
+  return title;
+};
+
+const renderFriendlyTitle = (title: string) => {
+  if (!title) return title;
+  const upper = title.toUpperCase();
+  if (upper.startsWith('EN ADOPCIÓN:')) {
+    const name = title.substring(12).trim();
+    return <span className="block text-center w-full text-[19px]">🐾 ¡<span className="text-[#2CA792] font-black text-[22px] tracking-wide">{name}</span> busca una familia!</span>;
+  }
+  if (upper.startsWith('SE BUSCA:')) {
+    const name = title.substring(9).trim();
+    return <span className="block text-center w-full text-[19px]">🔍 ¡Buscamos a <span className="text-orange-500 font-black text-[22px] tracking-wide">{name}</span>!</span>;
+  }
+  return title;
+};
 
 export default function PostList() {
   const { user, hasRole } = useAuth();
@@ -1810,7 +1836,7 @@ export default function PostList() {
                         <summary className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none outline-none select-none cursor-default [&::-webkit-details-marker]:hidden w-full">
                           {campaign.location && (
                             <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(campaign.location + ", San Jerónimo, Cusco")}`}
+                              href={getGoogleMapsLink(campaign.location, campaign.google_maps_url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => {
@@ -2215,7 +2241,7 @@ export default function PostList() {
                       <div className="mb-4 text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap font-medium">
                         {post.title && (
                           <h3 className="text-[17px] font-black text-[#2a6a85] mb-2 leading-tight uppercase tracking-wide">
-                            {post.title}
+                            {renderFriendlyTitle(post.title)}
                           </h3>
                         )}
                         <RichPostContent content={post.content?.replace(/\*/g, '') || ''} isInstitutional={(post.author as any)?.roles?.some((r: any) => ['ADMIN', 'COORDINATOR', 'VET'].includes(r.name))} />
@@ -2467,7 +2493,7 @@ export default function PostList() {
         <Modal
           isOpen={!!showDetail}
           onClose={() => setShowDetail(null)}
-          title={showDetail?.title || ''}
+          title={showDetail ? formatFriendlyTitle(showDetail.title) : ''}
           size="md"
         >
           {showDetail && (

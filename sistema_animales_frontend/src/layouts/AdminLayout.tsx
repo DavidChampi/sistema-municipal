@@ -5,7 +5,7 @@ import { notificationService } from '../features/notifications/services';
 import {
   PawPrint, Menu, HelpCircle, LogOut, FileText, X,
   AlertTriangle, MessageSquare, Bell, HeartHandshake, Megaphone,
-  Syringe, Users, LayoutDashboard, Dog, Database
+  Syringe, Users, LayoutDashboard, Dog, Database, DatabaseBackup
 } from 'lucide-react';
 
 
@@ -21,6 +21,7 @@ const menuItems = [
   { name: 'Publicaciones', path: '/admin/posts', icon: MessageSquare, roles: ['ADMIN', 'COORDINATOR'] },
   { name: 'Notificaciones', path: '/admin/notifications', icon: Bell, roles: ['ADMIN', 'COORDINATOR'] },
   { name: 'Reportes', path: '/admin/reports', icon: FileText, roles: ['ADMIN', 'COORDINATOR'] },
+  { name: 'Copias de Seguridad', path: '/admin/backups', icon: DatabaseBackup, roles: ['ADMIN'] },
 ];
 
 export default function AdminLayout() {
@@ -44,17 +45,26 @@ export default function AdminLayout() {
   // Auto-collapse sidebar on smaller screens
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 1024 && window.innerWidth >= 768) {
+      const isMobile = window.innerWidth < 768;
+      const isTablet = window.innerWidth < 1024 && window.innerWidth >= 768;
+      
+      if (isTablet) {
         setIsCollapsed(true);
       } else {
-        setIsCollapsed(false); // Expands on desktop, and also expands on mobile drawer
+        setIsCollapsed(false);
+      }
+      
+      // Update CSS var for modals to center properly in workspace
+      if (isMobile) {
+        document.documentElement.style.setProperty('--sidebar-offset', '0px');
+      } else {
+        document.documentElement.style.setProperty('--sidebar-offset', (isTablet || isCollapsed) ? '76px' : '240px');
       }
     };
     window.addEventListener('resize', handleResize);
-    // Initial check
     handleResize();
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [isCollapsed]);
 
   const fetchUnreadCount = async () => {
     try {
@@ -209,7 +219,9 @@ export default function AdminLayout() {
               if (window.innerWidth < 768) {
                 setIsMobileOpen(false);
               } else {
-                setIsCollapsed(!isCollapsed);
+                const newCollapsed = !isCollapsed;
+                setIsCollapsed(newCollapsed);
+                document.documentElement.style.setProperty('--sidebar-offset', newCollapsed ? '76px' : '240px');
               }
             }}
             className="p-1.5 text-white/70 hover:text-white rounded-lg hover:bg-white/10 transition-colors flex-shrink-0"
@@ -274,6 +286,18 @@ export default function AdminLayout() {
             </li>
           </ul>
         </nav>
+
+        {/* OTI Credit */}
+        <div className="mt-auto px-3 pb-4 pt-2 border-t border-white/10" style={{ textAlign: isCollapsed ? 'center' : 'left' }}>
+          <p className="text-[9px] text-[var(--text-tertiary)] leading-tight font-medium">
+            {isCollapsed ? 'OTI' : 'Desarrollado por OTI'}
+          </p>
+          {!isCollapsed && (
+            <p className="text-[8px] text-[var(--text-tertiary)]/60 leading-tight mt-0.5">
+              Oficina de Tecnologías de la Información
+            </p>
+          )}
+        </div>
       </aside>
 
       {/* â”€â”€ CONTENIDO DINÃMICO â”€â”€ */}

@@ -43,11 +43,17 @@ export default function ProcedureCatalogForm({ onSuccess, editItem, onCancel }: 
     setSuccess('');
     
     try {
+      const payload = {
+        ...form,
+        name: form.name.toUpperCase(),
+        description: form.description.toUpperCase(),
+      };
+
       if (editItem && editItem.id) {
-        await api.put(`/catalogs/procedure-types/${editItem.id}`, form);
+        await api.put(`/catalogs/procedure-types/${editItem.id}`, payload);
         setSuccess('PROCEDIMIENTO ACTUALIZADO CORRECTAMENTE');
       } else {
-        await api.post('/catalogs/procedure-types', form);
+        await api.post('/catalogs/procedure-types', payload);
         setForm({ name: '', description: '', requires_detail: false });
         setSuccess('PROCEDIMIENTO REGISTRADO CORRECTAMENTE');
       }
@@ -73,7 +79,7 @@ export default function ProcedureCatalogForm({ onSuccess, editItem, onCancel }: 
           <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">NOMBRE OFICIAL</label>
           <input 
             className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs uppercase font-bold focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all" 
-            value={form.name} onChange={e => setForm({ ...form, name: e.target.value.toUpperCase() })} 
+            value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} 
             placeholder="EJ: DESPARASITACIÓN, CIRUGÍA" required 
           />
         </div>
@@ -83,7 +89,7 @@ export default function ProcedureCatalogForm({ onSuccess, editItem, onCancel }: 
           <textarea 
             className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs uppercase font-medium focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all resize-none" 
             rows={2}
-            value={form.description} onChange={e => setForm({ ...form, description: e.target.value.toUpperCase() })} 
+            value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} 
             placeholder="DETALLES DEL PROCEDIMIENTO..." required
           />
         </div>
