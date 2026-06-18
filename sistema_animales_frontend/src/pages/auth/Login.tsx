@@ -518,16 +518,16 @@ export default function Login() {
             </motion.p>
           </motion.div>
         </div>
-
-        {/* Subtle Admin Link */}
-        <Link 
-          to="/admin/login"
-          className="absolute bottom-4 right-4 p-2 text-white/10 hover:text-white/50 hover:bg-white/5 rounded-xl transition-all z-50"
-          title="Acceso Administrativo"
-        >
-          <Lock size={16} />
-        </Link>
       </div>
+
+      {/* Subtle Admin Link - Fixed to viewport for mobile support */}
+      <Link 
+        to="/admin/login"
+        className="fixed bottom-6 right-6 md:bottom-4 md:right-4 p-2 text-white/15 hover:text-white/50 hover:bg-white/5 rounded-xl transition-all z-[100]"
+        title="Acceso Administrativo"
+      >
+        <Lock size={18} />
+      </Link>
     </div>
   );
 }
