@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
   Heart,
+  Lock,
   Monitor,
   PawPrint,
   Shield,
@@ -508,23 +509,24 @@ export default function Login() {
               </motion.div>
             </div>
 
-            <motion.div
+            <motion.p
               {...fadeUp}
               transition={{ delay: 0.32, duration: 0.3 }}
-              className="text-center mt-4 flex flex-col items-center gap-1"
+              className="text-center text-white/35 text-[10px] mt-4 font-medium"
             >
-              <p className="text-white/35 text-[10px] font-medium">
-                SIRACOM - Municipalidad. Portal ciudadano seguro.
-              </p>
-              <Link 
-                to="/admin/login" 
-                className="text-white/10 hover:text-white/50 text-[9px] font-bold transition-colors tracking-widest"
-              >
-                ADMINISTRACIÓN
-              </Link>
-            </motion.div>
+              SIRACOM - Municipalidad. Portal ciudadano seguro.
+            </motion.p>
           </motion.div>
         </div>
+
+        {/* Subtle Admin Link */}
+        <Link 
+          to="/admin/login"
+          className="absolute bottom-4 right-4 p-2 text-white/10 hover:text-white/50 hover:bg-white/5 rounded-xl transition-all z-50"
+          title="Acceso Administrativo"
+        >
+          <Lock size={16} />
+        </Link>
       </div>
     </div>
   );
