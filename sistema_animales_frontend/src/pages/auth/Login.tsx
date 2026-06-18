@@ -508,13 +508,21 @@ export default function Login() {
               </motion.div>
             </div>
 
-            <motion.p
+            <motion.div
               {...fadeUp}
               transition={{ delay: 0.32, duration: 0.3 }}
-              className="text-center text-white/35 text-[10px] mt-4 font-medium"
+              className="text-center mt-4 flex flex-col items-center gap-1"
             >
-              SIRACOM - Municipalidad. Portal ciudadano seguro.
-            </motion.p>
+              <p className="text-white/35 text-[10px] font-medium">
+                SIRACOM - Municipalidad. Portal ciudadano seguro.
+              </p>
+              <Link 
+                to="/admin/login" 
+                className="text-white/10 hover:text-white/50 text-[9px] font-bold transition-colors tracking-widest"
+              >
+                ADMINISTRACIÓN
+              </Link>
+            </motion.div>
           </motion.div>
         </div>
       </div>
