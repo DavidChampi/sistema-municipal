@@ -289,12 +289,22 @@ class CampaignController extends Controller
 
         $data = $request->validate([
             'animal_id' => 'required|exists:animals,id',
+            'procedure_ids' => 'nullable|array',
+            'procedure_ids.*' => 'exists:procedure_types,id',
+            'vaccine_ids' => 'nullable|array',
+            'vaccine_ids.*' => 'exists:vaccine_catalogs,id',
         ]);
 
-        return DB::transaction(function () use ($campaign, $data) {
+        return DB::transaction(function () use ($request, $campaign, $data) {
             $animal = \App\Models\Animal::findOrFail($data['animal_id']);
-            $procedures = $campaign->procedureTypes;
-            $vaccines = $campaign->vaccineCatalogs;
+            
+            $procedures = $request->has('procedure_ids') 
+                ? $campaign->procedureTypes->whereIn('id', $request->input('procedure_ids', []))
+                : $campaign->procedureTypes;
+                
+            $vaccines = $request->has('vaccine_ids') 
+                ? $campaign->vaccineCatalogs->whereIn('id', $request->input('vaccine_ids', []))
+                : $campaign->vaccineCatalogs;
             $msg = [];
 
             if ($procedures->isNotEmpty()) {

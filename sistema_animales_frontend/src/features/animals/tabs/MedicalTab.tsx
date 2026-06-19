@@ -21,6 +21,11 @@ type MedicalRecord = {
   originalId: number;
 };
 
+const formatSafeDate = (dateStr: string) => {
+  if (!dateStr) return '';
+  return new Date(dateStr.substring(0, 10) + 'T12:00:00').toLocaleDateString('es-PE');
+};
+
 export default function MedicalTab({ animalId }: { animalId: number }) {
   const [vaccines, setVaccines] = useState<Vaccination[]>([]);
   const [procedures, setProcedures] = useState<HealthProcedure[]>([]);
@@ -152,7 +157,7 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
       type: 'VACCINE',
       title: v.vaccine_name,
       date: v.applied_at,
-      description: v.next_dose_at ? `Próxima dosis recomendada: ${new Date(v.next_dose_at).toLocaleDateString('es-PE')}` : 'Vacuna aplicada correctamente.',
+      description: v.next_dose_at ? `Próxima dosis recomendada: ${formatSafeDate(v.next_dose_at)}` : 'Vacuna aplicada correctamente.',
       notes: v.notes || '',
       registeredBy: v.registered_by ? `${v.registered_by.first_name} ${v.registered_by.last_name}` : 'Sistema',
       campaignId: v.campaign_id,
@@ -235,7 +240,7 @@ export default function MedicalTab({ animalId }: { animalId: number }) {
                     </div>
                     
                     <div className="flex items-center gap-4 text-xs font-semibold text-slate-400 mb-3 uppercase tracking-wider">
-                      <span className="flex items-center gap-1"><Clock size={12} /> Fecha: {new Date(record.date).toLocaleDateString('es-PE')}</span>
+                      <span className="flex items-center gap-1"><Clock size={12} /> Fecha: {formatSafeDate(record.date)}</span>
                       <span className="flex items-center gap-1"><ShieldCheck size={12} /> Aplicado por: {record.registeredBy}</span>
                       <span className="flex items-center gap-1"><Icon size={12} /> Tipo: {isVaccine ? 'Vacuna' : isProcedure ? 'Procedimiento' : 'General'}</span>
                     </div>

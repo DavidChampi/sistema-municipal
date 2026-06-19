@@ -139,6 +139,10 @@ export default function CampaignAttendanceDialog({
   const [searchedUsers, setSearchedUsers] = useState<any[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
 
+  const [selectedAnimalForApplication, setSelectedAnimalForApplication] = useState<AnimalResult | null>(null);
+  const [selectedProcedureIds, setSelectedProcedureIds] = useState<number[]>([]);
+  const [selectedVaccineIds, setSelectedVaccineIds] = useState<number[]>([]);
+
   const isInProgress =
     campaign.status === 'IN_PROGRESS';
   const isFinished = campaign.status === 'FINISHED';
@@ -258,16 +262,15 @@ export default function CampaignAttendanceDialog({
     }
   };
 
-  const applyVaccine = async (animalId: number) => {
-    if (
-      !confirm(
-        `Confirmar aplicacion de ${attentionLabel} a este paciente?`
-      )
-    ) {
-      return;
-    }
+  const handleOpenApplicationModal = (animal: AnimalResult) => {
+    setSelectedAnimalForApplication(animal);
+    setSelectedProcedureIds(campaign.procedure_types?.map(p => p.id) || []);
+    setSelectedVaccineIds(campaign.vaccine_catalogs?.map(v => v.id) || []);
+  };
 
-    setApplying(animalId);
+  const applyVaccine = async () => {
+    if (!selectedAnimalForApplication) return;
+    setApplying(selectedAnimalForApplication.id);
 
     try {
       const response = await api.post<{
@@ -275,7 +278,9 @@ export default function CampaignAttendanceDialog({
       }>(
         `/campaigns/${campaign.id}/apply-vaccine`,
         {
-          animal_id: animalId,
+          animal_id: selectedAnimalForApplication.id,
+          procedure_ids: selectedProcedureIds,
+          vaccine_ids: selectedVaccineIds,
         }
       );
 
@@ -285,12 +290,13 @@ export default function CampaignAttendanceDialog({
       );
       loadParticipants();
       onVaccineApplied();
+      setSelectedAnimalForApplication(null);
     } catch (err) {
       const apiError = err as ApiError;
       alert(
         apiError.response?.data?.error ||
           apiError.response?.data?.message ||
-          'Error al aplicar vacuna.'
+          'Error al aplicar atencion.'
       );
     } finally {
       setApplying(null);
@@ -470,7 +476,7 @@ export default function CampaignAttendanceDialog({
                               ) : (
                                 <button
                                   onClick={() =>
-                                    applyVaccine(animal.id)
+                                    handleOpenApplicationModal(animal)
                                   }
                                   disabled={
                                     applying === animal.id
@@ -922,6 +928,100 @@ export default function CampaignAttendanceDialog({
           )}
         </div>
       </div>
+
+      {selectedAnimalForApplication && (
+        <div className="fixed inset-0 z-[10060] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+            <div className="p-6 border-b border-slate-100">
+              <h3 className="text-xl font-black text-slate-800">
+                Registrar Atención
+              </h3>
+              <p className="text-sm text-slate-500 mt-1">
+                Paciente: <span className="font-bold text-slate-700">{selectedAnimalForApplication.name}</span>
+              </p>
+            </div>
+            
+            <div className="p-6 bg-slate-50/50 max-h-[50vh] overflow-y-auto">
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
+                Seleccione lo que aplicará
+              </p>
+              
+              {campaign.procedure_types && campaign.procedure_types.length > 0 && (
+                <div className="space-y-2 mb-4">
+                  <h4 className="text-sm font-black text-slate-700 flex items-center gap-2">
+                    <Syringe size={16} className="text-[#3484A5]" />
+                    Procedimientos
+                  </h4>
+                  {campaign.procedure_types.map((proc) => (
+                    <label key={proc.id} className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-[#3484A5] transition-colors">
+                      <input 
+                        type="checkbox"
+                        checked={selectedProcedureIds.includes(proc.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedProcedureIds([...selectedProcedureIds, proc.id]);
+                          } else {
+                            setSelectedProcedureIds(selectedProcedureIds.filter(id => id !== proc.id));
+                          }
+                        }}
+                        className="w-5 h-5 rounded border-slate-300 text-[#3484A5] focus:ring-[#3484A5]"
+                      />
+                      <span className="text-sm font-medium text-slate-700">{proc.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {campaign.vaccine_catalogs && campaign.vaccine_catalogs.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-sm font-black text-slate-700 flex items-center gap-2">
+                    <Syringe size={16} className="text-[#3484A5]" />
+                    Vacunas
+                  </h4>
+                  {campaign.vaccine_catalogs.map((vacc) => (
+                    <label key={vacc.id} className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-[#3484A5] transition-colors">
+                      <input 
+                        type="checkbox"
+                        checked={selectedVaccineIds.includes(vacc.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedVaccineIds([...selectedVaccineIds, vacc.id]);
+                          } else {
+                            setSelectedVaccineIds(selectedVaccineIds.filter(id => id !== vacc.id));
+                          }
+                        }}
+                        className="w-5 h-5 rounded border-slate-300 text-[#3484A5] focus:ring-[#3484A5]"
+                      />
+                      <span className="text-sm font-medium text-slate-700">{vacc.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              
+              {(!campaign.procedure_types?.length && !campaign.vaccine_catalogs?.length) && (
+                <p className="text-sm text-slate-500 italic">Esta campaña no tiene procedimientos ni vacunas configurados. Solo se registrará la asistencia.</p>
+              )}
+            </div>
+
+            <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-white">
+              <button
+                onClick={() => setSelectedAnimalForApplication(null)}
+                className="px-5 py-2.5 rounded-xl text-slate-600 font-bold text-sm hover:bg-slate-100 transition-colors"
+                disabled={applying !== null}
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={applyVaccine}
+                disabled={applying !== null}
+                className="px-5 py-2.5 rounded-xl bg-[#3484A5] text-white font-bold text-sm hover:bg-[#2C7290] transition-colors shadow-lg shadow-[#3484A5]/20 disabled:opacity-50"
+              >
+                {applying !== null ? 'Aplicando...' : 'Confirmar y Aplicar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>,
     document.body
   );
