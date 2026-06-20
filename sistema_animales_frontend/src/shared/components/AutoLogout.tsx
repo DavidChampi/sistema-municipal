@@ -19,9 +19,9 @@ export default function AutoLogout() {
     }
 
     // Determine timeout duration based on role
-    // 15 minutes for admin roles, 60 minutes for citizens
+    // 2 horas para roles de administrador, 60 minutos para ciudadanos
     const isAdmin = ADMIN_ROLES.some(role => hasRole(role));
-    const TIMEOUT_MS = isAdmin ? 15 * 60 * 1000 : 60 * 60 * 1000;
+    const TIMEOUT_MS = isAdmin ? 120 * 60 * 1000 : 60 * 60 * 1000;
 
     let lastActivity = Date.now();
     let timeoutId: number | null = null;
