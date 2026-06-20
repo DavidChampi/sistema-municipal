@@ -174,24 +174,26 @@ export default function CampaignAttendanceDialog({
     loadParticipants();
   }, [loadParticipants]);
 
-  const handleSearchUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchUserTerm.trim()) {
-      setSearchedUsers([]);
-      return;
-    }
-    setLoadingUsers(true);
-    try {
-      const res = await api.get('/users', {
-        params: { search: searchUserTerm, role: 'CITIZEN' }
-      });
-      setSearchedUsers(Array.isArray(res.data) ? res.data : res.data.data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoadingUsers(false);
-    }
-  };
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      if (!searchUserTerm.trim()) {
+        setSearchedUsers([]);
+        return;
+      }
+      setLoadingUsers(true);
+      try {
+        const res = await api.get('/users', {
+          params: { search: searchUserTerm, role: 'CITIZEN' }
+        });
+        setSearchedUsers(Array.isArray(res.data) ? res.data : res.data.data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoadingUsers(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchUserTerm]);
 
   const hasUserAttended = (userId: number) => {
     return participants.some(p => p.user_id === userId && p.attended);
@@ -229,38 +231,26 @@ export default function CampaignAttendanceDialog({
     }
   };
 
-  const handleSearch = async (
-    e: React.FormEvent
-  ) => {
-    e.preventDefault();
-
-    if (!searchTerm.trim()) return;
-
-    setLoading(true);
-
-    try {
-      const res = await api.get<
-        | AnimalResult[]
-        | {
-            data: AnimalResult[];
-          }
-      >('/animals', {
-        params: {
-          search: searchTerm,
-        },
-      });
-
-      setAnimals(
-        Array.isArray(res.data)
-          ? res.data
-          : res.data.data
-      );
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      if (!searchTerm.trim()) {
+        setAnimals([]);
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await api.get<AnimalResult[] | { data: AnimalResult[] }>('/animals', {
+          params: { search: searchTerm },
+        });
+        setAnimals(Array.isArray(res.data) ? res.data : res.data.data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   const handleOpenApplicationModal = (animal: AnimalResult) => {
     setSelectedAnimalForApplication(animal);
@@ -386,10 +376,7 @@ export default function CampaignAttendanceDialog({
                     </div>
                   </div>
 
-                  <form
-                    onSubmit={handleSearch}
-                    className="flex flex-col sm:flex-row gap-3"
-                  >
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <div className="relative flex-1">
                       <Search
                         size={17}
@@ -404,17 +391,13 @@ export default function CampaignAttendanceDialog({
                         className={`${fieldClass} pl-11`}
                         placeholder="DNI o nombre de mascota..."
                       />
+                      {loading && (
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                          <div className="w-4 h-4 border-2 border-[#3484A5] border-t-transparent rounded-full animate-spin" />
+                        </div>
+                      )}
                     </div>
-
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white text-sm font-bold shadow-lg shadow-[#3484A5]/20 hover:opacity-95 transition disabled:opacity-50"
-                    >
-                      <Search size={16} />
-                      {loading ? 'Buscando...' : 'Buscar'}
-                    </button>
-                  </form>
+                  </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-5">
@@ -534,10 +517,7 @@ export default function CampaignAttendanceDialog({
                     </div>
                   </div>
 
-                  <form
-                    onSubmit={handleSearchUser}
-                    className="flex flex-col sm:flex-row gap-3"
-                  >
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <div className="relative flex-1">
                       <Search
                         size={17}
@@ -552,17 +532,13 @@ export default function CampaignAttendanceDialog({
                         className={`${fieldClass} pl-11`}
                         placeholder="Buscar ciudadano por DNI o nombre..."
                       />
+                      {loadingUsers && (
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                          <div className="w-4 h-4 border-2 border-[#3484A5] border-t-transparent rounded-full animate-spin" />
+                        </div>
+                      )}
                     </div>
-
-                    <button
-                      type="submit"
-                      disabled={loadingUsers}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white text-sm font-bold shadow-lg shadow-[#3484A5]/20 hover:opacity-95 transition disabled:opacity-50"
-                    >
-                      <Search size={16} />
-                      {loadingUsers ? 'Buscando...' : 'Buscar'}
-                    </button>
-                  </form>
+                  </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-5">
