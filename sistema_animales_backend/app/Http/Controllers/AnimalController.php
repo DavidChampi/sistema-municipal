@@ -17,7 +17,7 @@ class AnimalController extends Controller
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Animal::class);
-        $query = Animal::with(['species', 'breed', 'coverPhoto']);
+        $query = Animal::with(['species', 'breed', 'coverPhoto', 'owner']);
 
         $user = Auth::user();
         if ($user->hasRole('CITIZEN') && !$user->hasAnyRole(['ADMIN', 'COORDINATOR', 'VETERINARIAN', 'INSPECTOR'])) {
