@@ -48,6 +48,10 @@ class CampaignController extends Controller
             });
         }
 
+        if ($request->filled('date')) {
+            $query->whereDate('scheduled_at', $request->date);
+        }
+
         return response()->json($query->orderByDesc('scheduled_at')->paginate($request->get('per_page', 15)));
     }
 

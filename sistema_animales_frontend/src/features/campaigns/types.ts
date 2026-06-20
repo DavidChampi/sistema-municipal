@@ -54,6 +54,7 @@ export interface CampaignFilters {
   status?: string;
   veterinarian_id?: string;
   search?: string;
+  date?: string;
   page?: number;
   per_page?: number;
 }

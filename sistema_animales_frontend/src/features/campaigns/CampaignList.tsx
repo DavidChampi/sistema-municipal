@@ -951,6 +951,19 @@ export default function CampaignList() {
                 </button>
               )}
 
+              <input
+                type="date"
+                className="relative h-12 w-full sm:w-40 px-4 rounded-2xl border border-[#B7D6E3]/70 bg-white/85 text-sm font-semibold text-slate-700 shadow-sm shadow-[#3484A5]/5 outline-none transition focus:border-[#3484A5]/45 focus:bg-white focus:ring-4 focus:ring-[#3484A5]/10"
+                value={filters.date || ''}
+                onChange={(e) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    date: e.target.value || undefined,
+                    page: 1,
+                  }))
+                }
+              />
+
               {canManage && (
                 <select
                   className="relative h-12 w-full sm:w-56 px-4 rounded-2xl border border-[#B7D6E3]/70 bg-white/85 text-sm font-semibold text-slate-700 shadow-sm shadow-[#3484A5]/5 outline-none transition focus:border-[#3484A5]/45 focus:bg-white focus:ring-4 focus:ring-[#3484A5]/10"
