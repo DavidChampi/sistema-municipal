@@ -1317,72 +1317,77 @@ function MobileCampaignCard({ campaign, hasRole, canManage, handlePreParticipate
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-white rounded-[20px] p-5 shadow-sm border border-slate-100/80">
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-full bg-[#EAF5FA] flex items-center justify-center shrink-0">
-          <Megaphone size={20} className="text-[#3484A5]" />
-        </div>
-        <div className="min-w-0 flex-1 pt-1">
-          <p className="font-bold text-slate-800 leading-tight mb-1 truncate">{campaign.title}</p>
-          <p className="text-xs text-slate-500 font-medium uppercase tracking-wide truncate">
-            {campaign.campaign_type?.name || 'Sin tipo'}
-          </p>
-        </div>
-      </div>
-
-      {expanded && (
-        <div className="mt-5 pt-4 border-t border-slate-100 space-y-3.5">
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-slate-500 font-medium">Estado</span>
-            <StatusPill status={campaign.status} />
+    <div className="relative bg-white rounded-2xl shadow-sm border border-[#EAF5FA] overflow-hidden">
+      {/* Accent Top Border */}
+      <div className="absolute top-0 inset-x-0 h-1 bg-[#3484A5]" />
+      
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[#3484A5]/10 flex items-center justify-center shrink-0 border border-[#3484A5]/20">
+            <Megaphone size={20} className="text-[#3484A5]" />
           </div>
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-slate-500 font-medium">Fecha</span>
-            <span className="font-medium text-slate-700 flex items-center gap-1.5">
-              <Calendar size={14} className="text-slate-400" /> {formatDate(campaign.scheduled_at)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-slate-500 font-medium">Ubicación</span>
-            <span className="font-medium text-slate-700 truncate max-w-[150px] flex items-center gap-1.5">
-              <MapPin size={14} className="text-slate-400" /> {campaign.location || '-'}
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-slate-500 font-medium">Cupos</span>
-            <span className="font-medium text-slate-700 flex items-center gap-1.5">
-              <Users size={14} className="text-slate-400" /> 
-              {campaign.participants_count || 0} / {campaign.capacity || 'Sin límite'}
-            </span>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <p className="font-black text-[#1A3644] leading-tight mb-1 line-clamp-2">{campaign.title}</p>
+            <p className="text-[11px] text-[#3484A5] font-bold uppercase tracking-wider truncate">
+              {campaign.campaign_type?.name || 'Sin tipo'}
+            </p>
           </div>
         </div>
-      )}
 
-      <div className="mt-5 flex items-center justify-between pt-4 border-t border-slate-100">
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="text-xs font-semibold text-slate-500 flex items-center gap-1 px-2 py-2 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition-colors"
-        >
-          {expanded ? 'Ocultar' : 'Ver más'} 
-          <ChevronDown size={16} className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
-        </button>
+        {expanded && (
+          <div className="mt-4 p-4 rounded-xl bg-[#F8FCFD] border border-[#EAF5FA] space-y-3">
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-[#5CA6C5] font-bold">Estado</span>
+              <StatusPill status={campaign.status} />
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-[#5CA6C5] font-bold">Fecha</span>
+              <span className="font-bold text-[#1A3644] flex items-center gap-1.5">
+                <Calendar size={14} className="text-[#3484A5]" /> {formatDate(campaign.scheduled_at)}
+              </span>
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-[#5CA6C5] font-bold">Ubicación</span>
+              <span className="font-bold text-[#1A3644] truncate max-w-[150px] flex items-center gap-1.5">
+                <MapPin size={14} className="text-[#3484A5]" /> {campaign.location || '-'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-[#5CA6C5] font-bold">Cupos</span>
+              <span className="font-bold text-[#1A3644] flex items-center gap-1.5">
+                <Users size={14} className="text-[#3484A5]" /> 
+                {campaign.participants_count || 0} / {campaign.capacity || 'Ilimitado'}
+              </span>
+            </div>
+          </div>
+        )}
 
-        <div className="flex gap-2">
-          {hasRole('CITIZEN') && !canManage && campaign.status === 'PUBLISHED' ? (
-            <button
-              className="px-5 py-2 rounded-xl bg-[#3484A5] text-white text-xs font-semibold shadow-sm active:scale-95 transition-transform"
-              onClick={() => handlePreParticipate(campaign.id)}
-            >
-              Inscribirse
-            </button>
-          ) : (
-            <button
-              className="px-4 py-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold active:scale-95 transition-transform hover:bg-slate-100"
-              onClick={() => fetchDetail(campaign.id)}
-            >
-              Ver campaña
-            </button>
-          )}
+        <div className="mt-4 pt-4 border-t border-[#EAF5FA] flex items-center justify-between gap-3">
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="text-[13px] font-bold text-[#3484A5] flex items-center gap-1 px-3 py-2 rounded-xl hover:bg-[#EAF5FA] active:bg-[#B7D6E3] transition-colors"
+          >
+            {expanded ? 'Ocultar info' : 'Más info'} 
+            <ChevronDown size={16} className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+          </button>
+
+          <div className="flex gap-2">
+            {hasRole('CITIZEN') && !canManage && campaign.status === 'PUBLISHED' ? (
+              <button
+                className="px-5 py-2.5 rounded-xl bg-[#3484A5] text-white text-[13px] font-bold shadow-md shadow-[#3484A5]/20 active:scale-95 transition-transform"
+                onClick={() => handlePreParticipate(campaign.id)}
+              >
+                Inscribirse
+              </button>
+            ) : (
+              <button
+                className="px-4 py-2.5 rounded-xl bg-[#EAF5FA] text-[#3484A5] border border-[#B7D6E3]/60 text-[13px] font-bold active:scale-95 transition-transform hover:bg-[#D4EBF8]"
+                onClick={() => fetchDetail(campaign.id)}
+              >
+                Ver campaña
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
