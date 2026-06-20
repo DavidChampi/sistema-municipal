@@ -218,8 +218,8 @@ export default function CitizenLayout() {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`group relative flex items-center gap-3 rounded-2xl px-3 py-3 transition-all ${
                     active
-                      ? 'bg-gradient-to-r from-[#2CA792] to-[#5CA6C5] text-white shadow-lg shadow-[#2CA792]/25'
-                      : 'text-white/65 hover:bg-white/10 hover:text-white'
+                      ? 'bg-white/15 text-white font-bold ring-1 ring-white/20'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white'
                   } ${
                     showTutorial &&
                     item.name === currentTutorial.name
@@ -227,16 +227,10 @@ export default function CitizenLayout() {
                       : ''
                   }`}
                 >
-                  <div
-                    className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition ${
-                      active
-                        ? 'bg-white/18 text-white shadow-inner'
-                        : 'bg-black/15 text-white/75 group-hover:bg-white/10 group-hover:text-white'
-                    }`}
-                  >
+                  <div className="relative flex shrink-0 items-center justify-center transition">
                     <div>
                       <Icon
-                        size={21}
+                        size={24}
                         strokeWidth={active ? 2.6 : 2.1}
                         className={item.path === '/app/notifications' && unreadCount > 0 && !active ? 'text-amber-300' : ''}
                       />
@@ -253,7 +247,7 @@ export default function CitizenLayout() {
                       )}
                   </div>
 
-                  <span className="whitespace-nowrap text-[15px] font-bold">
+                  <span className="whitespace-nowrap text-[15px] font-semibold">
                     {item.name}
                   </span>
                 </Link>
@@ -268,17 +262,17 @@ export default function CitizenLayout() {
               setTutorialStep(0);
               setShowTutorial(true);
             }}
-            className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/10 px-3 py-3 text-white/80 hover:text-white hover:bg-white/15 transition"
+            className="mb-2 flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-white/75 hover:text-white hover:bg-white/10 transition"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/15">
-              <HelpCircle size={20} />
+            <div className="relative flex shrink-0 items-center justify-center">
+              <HelpCircle size={24} />
             </div>
-            <span className="whitespace-nowrap text-[15px] font-bold">
+            <span className="whitespace-nowrap text-[15px] font-semibold">
               Ayuda / Tutorial
             </span>
           </button>
 
-          <div className="mb-3 rounded-2xl bg-white/10 border border-white/10 p-4">
+          <div className="mb-3 rounded-2xl bg-black/10 p-4">
             <p className="font-black text-sm text-white truncate uppercase">
               {user?.first_name || user?.name}
             </p>
@@ -289,12 +283,12 @@ export default function CitizenLayout() {
 
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-rose-200 hover:text-white hover:bg-rose-500/20 transition"
+            className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-rose-300 hover:text-white hover:bg-rose-500/20 transition"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/15">
-              <LogOut size={20} />
+            <div className="relative flex shrink-0 items-center justify-center">
+              <LogOut size={24} />
             </div>
-            <span className="whitespace-nowrap text-[15px] font-bold">
+            <span className="whitespace-nowrap text-[15px] font-semibold">
               Cerrar Sesión
             </span>
           </button>
