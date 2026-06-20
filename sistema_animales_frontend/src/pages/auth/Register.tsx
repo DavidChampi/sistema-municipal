@@ -19,8 +19,6 @@ import {
   Info,
 } from 'lucide-react';
 
-import { motion } from 'framer-motion';
-
 import loginBg from '../../assets/login-bg3.png';
 import logoMunicipalidad from '../../assets/logo-municipalidad7.png';
 import dniAzul from '../../assets/DNI/dni-azul.png';
@@ -384,18 +382,10 @@ export default function Register() {
     return 'Fuerte';
   };
 
-  const fadeUp = {
-    initial: { opacity: 0, y: 15 },
-    animate: { opacity: 1, y: 0 },
-  };
 
   return (
     <div className="h-screen flex flex-col lg:flex-row overflow-hidden bg-[#0B1E2A]">
-<motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="hidden lg:flex lg:w-[55%] relative overflow-hidden items-center justify-center p-12"
+<div        className="hidden lg:flex lg:w-[55%] relative overflow-hidden items-center justify-center p-12"
       >
         <div className="absolute inset-0 bg-gradient-to-br from-[#3484A5] via-[#2F6F8D] to-[#1F4F66]" />
 
@@ -407,16 +397,13 @@ export default function Register() {
           }}
         />
 
-        <div className="absolute top-16 left-16 w-64 h-64 bg-[#2CA792]/25 rounded-full blur-[100px]" />
-        <div className="absolute bottom-12 right-14 w-96 h-96 bg-[#F0C84F]/20 rounded-full blur-[120px]" />
+        <div className="absolute top-16 left-16 w-64 h-64 bg-[#2CA792]/25 rounded-full blur-[100px] hidden md:block" />
+        <div className="absolute bottom-12 right-14 w-96 h-96 bg-[#F0C84F]/20 rounded-full blur-[120px] hidden md:block" />
         <div className="absolute top-1/2 left-1/3 w-56 h-56 bg-white/10 rounded-full blur-[90px]" />
 
-        <motion.div
-          {...fadeUp}
-          transition={{ delay: 0.07, duration: 0.3 }}
-          className="absolute top-10 left-10 z-20 flex items-center gap-3"
+        <div          className="absolute top-10 left-10 z-20 flex items-center gap-3"
         >
-          <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg">
+          <div className="w-12 h-12 rounded-2xl bg-white/10 bg-opacity-90 flex items-center justify-center border border-white/20 shadow-lg">
             <Monitor size={22} className="text-white" />
           </div>
           <div className="text-left">
@@ -427,12 +414,9 @@ export default function Register() {
               Tecnologias de la Informacion
             </h2>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          {...fadeUp}
-          transition={{ delay: 0.10, duration: 0.3 }}
-          className="absolute top-10 right-10 z-20 flex items-center gap-3"
+        <div          className="absolute top-10 right-10 z-20 flex items-center gap-3"
         >
           <div className="text-right">
             <p className="text-white/60 text-xs font-bold tracking-wider uppercase">
@@ -442,65 +426,47 @@ export default function Register() {
               Zoonosis y Tenencia
             </h2>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg">
+          <div className="w-12 h-12 rounded-2xl bg-white/10 bg-opacity-90 flex items-center justify-center border border-white/20 shadow-lg">
             <PawPrint size={22} className="text-white" />
           </div>
-        </motion.div>
+        </div>
 
         <div className="relative z-10 text-center max-w-2xl px-4 -translate-y-8">
-          <motion.div
-            {...fadeUp}
-            transition={{ delay: 0.14, duration: 0.3 }}
-            className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 mb-8"
+          <div            className="inline-flex items-center gap-2 bg-white/10 bg-opacity-90 px-4 py-2 rounded-full border border-white/20 mb-8"
           >
             <span className="w-2 h-2 bg-[#2CA792] rounded-full animate-pulse" />
             <span className="text-white/85 text-sm font-semibold">
               Registro ciudadano activo
             </span>
-          </motion.div>
+          </div>
 
-          <motion.p
-            {...fadeUp}
-            transition={{ delay: 0.17, duration: 0.3 }}
-            className="text-white text-7xl xl:text-8xl font-black tracking-[0.28em] mb-3"
+          <p            className="text-white text-7xl xl:text-8xl font-black tracking-[0.28em] mb-3"
           >
             SIRACOM
-          </motion.p>
+          </p>
 
-          <motion.p
-            {...fadeUp}
-            transition={{ delay: 0.20, duration: 0.3 }}
-            className="text-[#8FE7D7] text-base xl:text-lg font-black tracking-[0.18em] mb-7"
+          <p            className="text-[#8FE7D7] text-base xl:text-lg font-black tracking-[0.18em] mb-7"
           >
             SISTEMA DE REGISTRO DE ANIMALES DE COMPANIA
-          </motion.p>
+          </p>
 
-          <motion.div
-            {...fadeUp}
-            transition={{ delay: 0.22, duration: 0.3 }}
-            className="flex justify-center mb-7"
+          <div            className="flex justify-center mb-7"
           >
             <img
               src={logoMunicipalidad}
               alt="Municipalidad"
               className="w-[280px] xl:w-[320px] h-auto object-contain drop-shadow-[0_0_34px_rgba(255,255,255,0.30)]"
             />
-          </motion.div>
+          </div>
 
-          <motion.p
-            {...fadeUp}
-            transition={{ delay: 0.26, duration: 0.3 }}
-            className="text-[#DDEEF5]/85 text-xl leading-relaxed font-medium max-w-lg mx-auto mt-2 translate-x-6"
+          <p            className="text-[#DDEEF5]/85 text-xl leading-relaxed font-medium max-w-lg mx-auto mt-2 translate-x-6"
           >
             Crea tu cuenta para registrar, controlar y cuidar responsablemente
             a tus mascotas dentro del distrito.
-          </motion.p>
+          </p>
         </div>
 
-        <motion.div
-          {...fadeUp}
-          transition={{ delay: 0.32, duration: 0.3 }}
-          className="absolute bottom-9 left-0 right-0 flex flex-col items-center z-20 px-12"
+        <div          className="absolute bottom-9 left-0 right-0 flex flex-col items-center z-20 px-12"
         >
           <div className="grid grid-cols-3 w-full max-w-[720px] divide-x divide-white/15 mb-5">
             {features.map((feature) => (
@@ -527,7 +493,7 @@ export default function Register() {
               rel="noopener noreferrer"
               className="group"
             >
-              <div className="w-12 h-12 rounded-full border-2 border-[#2CA792]/60 flex items-center justify-center backdrop-blur-md bg-white/10 hover:bg-[#2CA792]/20 hover:border-[#2CA792] hover:scale-110 transition-all duration-300">
+              <div className="w-12 h-12 rounded-full border-2 border-[#2CA792]/60 flex items-center justify-center bg-opacity-90 bg-white/10 hover:bg-[#2CA792]/20 hover:border-[#2CA792] hover:scale-110 transition-all duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -545,7 +511,7 @@ export default function Register() {
               rel="noopener noreferrer"
               className="group"
             >
-              <div className="w-12 h-12 rounded-full border-2 border-[#2CA792]/60 flex items-center justify-center backdrop-blur-md bg-white/10 hover:bg-[#2CA792]/20 hover:border-[#2CA792] hover:scale-110 transition-all duration-300">
+              <div className="w-12 h-12 rounded-full border-2 border-[#2CA792]/60 flex items-center justify-center bg-opacity-90 bg-white/10 hover:bg-[#2CA792]/20 hover:border-[#2CA792] hover:scale-110 transition-all duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -563,7 +529,7 @@ export default function Register() {
               rel="noopener noreferrer"
               className="group"
             >
-              <div className="w-12 h-12 rounded-full border-2 border-[#2CA792]/60 flex items-center justify-center backdrop-blur-md bg-white/10 hover:bg-[#2CA792]/20 hover:border-[#2CA792] hover:scale-110 transition-all duration-300">
+              <div className="w-12 h-12 rounded-full border-2 border-[#2CA792]/60 flex items-center justify-center bg-opacity-90 bg-white/10 hover:bg-[#2CA792]/20 hover:border-[#2CA792] hover:scale-110 transition-all duration-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -575,36 +541,32 @@ export default function Register() {
               </div>
             </a>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
       <div className="w-full lg:w-[45%] relative flex items-center justify-center overflow-y-auto overflow-x-hidden h-full">
         <img
           src={loginBg}
           alt="Background"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1E2A]/92 via-[#0F2A3A]/90 to-[#0B1E2A]/95 backdrop-blur-[3px]" />
-        <div className="absolute top-10 right-10 w-48 h-48 bg-[#3484A5]/25 rounded-full blur-[80px]" />
-        <div className="absolute bottom-10 left-10 w-64 h-64 bg-[#2CA792]/18 rounded-full blur-[100px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0B1E2A]/92 via-[#0F2A3A]/90 to-[#0B1E2A]/95 " />
+        <div className="absolute top-10 right-10 w-48 h-48 bg-[#3484A5]/25 rounded-full blur-[80px] hidden md:block" />
+        <div className="absolute bottom-10 left-10 w-64 h-64 bg-[#2CA792]/18 rounded-full blur-[100px] hidden md:block" />
         <div className="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-[#3484A5]/35 to-transparent" />
 
         <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
           <Link
             to="/"
-            className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 px-3 py-2 sm:px-4 sm:py-2 rounded-xl backdrop-blur-md border border-white/10"
+            className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-opacity-90 border border-white/10"
           >
             <ArrowLeft size={16} />
             Volver al Muro
           </Link>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 0.04 }}
-          className="relative z-10 w-full max-w-2xl mx-5 my-8 sm:my-10"
+        <div          className="relative z-10 w-full max-w-2xl mx-5 my-8 sm:my-10"
         >
-          <div className="bg-white/[0.06] backdrop-blur-2xl rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-5 sm:p-8">
+          <div className="bg-white/[0.06] bg-[#0B1E2A]/90 rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-5 sm:p-8">
             <div className="flex justify-center mb-4">
               <img
                 src={logoMunicipalidad}
@@ -637,21 +599,18 @@ export default function Register() {
             </div>
 
             {error && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="mb-6 p-4 bg-red-500/12 border border-red-400/30 text-red-200 rounded-2xl text-sm font-bold flex items-center gap-3 backdrop-blur-md"
+              <div                className="mb-6 p-4 bg-red-500/12 border border-red-400/30 text-red-200 rounded-2xl text-sm font-bold flex items-center gap-3 bg-opacity-90"
               >
                 <span className="w-2 h-2 rounded-full bg-red-400 shrink-0" />
                 {error}
-              </motion.div>
+              </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               
               {/* Paso 1: Datos Personales */}
               {step === 1 && (
-                <motion.div key="step1" {...fadeUp} transition={{ duration: 0.2 }} className="space-y-4">
+                <div key="step1" className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <div className="flex items-center justify-between mb-1">
@@ -674,7 +633,7 @@ export default function Register() {
                             onChange={handleChange}
                             value={formData.identity_document}
                             disabled={!!lockoutTime}
-                            className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!!lockoutTime ? 'opacity-50 cursor-not-allowed bg-red-500/5 border-red-500/30' : ''}`}
+                            className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!!lockoutTime ? 'opacity-50 cursor-not-allowed bg-red-500/5 border-red-500/30' : ''}`}
                           />
                           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-xs font-bold flex items-center gap-2">
                             {isSearchingDni && <span className="w-3 h-3 border-2 border-[#2CA792]/30 border-t-[#2CA792] rounded-full animate-spin" />}
@@ -688,7 +647,7 @@ export default function Register() {
                             onChange={handleVerificationCodeChange}
                             placeholder="Cód."
                             disabled={!!lockoutTime}
-                            className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold text-center ${!!lockoutTime ? 'opacity-50 cursor-not-allowed bg-red-500/5 border-red-500/30' : ''}`}
+                            className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.identity_document ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold text-center ${!!lockoutTime ? 'opacity-50 cursor-not-allowed bg-red-500/5 border-red-500/30' : ''}`}
                             maxLength={1}
                           />
                         </div>
@@ -703,7 +662,7 @@ export default function Register() {
                         max={maxDate}
                         onChange={handleChange}
                         value={formData.birth_date}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.birth_date ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert`}
+                        className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.birth_date ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert`}
                       />
                       {fieldErrors.birth_date && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.birth_date}</p>}
                     </div>
@@ -718,7 +677,7 @@ export default function Register() {
                         readOnly={!isManualEntryEnabled}
                         onChange={handleChange}
                         value={formData.first_name}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.first_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
+                        className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.first_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
                       />
                       {fieldErrors.first_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.first_name}</p>}
                     </div>
@@ -730,7 +689,7 @@ export default function Register() {
                         readOnly={!isManualEntryEnabled}
                         onChange={handleChange}
                         value={formData.last_name}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.last_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
+                        className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.last_name ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold ${!isManualEntryEnabled ? 'opacity-60 cursor-not-allowed' : ''}`}
                       />
                       {fieldErrors.last_name && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.last_name}</p>}
                     </div>
@@ -743,7 +702,7 @@ export default function Register() {
                         name="gender"
                         onChange={handleChange}
                         value={formData.gender}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.gender ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold appearance-none`}
+                        className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.gender ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold appearance-none`}
                       >
                         <option value="" className="bg-[#0B1E2A]">Seleccionar</option>
                         <option value="M" className="bg-[#0B1E2A]">Masculino</option>
@@ -755,12 +714,12 @@ export default function Register() {
                     </div>
                     {fieldErrors.gender && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.gender}</p>}
                   </div>
-                </motion.div>
+                </div>
               )}
 
               {/* Paso 2: Datos de Contacto */}
               {step === 2 && (
-                <motion.div key="step2" {...fadeUp} transition={{ duration: 0.2 }} className="space-y-4">
+                <div key="step2" className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-bold text-[#DDEEF5]/85 mb-1">Celular</label>
@@ -771,7 +730,7 @@ export default function Register() {
                           inputMode="numeric"
                           onChange={handleChange}
                           value={formData.phone}
-                          className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.phone ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                          className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.phone ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-xs font-bold">
                           {formData.phone.length}/9
@@ -786,7 +745,7 @@ export default function Register() {
                         name="email"
                         onChange={handleChange}
                         value={formData.email}
-                        className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                        className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                       />
                       {fieldErrors.email && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.email}</p>}
                     </div>
@@ -800,7 +759,7 @@ export default function Register() {
                       onChange={handleChange}
                       value={formData.address}
                       placeholder="Ej: Av. Principal 123"
-                      className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.address ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                      className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.address ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                     />
                     {fieldErrors.address && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.address}</p>}
                   </div>
@@ -813,16 +772,16 @@ export default function Register() {
                       onChange={handleChange}
                       value={formData.sector}
                       placeholder="Ej: San Jerónimo, San Sebastián..."
-                      className={`w-full px-4 py-2.5 bg-white/5 backdrop-blur-md border ${fieldErrors.sector ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                      className={`w-full px-4 py-2.5 bg-white/5 bg-opacity-90 border ${fieldErrors.sector ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                     />
                     {fieldErrors.sector && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.sector}</p>}
                   </div>
-                </motion.div>
+                </div>
               )}
 
               {/* Paso 3: Seguridad de tu Cuenta */}
               {step === 3 && (
-                <motion.div key="step3" {...fadeUp} transition={{ duration: 0.2 }} className="space-y-4">
+                <div key="step3" className="space-y-4">
                   
                   <div className={`p-3 bg-white/5 rounded-2xl border ${fieldErrors.security_questions ? 'border-red-400/50' : 'border-white/10'}`}>
                     <p className="text-[#DDEEF5]/85 font-bold mb-3 text-sm flex items-center gap-2">
@@ -840,7 +799,7 @@ export default function Register() {
                             <select
                               value={q.question_id}
                               onChange={(e) => handleSecurityQuestionChange(index, 'question_id', e.target.value)}
-                              className={`w-full px-3 py-2 bg-white/5 backdrop-blur-md border ${fieldErrors.security_questions && !q.question_id ? 'border-red-400' : 'border-white/10'} rounded-xl text-white focus:outline-none focus:border-[#2CA792] focus:ring-2 focus:ring-[#2CA792]/20 transition-all font-semibold appearance-none text-xs`}
+                              className={`w-full px-3 py-2 bg-white/5 bg-opacity-90 border ${fieldErrors.security_questions && !q.question_id ? 'border-red-400' : 'border-white/10'} rounded-xl text-white focus:outline-none focus:border-[#2CA792] focus:ring-2 focus:ring-[#2CA792]/20 transition-all font-semibold appearance-none text-xs`}
                             >
                               <option value="" className="bg-[#0B1E2A]">Selecciona...</option>
                               {MOCK_SECURITY_QUESTIONS.map(mq => {
@@ -866,7 +825,7 @@ export default function Register() {
                             value={q.answer}
                             onChange={(e) => handleSecurityQuestionChange(index, 'answer', e.target.value)}
                             placeholder="Tu respuesta"
-                            className={`w-full px-3 py-2 bg-white/5 backdrop-blur-md border ${fieldErrors.security_questions && !q.answer.trim() ? 'border-red-400' : 'border-white/10'} rounded-xl text-white focus:outline-none focus:border-[#2CA792] focus:ring-2 focus:ring-[#2CA792]/20 transition-all font-semibold text-xs`}
+                            className={`w-full px-3 py-2 bg-white/5 bg-opacity-90 border ${fieldErrors.security_questions && !q.answer.trim() ? 'border-red-400' : 'border-white/10'} rounded-xl text-white focus:outline-none focus:border-[#2CA792] focus:ring-2 focus:ring-[#2CA792]/20 transition-all font-semibold text-xs`}
                           />
                         </div>
                       </div>
@@ -883,7 +842,7 @@ export default function Register() {
                           name="password"
                           onChange={handleChange}
                           value={formData.password}
-                          className={`w-full px-4 py-2.5 pr-10 bg-white/5 backdrop-blur-md border ${fieldErrors.password ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                          className={`w-full px-4 py-2.5 pr-10 bg-white/5 bg-opacity-90 border ${fieldErrors.password ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                         />
                         <button
                           type="button"
@@ -916,7 +875,7 @@ export default function Register() {
                           name="password_confirmation"
                           onChange={handleChange}
                           value={formData.password_confirmation}
-                          className={`w-full px-4 py-2.5 pr-10 bg-white/5 backdrop-blur-md border ${fieldErrors.password_confirmation ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
+                          className={`w-full px-4 py-2.5 pr-10 bg-white/5 bg-opacity-90 border ${fieldErrors.password_confirmation ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20' : 'border-white/10 focus:border-[#2CA792] focus:ring-[#2CA792]/20'} rounded-2xl text-white placeholder:text-white/35 focus:outline-none focus:ring-4 transition-all font-semibold`}
                         />
                         <button
                           type="button"
@@ -929,7 +888,7 @@ export default function Register() {
                       {fieldErrors.password_confirmation && <p className="text-red-400/90 text-xs mt-1.5 font-bold flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-red-400" /> {fieldErrors.password_confirmation}</p>}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
 
               {/* Botones de Navegación */}
@@ -970,7 +929,7 @@ export default function Register() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
       
       <Modal
