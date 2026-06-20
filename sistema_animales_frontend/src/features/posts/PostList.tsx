@@ -1749,7 +1749,7 @@ export default function PostList() {
             >
               <button
                 onClick={handleShowNewPosts}
-                className="bg-[#3484A5] hover:bg-[#2b6d8a] text-white px-6 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 transition-all transform hover:scale-105"
+                className="bg-[#3484A5] hover:bg-[#2b6d8a] text-white px-6 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 transition-all transform "
               >
                 <ArrowUp size={18} />
                 Nuevas Publicaciones
@@ -1967,7 +1967,7 @@ export default function PostList() {
                                   window.open(campaignPhoto, '_blank');
                                 }
                               }}
-                              className="flex items-center gap-2 bg-white  text-slate-700 hover:text-[#3484A5] px-4 py-2 sm:p-2.5 sm:px-2.5 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.15)] border border-white/50 hover:scale-105 transition-transform"
+                              className="flex items-center gap-2 bg-white  text-slate-700 hover:text-[#3484A5] px-4 py-2 sm:p-2.5 sm:px-2.5 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.15)] border border-white/50  transition-transform"
                               title="Descargar Flyer"
                             >
                               <Download size={20} strokeWidth={2.5} />
@@ -1991,7 +1991,7 @@ export default function PostList() {
                                   ? 'bg-emerald-100 text-emerald-700'
                                   : isFull
                                     ? 'bg-slate-200 text-slate-500'
-                                    : 'bg-[#3484A5] text-white hover:bg-[#2C7290] shadow-md shadow-[#3484A5]/20 hover:-translate-y-0.5'
+                                    : 'bg-[#3484A5] text-white hover:bg-[#2C7290] shadow-md shadow-[#3484A5]/20 '
                           }`}
                           disabled={campaign.status === 'CANCELLED' || campaign.status === 'FINISHED' || isRegistered || isFull}
                           onClick={() =>
@@ -2050,7 +2050,7 @@ export default function PostList() {
                   <motion.div
                     
                     key={`stray-${stray.id}`}
-                    className="relative bg-gradient-to-br from-white via-[#FFFBF3] to-orange-50/80 border border-white/80 rounded-3xl overflow-hidden shadow-xl shadow-orange-500/10 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-orange-500/15"
+                    className="relative bg-gradient-to-br from-white via-[#FFFBF3] to-orange-50/80 border border-white/80 rounded-3xl overflow-hidden shadow-xl shadow-orange-500/10 transition  hover:shadow-md hover:shadow-orange-500/15"
                   >
                     <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-orange-500 to-[#F0C84F]" />
                     <div className="p-5">
@@ -2146,7 +2146,7 @@ export default function PostList() {
                   <motion.div
                     
                     key={`post-${post.id}`}
-                    className="relative rounded-3xl border border-white/80 bg-gradient-to-br from-white via-white to-slate-50/50 overflow-hidden shadow-xl shadow-[#3484A5]/5 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#3484A5]/10"
+                    className="relative rounded-3xl border border-white/80 bg-gradient-to-br from-white via-white to-slate-50/50 overflow-hidden shadow-xl shadow-[#3484A5]/5 transition  hover:shadow-md hover:shadow-[#3484A5]/10"
                   >
                     <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#3484A5] via-[#2CA792] to-[#5CA6C5]" />
                     <div className="p-5">
@@ -2251,7 +2251,7 @@ export default function PostList() {
                           <img loading="lazy"
                             src={photoUrl}
                             alt=""
-                            className="w-full max-h-[400px] object-cover transition duration-500 group-hover:scale-105"
+                            className="w-full max-h-[400px] object-cover transition duration-500 group-"
                           />
                         </div>
                       ) : (
@@ -3496,7 +3496,7 @@ function PostStatCard({
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/80 p-4 shadow-xl shadow-[#3484A5]/10  transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#3484A5]/16">
+    <div className="group relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/80 p-4 shadow-xl shadow-[#3484A5]/10  transition  hover:shadow-md hover:shadow-[#3484A5]/16">
       <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-[#3484A5]/18 via-[#2CA792]/10 to-transparent transition group-hover:scale-125" />
       <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#3484A5] via-[#2CA792] to-[#5CA6C5] opacity-60" />
       <div className="flex items-center gap-3">
@@ -3742,7 +3742,7 @@ function PostImageCarousel({ photos, onClick }: { photos: Photo[], onClick?: () 
         <img loading="lazy"
           src={src}
           alt=""
-          className="w-full max-h-[400px] object-cover transition duration-500 group-hover:scale-105"
+          className="w-full max-h-[400px] object-cover transition duration-500 group-"
         />
       </div>
     );

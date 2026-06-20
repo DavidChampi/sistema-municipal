@@ -1585,7 +1585,7 @@ export default function AdoptionList() {
                 <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                   <button
                     type="button"
-                    className="group rounded-2xl border border-[#2CA792]/30 bg-gradient-to-br from-[#2CA792]/12 via-white to-[#5CA6C5]/12 p-5 text-left shadow-sm shadow-[#3484A5]/5 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#3484A5]/12"
+                    className="group rounded-2xl border border-[#2CA792]/30 bg-gradient-to-br from-[#2CA792]/12 via-white to-[#5CA6C5]/12 p-5 text-left shadow-sm shadow-[#3484A5]/5 transition  hover:shadow-md hover:shadow-[#3484A5]/12"
                     onClick={() => {
                       setRegistrationType('EXISTING');
                       setWizardStep('ADOPT_INFO');
@@ -1602,7 +1602,7 @@ export default function AdoptionList() {
 
                   <button
                     type="button"
-                    className="group rounded-2xl border border-amber-200/70 bg-gradient-to-br from-white via-amber-50/50 to-[#F0C84F]/12 p-5 text-left shadow-sm shadow-amber-200/20 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-amber-200/35"
+                    className="group rounded-2xl border border-amber-200/70 bg-gradient-to-br from-white via-amber-50/50 to-[#F0C84F]/12 p-5 text-left shadow-sm shadow-amber-200/20 transition  hover:shadow-md hover:shadow-amber-200/35"
                     onClick={() => {
                       setRegistrationType('NEW');
                       setWizardStep('REGISTER');
@@ -1833,7 +1833,7 @@ export default function AdoptionList() {
 
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold shadow-lg shadow-[#3484A5]/20 hover:shadow-xl hover:shadow-[#3484A5]/30 transition"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold shadow-lg shadow-[#3484A5]/20 hover:shadow-md hover:shadow-[#3484A5]/30 transition"
                   >
                     Siguiente paso
                   </button>
@@ -1911,7 +1911,7 @@ export default function AdoptionList() {
                       Foto de la publicación
                     </FieldLabel>
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center rounded-2xl border border-[#B7D6E3]/60 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/70 p-4 shadow-sm shadow-[#3484A5]/5">
-                      <label className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold cursor-pointer shadow-lg shadow-[#3484A5]/20 hover:shadow-xl hover:shadow-[#3484A5]/30 transition">
+                      <label className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold cursor-pointer shadow-lg shadow-[#3484A5]/20 hover:shadow-md hover:shadow-[#3484A5]/30 transition">
                         <Upload size={18} />
                         Seleccionar imagen
                         <input
@@ -2035,7 +2035,7 @@ export default function AdoptionList() {
                         'EXISTING' &&
                         !form.animal_id)
                     }
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold shadow-lg shadow-[#3484A5]/20 hover:shadow-xl hover:shadow-[#3484A5]/30 transition disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold shadow-lg shadow-[#3484A5]/20 hover:shadow-md hover:shadow-[#3484A5]/30 transition disabled:opacity-50"
                   >
                     {saving ? (
                       'Publicando...'

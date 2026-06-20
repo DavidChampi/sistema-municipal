@@ -207,7 +207,7 @@ export default function PublicPostCard({ post, onInteract }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-2xl border-l-4 border-l-[#2CA792] border-y border-r border-[#E2E8F0] shadow-[0_4px_20px_rgba(11,30,42,0.04)] overflow-hidden transition-all hover:shadow-[0_8px_30px_rgba(11,30,42,0.08)] hover:-translate-y-0.5">
+    <div className="bg-white rounded-2xl border-l-4 border-l-[#2CA792] border-y border-r border-[#E2E8F0] shadow-[0_4px_20px_rgba(11,30,42,0.04)] overflow-hidden transition-all hover:shadow-[0_8px_30px_rgba(11,30,42,0.08)] ">
       <div className="p-3.5 flex items-center justify-between border-b border-[#F2F9FC] bg-gradient-to-r from-white to-[#F9FCFD]">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#3484A5] to-[#2CA792] flex items-center justify-center text-white font-bold shadow-md">
