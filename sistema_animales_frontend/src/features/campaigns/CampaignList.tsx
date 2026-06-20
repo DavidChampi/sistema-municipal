@@ -1317,80 +1317,75 @@ function MobileCampaignCard({ campaign, hasRole, canManage, handlePreParticipate
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-white/80 backdrop-blur-sm rounded-2xl p-5 shadow-sm ring-1 ring-slate-200/60 overflow-hidden"
-    >
+    <div className="bg-white rounded-[20px] p-5 shadow-sm border border-slate-100/80">
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2CA792]/15 via-[#5CA6C5]/15 to-[#F0C84F]/10 border border-[#B7D6E3]/60 flex items-center justify-center shrink-0 shadow-sm">
-          <Megaphone size={22} className="text-[#3484A5]" />
+        <div className="w-12 h-12 rounded-full bg-[#EAF5FA] flex items-center justify-center shrink-0">
+          <Megaphone size={20} className="text-[#3484A5]" />
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="font-black text-slate-800 leading-tight mb-1">{campaign.title}</p>
-          <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">
+        <div className="min-w-0 flex-1 pt-1">
+          <p className="font-bold text-slate-800 leading-tight mb-1 truncate">{campaign.title}</p>
+          <p className="text-xs text-slate-500 font-medium uppercase tracking-wide truncate">
             {campaign.campaign_type?.name || 'Sin tipo'}
           </p>
         </div>
       </div>
 
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="mt-4 pt-4 border-t border-slate-100 space-y-3"
-          >
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500 font-bold">Estado</span>
-              <StatusPill status={campaign.status} />
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500 font-bold">Fecha</span>
-              <span className="font-bold text-slate-700 flex items-center gap-1.5"><Calendar size={14}/> {formatDate(campaign.scheduled_at)}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500 font-bold">Ubicación</span>
-              <span className="font-bold text-slate-700 truncate max-w-[150px] flex items-center gap-1.5"><MapPin size={14}/> {campaign.location || '-'}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-slate-500 font-bold">Inscritos</span>
-              <span className="font-bold text-slate-700 flex items-center gap-1.5"><Users size={14}/> {campaign.participants_count || 0} / {campaign.capacity || 'Sin límite'}</span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {expanded && (
+        <div className="mt-5 pt-4 border-t border-slate-100 space-y-3.5">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-slate-500 font-medium">Estado</span>
+            <StatusPill status={campaign.status} />
+          </div>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-slate-500 font-medium">Fecha</span>
+            <span className="font-medium text-slate-700 flex items-center gap-1.5">
+              <Calendar size={14} className="text-slate-400" /> {formatDate(campaign.scheduled_at)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-slate-500 font-medium">Ubicación</span>
+            <span className="font-medium text-slate-700 truncate max-w-[150px] flex items-center gap-1.5">
+              <MapPin size={14} className="text-slate-400" /> {campaign.location || '-'}
+            </span>
+          </div>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-slate-500 font-medium">Cupos</span>
+            <span className="font-medium text-slate-700 flex items-center gap-1.5">
+              <Users size={14} className="text-slate-400" /> 
+              {campaign.participants_count || 0} / {campaign.capacity || 'Sin límite'}
+            </span>
+          </div>
+        </div>
+      )}
 
-      <div className="mt-5 flex items-center justify-between gap-3 pt-4 border-t border-slate-100/60">
+      <div className="mt-5 flex items-center justify-between pt-4 border-t border-slate-100">
         <button
           onClick={() => setExpanded(!expanded)}
-          className="text-xs font-black text-[#3484A5] flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-[#3484A5]/10 transition bg-slate-50"
+          className="text-xs font-semibold text-slate-500 flex items-center gap-1 px-2 py-2 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition-colors"
         >
-          {expanded ? 'Ver menos' : 'Ver más'} 
-          <ChevronDown size={16} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          {expanded ? 'Ocultar' : 'Ver más'} 
+          <ChevronDown size={16} className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
         </button>
 
         <div className="flex gap-2">
           {hasRole('CITIZEN') && !canManage && campaign.status === 'PUBLISHED' ? (
             <button
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white text-xs font-black shadow-md hover:shadow-lg transition"
+              className="px-5 py-2 rounded-xl bg-[#3484A5] text-white text-xs font-semibold shadow-sm active:scale-95 transition-transform"
               onClick={() => handlePreParticipate(campaign.id)}
             >
               Inscribirse
             </button>
           ) : (
             <button
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-gradient-to-br from-white to-[#EAF5FA] text-[#3484A5] text-xs font-black ring-1 ring-[#B7D6E3]/50 transition hover:-translate-y-0.5 hover:shadow-md"
+              className="px-4 py-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold active:scale-95 transition-transform hover:bg-slate-100"
               onClick={() => fetchDetail(campaign.id)}
             >
-              Ver detalle
+              Ver campaña
             </button>
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
