@@ -360,7 +360,7 @@ export default function AdminLayout() {
 
 
 
-        <div className={`flex-1 overflow-y-auto relative ${isFieldRole ? 'pb-24' : ''} ${(!location.pathname.includes('/animals') && location.pathname !== '/admin/dashboard') ? 'p-4 md:p-8' : ''}`}>
+        <div className={`flex-1 overflow-y-auto relative ${(!location.pathname.includes('/animals') && location.pathname !== '/admin/dashboard') ? 'p-4 md:p-8' : ''}`}>
           
           {/* STATIC USER BADGE (TOP RIGHT) */}
           {user && (
@@ -392,37 +392,7 @@ export default function AdminLayout() {
         </div>
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION FOR FIELD ROLES */}
-      {isFieldRole && (
-        <nav
-          className="md:hidden fixed bottom-0 left-0 right-0 flex items-center bg-[#21586E] shadow-[0_-10px_20px_rgba(0,0,0,0.15)] z-[100] pb-[env(safe-area-inset-bottom)] overflow-x-auto overflow-y-hidden no-scrollbar"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          <div className="flex w-full items-center justify-between gap-2 px-6 py-2 min-w-max mx-auto">
-            {filteredMenu.map(item => {
-              const active = isActive(item.path);
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className="relative group flex flex-col items-center justify-center flex-shrink-0 w-12 h-12"
-                  title={item.name}
-                >
-                  <div
-                    className={`flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 ${active
-                        ? 'bg-gradient-to-br from-[#2CA792] to-[#3484A5] text-white shadow-lg shadow-[#2CA792]/40 scale-110'
-                        : 'text-white/60 hover:text-white/90 hover:bg-white/10'
-                      }`}
-                  >
-                    <item.icon size={20} strokeWidth={active ? 2.5 : 2} />
-                  </div>
-                  {/* Tooltip visible only on long press or depending on device, but we hide text to match the design */}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+
 
     </div>
   );
