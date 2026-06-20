@@ -4,7 +4,7 @@ import {
   useCallback,
 } from 'react';
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import {
   Plus,
@@ -22,6 +22,7 @@ import {
   Activity,
   Info,
   Type,
+  ChevronDown,
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
@@ -940,7 +941,21 @@ export default function CampaignList() {
               animate="visible"
               className="overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/80 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30"
             >
-              <div className="overflow-x-auto">
+              <div className="md:hidden space-y-4 mb-4">
+                {campaigns.map((campaign) => (
+                  <MobileCampaignCard
+                    key={campaign.id}
+                    campaign={campaign}
+                    hasRole={hasRole}
+                    canManage={canManage}
+                    handlePreParticipate={handlePreParticipate}
+                    fetchDetail={fetchDetail}
+                    formatDate={formatDate}
+                    StatusPill={StatusPill}
+                  />
+                ))}
+              </div>
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full min-w-full lg:min-w-[1000px] text-left text-sm text-slate-600">
                   <thead className="border-b border-[#B7D6E3]/50 bg-gradient-to-r from-[#F8FCFD] via-white to-[#EAF5FA] text-[#5B7290] font-black uppercase text-[11px] tracking-wider">
                     <tr>
@@ -1295,6 +1310,87 @@ export default function CampaignList() {
         )}
       </div>
     </div>
+  );
+}
+
+function MobileCampaignCard({ campaign, hasRole, canManage, handlePreParticipate, fetchDetail, formatDate, StatusPill }: any) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-white/80 backdrop-blur-sm rounded-2xl p-5 shadow-sm ring-1 ring-slate-200/60 overflow-hidden"
+    >
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2CA792]/15 via-[#5CA6C5]/15 to-[#F0C84F]/10 border border-[#B7D6E3]/60 flex items-center justify-center shrink-0 shadow-sm">
+          <Megaphone size={22} className="text-[#3484A5]" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-black text-slate-800 leading-tight mb-1">{campaign.title}</p>
+          <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">
+            {campaign.campaign_type?.name || 'Sin tipo'}
+          </p>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="mt-4 pt-4 border-t border-slate-100 space-y-3"
+          >
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-slate-500 font-bold">Estado</span>
+              <StatusPill status={campaign.status} />
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-slate-500 font-bold">Fecha</span>
+              <span className="font-bold text-slate-700 flex items-center gap-1.5"><Calendar size={14}/> {formatDate(campaign.scheduled_at)}</span>
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-slate-500 font-bold">Ubicación</span>
+              <span className="font-bold text-slate-700 truncate max-w-[150px] flex items-center gap-1.5"><MapPin size={14}/> {campaign.location || '-'}</span>
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-slate-500 font-bold">Inscritos</span>
+              <span className="font-bold text-slate-700 flex items-center gap-1.5"><Users size={14}/> {campaign.participants_count || 0} / {campaign.capacity || 'Sin límite'}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="mt-5 flex items-center justify-between gap-3 pt-4 border-t border-slate-100/60">
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="text-xs font-black text-[#3484A5] flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-[#3484A5]/10 transition bg-slate-50"
+        >
+          {expanded ? 'Ver menos' : 'Ver más'} 
+          <ChevronDown size={16} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+        </button>
+
+        <div className="flex gap-2">
+          {hasRole('CITIZEN') && !canManage && campaign.status === 'PUBLISHED' ? (
+            <button
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white text-xs font-black shadow-md hover:shadow-lg transition"
+              onClick={() => handlePreParticipate(campaign.id)}
+            >
+              Inscribirse
+            </button>
+          ) : (
+            <button
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-gradient-to-br from-white to-[#EAF5FA] text-[#3484A5] text-xs font-black ring-1 ring-[#B7D6E3]/50 transition hover:-translate-y-0.5 hover:shadow-md"
+              onClick={() => fetchDetail(campaign.id)}
+            >
+              Ver detalle
+            </button>
+          )}
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
