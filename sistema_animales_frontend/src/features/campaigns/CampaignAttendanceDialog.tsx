@@ -17,6 +17,8 @@ import type { Campaign } from './types';
 
 interface Props {
   campaign: Campaign;
+  activeCampaigns?: Campaign[];
+  onChangeCampaign?: (c: Campaign) => void;
   onClose: () => void;
   onVaccineApplied: () => void;
 }
@@ -119,6 +121,8 @@ function StatCard({
 
 export default function CampaignAttendanceDialog({
   campaign,
+  activeCampaigns,
+  onChangeCampaign,
   onClose,
   onVaccineApplied,
 }: Props) {
@@ -340,9 +344,28 @@ export default function CampaignAttendanceDialog({
                       : 'Lista de Inscritos'}
                 </h2>
 
-                <p className="text-sm text-white/80 font-medium truncate">
-                  {campaign.title}
-                </p>
+                {activeCampaigns && activeCampaigns.length > 1 && isInProgress ? (
+                  <select
+                    className="mt-1 bg-white/10 text-white border border-white/30 rounded-lg px-2 py-1 text-sm font-medium outline-none focus:bg-[#3484A5] transition-colors max-w-full"
+                    value={campaign.id}
+                    onChange={(e) => {
+                      const selected = activeCampaigns.find(c => c.id === Number(e.target.value));
+                      if (selected && onChangeCampaign) {
+                        onChangeCampaign(selected);
+                      }
+                    }}
+                  >
+                    {activeCampaigns.map(c => (
+                      <option key={c.id} value={c.id} className="text-slate-800">
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="text-sm text-white/80 font-medium truncate mt-1">
+                    {campaign.title}
+                  </p>
+                )}
               </div>
             </div>
 

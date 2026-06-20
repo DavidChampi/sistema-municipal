@@ -1288,7 +1288,10 @@ export default function CampaignList() {
 
         {showAttendance && showDetail && (
           <CampaignAttendanceDialog
+            key={showDetail.id}
             campaign={showDetail}
+            activeCampaigns={campaigns.filter((c) => c.status === 'IN_PROGRESS')}
+            onChangeCampaign={(c) => setShowDetail(c)}
             onClose={() => setShowAttendance(false)}
             onVaccineApplied={() => {
               campaignService
