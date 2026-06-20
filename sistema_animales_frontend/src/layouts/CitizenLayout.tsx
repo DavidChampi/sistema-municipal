@@ -68,8 +68,8 @@ export default function CitizenLayout() {
   const navigate = useNavigate();
 
   const [unreadCount, setUnreadCount] = useState(0);
-  const [isSidebarOpen, setIsSidebarOpen] =
-    useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
 
@@ -160,12 +160,18 @@ export default function CitizenLayout() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900">
+      {/* Mobile Backdrop */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm md:hidden transition-opacity"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden w-[288px] flex-col bg-gradient-to-b from-[#3484A5] via-[#2C7290] to-[#21586E] border-r border-white/10 shadow-2xl shadow-slate-900/10 transition-transform duration-300 ease-out md:flex ${
-          isSidebarOpen
-            ? 'translate-x-0'
-            : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[288px] flex-col bg-gradient-to-b from-[#3484A5] via-[#2C7290] to-[#21586E] border-r border-white/10 shadow-2xl shadow-slate-900/10 transition-transform duration-300 ease-out ${
+          isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        } ${isSidebarOpen ? 'md:translate-x-0' : 'md:-translate-x-full'}`}
       >
         <div className="flex h-[78px] items-center justify-between border-b border-white/10 px-5">
           <div className="flex items-center gap-3 overflow-hidden">
@@ -188,9 +194,10 @@ export default function CitizenLayout() {
           </div>
 
           <button
-            onClick={() =>
-              setIsSidebarOpen((value) => !value)
-            }
+            onClick={() => {
+              setIsSidebarOpen((value) => !value);
+              setIsMobileMenuOpen(false);
+            }}
             className="p-2 text-white/70 hover:text-white rounded-xl hover:bg-white/10 transition-colors shrink-0"
             aria-label="Ocultar menu"
           >
@@ -208,6 +215,7 @@ export default function CitizenLayout() {
                 <Link
                   key={item.path}
                   to={item.path}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   className={`group relative flex items-center gap-3 rounded-2xl px-3 py-3 transition-all ${
                     active
                       ? 'bg-gradient-to-r from-[#2CA792] to-[#5CA6C5] text-white shadow-lg shadow-[#2CA792]/25'
@@ -387,26 +395,35 @@ export default function CitizenLayout() {
       )}
 
       <main
-        className={`flex-1 h-full overflow-y-auto pb-20 md:pb-0 relative bg-slate-50 transition-[padding] duration-300 ${
+        className={`flex-1 h-full overflow-y-auto pb-6 relative bg-slate-50 transition-[padding] duration-300 ${
           isSidebarOpen ? 'md:pl-[288px]' : 'md:pl-0'
         }`}
       >
         <header className="md:hidden sticky top-0 z-30 h-16 flex items-center justify-between px-4 bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] border-b border-white/10 shadow-lg shadow-slate-900/10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 border border-white/15">
+          <button 
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="p-2 -ml-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors flex items-center justify-center"
+            aria-label="Abrir menú"
+          >
+            <Menu size={26} />
+          </button>
+          
+          <div className="flex items-center justify-center gap-2 absolute left-1/2 -translate-x-1/2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 border border-white/15">
               <img
                 src={municipalLogo}
                 alt="Municipalidad"
-                className="h-8 w-8 object-contain"
+                className="h-6 w-6 object-contain"
               />
             </div>
-            <span className="font-black text-lg text-white tracking-wide">
+            <span className="font-black text-base text-white tracking-wide">
               SIRACOM
             </span>
           </div>
+          
           <button 
             onClick={handleLogout} 
-            className="p-2 -mr-2 text-rose-300 hover:text-rose-100 hover:bg-rose-500/20 rounded-xl transition-colors flex items-center gap-2"
+            className="p-2 -mr-2 text-rose-300 hover:text-rose-100 hover:bg-rose-500/20 rounded-xl transition-colors flex items-center justify-center"
             aria-label="Cerrar sesión"
           >
             <LogOut size={22} />
@@ -418,42 +435,7 @@ export default function CitizenLayout() {
         </div>
       </main>
 
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 flex items-center justify-around z-50 bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] border-t border-white/10 shadow-2xl shadow-slate-900/20">
-        {navItems.map((item) => {
-          const active = isActive(item.path);
-          const Icon = item.icon;
 
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`relative p-2 flex flex-col items-center justify-center rounded-2xl transition ${
-                active
-                  ? 'text-white bg-gradient-to-r from-[#2CA792] to-[#5CA6C5] shadow-lg shadow-[#2CA792]/20'
-                  : 'text-white/55'
-              }`}
-              title={item.name}
-            >
-              <div>
-                <Icon
-                  size={23}
-                  strokeWidth={active ? 2.6 : 2}
-                  className={item.path === '/app/notifications' && unreadCount > 0 && !active ? 'text-amber-300' : ''}
-                />
-              </div>
-
-              {item.path === '/app/notifications' &&
-                unreadCount > 0 && (
-                  <span className="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border-2 border-[#3484A5]">
-                    {unreadCount > 99
-                      ? '+99'
-                      : unreadCount}
-                  </span>
-                )}
-            </Link>
-          );
-        })}
-      </nav>
 
       {user && user.has_security_questions === false && (
         <SetupSecurityQuestions />
