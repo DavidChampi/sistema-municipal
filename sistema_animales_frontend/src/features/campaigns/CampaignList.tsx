@@ -23,6 +23,7 @@ import {
   Info,
   Type,
   ChevronDown,
+  Search,
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
@@ -317,6 +318,19 @@ export default function CampaignList() {
     useState<CampaignFormData>(emptyForm);
   const [confirmDialog, setConfirmDialog] =
     useState<ConfirmDialog | null>(null);
+
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilters((prev) => ({
+        ...prev,
+        search: searchTerm || undefined,
+        page: 1,
+      }));
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -892,36 +906,76 @@ export default function CampaignList() {
           </div>
         </motion.div>
 
-        {canManage && (
+        {(canManage || campaigns.length > 0 || searchTerm !== '') && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-4 shadow-2xl shadow-[#3484A5]/10  ring-1 ring-[#B7D6E3]/30 mb-6"
+            className="relative overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/95 via-[#F8FCFD]/90 to-[#EAF5FA]/85 p-4 shadow-2xl shadow-[#3484A5]/10 ring-1 ring-[#B7D6E3]/30 mb-6 flex flex-col lg:flex-row gap-4 items-center justify-between"
           >
             <div className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#3484A5]/10 blur-3xl" />
             <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#2CA792] via-[#5CA6C5] to-[#F0C84F]" />
-            <select
-              className="relative h-12 w-full md:w-72 px-4 rounded-2xl border border-[#B7D6E3]/70 bg-white/85 text-sm font-semibold text-slate-700 shadow-sm shadow-[#3484A5]/5 outline-none transition focus:border-[#3484A5]/45 focus:bg-white focus:ring-4 focus:ring-[#3484A5]/10"
-              value={filters.status || ''}
-              onChange={(e) =>
-                setFilters({
-                  status:
-                    e.target.value || undefined,
-                  page: 1,
-                })
-              }
-            >
-              <option value="">
-                Todos los estados
-              </option>
-              {Object.entries(STATUS_MAP).map(
-                ([value, status]) => (
-                  <option key={value} value={value}>
-                    {status.label}
-                  </option>
-                )
+            
+            <div className="relative w-full lg:w-96">
+              <Search
+                size={18}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#3484A5]"
+              />
+              <input
+                type="text"
+                placeholder="Buscar campaña por nombre o ubicación..."
+                className="relative h-12 w-full pl-11 pr-4 rounded-2xl border border-[#B7D6E3]/70 bg-white/85 text-sm font-semibold text-slate-700 shadow-sm shadow-[#3484A5]/5 outline-none transition focus:border-[#3484A5]/45 focus:bg-white focus:ring-4 focus:ring-[#3484A5]/10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            <div className="relative flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+              {hasRole('VETERINARIAN') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      veterinarian_id: prev.veterinarian_id ? undefined : user?.id?.toString(),
+                      page: 1,
+                    }));
+                  }}
+                  className={`flex items-center justify-center gap-2 h-12 px-5 rounded-2xl text-sm font-bold border transition-all ${
+                    filters.veterinarian_id
+                      ? 'bg-[#3484A5] text-white border-[#3484A5] shadow-lg shadow-[#3484A5]/20'
+                      : 'bg-white/85 text-[#3484A5] border-[#B7D6E3]/70 hover:bg-white hover:border-[#3484A5]/40'
+                  }`}
+                >
+                  <Syringe size={18} />
+                  Mis Campañas
+                </button>
               )}
-            </select>
+
+              {canManage && (
+                <select
+                  className="relative h-12 w-full sm:w-56 px-4 rounded-2xl border border-[#B7D6E3]/70 bg-white/85 text-sm font-semibold text-slate-700 shadow-sm shadow-[#3484A5]/5 outline-none transition focus:border-[#3484A5]/45 focus:bg-white focus:ring-4 focus:ring-[#3484A5]/10"
+                  value={filters.status || ''}
+                  onChange={(e) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      status: e.target.value || undefined,
+                      page: 1,
+                    }))
+                  }
+                >
+                  <option value="">
+                    Todos los estados
+                  </option>
+                  {Object.entries(STATUS_MAP).map(
+                    ([value, status]) => (
+                      <option key={value} value={value}>
+                        {status.label}
+                      </option>
+                    )
+                  )}
+                </select>
+              )}
+            </div>
           </motion.div>
         )}
 

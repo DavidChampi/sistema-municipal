@@ -52,6 +52,8 @@ export interface CampaignFormData {
 
 export interface CampaignFilters {
   status?: string;
+  veterinarian_id?: string;
+  search?: string;
   page?: number;
   per_page?: number;
 }

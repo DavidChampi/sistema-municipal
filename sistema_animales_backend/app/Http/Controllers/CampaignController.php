@@ -36,6 +36,18 @@ class CampaignController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('veterinarian_id')) {
+            $query->where('veterinarian_id', $request->veterinarian_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('location', 'like', "%{$search}%");
+            });
+        }
+
         return response()->json($query->orderByDesc('scheduled_at')->paginate($request->get('per_page', 15)));
     }
 
