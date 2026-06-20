@@ -1611,12 +1611,9 @@ export default function PostList() {
         <motion.div
           initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#3484A5] via-[#2C7290] to-[#21586E] p-6 sm:p-8 shadow-2xl shadow-[#3484A5]/25 mb-6 ring-1 ring-white/25"
+          className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#3484A5] via-[#2C7290] to-[#21586E] p-6 sm:p-8 shadow-md mb-6 border border-white/20"
         >
-          <div className="absolute inset-0 opacity-10 hidden md:block pointer-events-none">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full blur-2xl -translate-x-1/2 translate-y-1/2" />
-          </div>
+          
 
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="flex items-center gap-5">
@@ -1637,7 +1634,7 @@ export default function PostList() {
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/15 border border-white/25 text-white font-semibold shadow-xl shadow-[#3484A5]/20 hover:bg-white/25 transition ring-1 ring-white/10"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/15 border border-white/25 text-white font-semibold shadow-sm hover:bg-white/25 transition ring-1 ring-white/10"
                 onClick={() => {
                   if (canCreateRegular) {
                     setShowForm(true);
@@ -1654,7 +1651,7 @@ export default function PostList() {
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold shadow-xl shadow-amber-500/25 hover:brightness-105 transition"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold shadow-sm hover:brightness-105 transition"
                 onClick={() =>
                   setShowCitizenStrayModal(true)
                 }
