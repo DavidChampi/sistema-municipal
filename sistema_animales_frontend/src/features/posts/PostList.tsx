@@ -66,6 +66,7 @@ import { campaignService } from '../campaigns/services';
 import { strayAnimalService } from '../strayAnimals/services';
 import type { PaginatedResponse } from '../../shared/types/api';
 import LoadingSpinner from '../../shared/components/LoadingSpinner';
+import PullToRefresh from '../../shared/components/PullToRefresh';
 import EmptyState from '../../shared/components/EmptyState';
 import Modal from '../../shared/components/Modal';
 import { Badge } from '../../shared/components/Badge';
@@ -1595,6 +1596,7 @@ export default function PostList() {
   if (loading) return <LoadingSpinner />;
 
   return (
+    <PullToRefresh onRefresh={async () => { await fetchPosts({ showFullLoader: false }); }}>
     <div
       className="relative min-h-screen overflow-hidden bg-[#EAF5FA] bg-cover p-4 sm:p-6"
       style={{
@@ -2918,6 +2920,7 @@ export default function PostList() {
         />
       </div>
     </div>
+    </PullToRefresh>
   );
 }
 
