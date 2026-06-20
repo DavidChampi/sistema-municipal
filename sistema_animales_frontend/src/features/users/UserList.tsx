@@ -368,32 +368,61 @@ export default function UserList() {
           text: 'Usuario actualizado correctamente',
           type: 'success',
         });
+        
+        fetchUsers();
+        setTimeout(() => {
+          setShowForm(false);
+          setMessage({ text: '', type: '' });
+          setEditingId(null);
+          setForm({
+            first_name: '',
+            last_name: '',
+            identity_document: '',
+            email: '',
+            username: '',
+            password: '',
+            phone: '',
+            address: '',
+            sector: '',
+            role: form.role,
+          });
+        }, 1500);
       } else {
-        await userService.create(payload);
+        const res = await userService.create(payload) as any;
         setMessage({
           text: 'Usuario registrado correctamente',
           type: 'success',
         });
+        
+        fetchUsers();
+        
+        const newUserId = res.data?.data?.id || res.data?.id;
+        if (newUserId && window.confirm(`¿Desea registrarle una mascota a ${payload.first_name} ahora mismo?`)) {
+          setShowForm(false);
+          setMessage({ text: '', type: '' });
+          setEditingId(null);
+          navigate('/admin/animals/new', { state: { prefilledOwnerId: newUserId } });
+          return;
+        }
+
+        setTimeout(() => {
+          setShowForm(false);
+          setMessage({ text: '', type: '' });
+          setEditingId(null);
+          setForm({
+            first_name: '',
+            last_name: '',
+            identity_document: '',
+            email: '',
+            username: '',
+            password: '',
+            phone: '',
+            address: '',
+            sector: '',
+            role: form.role,
+          });
+        }, 1000);
       }
-      
-      fetchUsers();
-      setTimeout(() => {
-        setShowForm(false);
-        setMessage({ text: '', type: '' });
-        setEditingId(null);
-        setForm({
-          first_name: '',
-          last_name: '',
-          identity_document: '',
-          email: '',
-          username: '',
-          password: '',
-          phone: '',
-          address: '',
-          sector: '',
-          role: form.role,
-        });
-      }, 1500);
     } catch (err: any) {
       const errorMsg = err.response?.data?.message || 'Error al guardar usuario';
       window.alert(errorMsg);
