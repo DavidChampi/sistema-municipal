@@ -499,9 +499,9 @@ export default function CampaignList() {
   const handleDelete = (id: number) => {
     setConfirmDialog({
       isOpen: true,
-      title: 'Eliminar borrador',
+      title: 'Eliminar campaña',
       message:
-        'Esta acción eliminara el borrador permanentemente y no se puede deshacer.',
+        'Esta acción eliminará la campaña permanentemente y no se puede deshacer.',
       type: 'danger',
       action: async () => {
         try {
@@ -668,42 +668,44 @@ export default function CampaignList() {
   ) => {
     const buttons: ReactNode[] = [];
 
-    if (
-      canManageFull &&
-      campaign.status === 'DRAFT'
-    ) {
-      buttons.push(
-        <button
-          key="publish"
-          className="px-4 py-2.5 rounded-xl bg-[#3484A5] text-white text-sm font-bold shadow-lg hover:bg-[#2a6a85] transition"
-          onClick={() =>
-            handleStatusChange(
-              campaign.id,
-              'PUBLISHED'
-            )
-          }
-        >
-          Publicar
-        </button>
-      );
-      buttons.push(
-        <button
-          key="edit"
-          className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold hover:bg-slate-100 transition"
-          onClick={() => handleEdit(campaign)}
-        >
-          Editar
-        </button>
-      );
-      buttons.push(
-        <button
-          key="delete"
-          className="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-sm font-bold hover:bg-rose-100 transition"
-          onClick={() => handleDelete(campaign.id)}
-        >
-          Eliminar
-        </button>
-      );
+    if (canManageFull) {
+      if (campaign.status === 'DRAFT') {
+        buttons.push(
+          <button
+            key="publish"
+            className="px-4 py-2.5 rounded-xl bg-[#3484A5] text-white text-sm font-bold shadow-lg hover:bg-[#2a6a85] transition"
+            onClick={() =>
+              handleStatusChange(
+                campaign.id,
+                'PUBLISHED'
+              )
+            }
+          >
+            Publicar
+          </button>
+        );
+        buttons.push(
+          <button
+            key="edit"
+            className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold hover:bg-slate-100 transition"
+            onClick={() => handleEdit(campaign)}
+          >
+            Editar
+          </button>
+        );
+      }
+
+      if (campaign.status === 'DRAFT' || campaign.status === 'CANCELLED') {
+        buttons.push(
+          <button
+            key="delete"
+            className="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-sm font-bold hover:bg-rose-100 transition"
+            onClick={() => handleDelete(campaign.id)}
+          >
+            Eliminar
+          </button>
+        );
+      }
     }
 
     if (canManage) {

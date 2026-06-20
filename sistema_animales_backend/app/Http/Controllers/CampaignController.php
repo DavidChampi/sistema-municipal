@@ -143,14 +143,14 @@ class CampaignController extends Controller
     }
 
     /**
-     * Delete campaign (only if DRAFT)
+     * Delete campaign (only if DRAFT or CANCELLED)
      */
     public function destroy(Campaign $campaign): JsonResponse
     {
         Gate::authorize('delete', $campaign);
 
-        if ($campaign->status !== 'DRAFT') {
-            return response()->json(['message' => 'Solo se pueden eliminar campañas en estado Borrador.'], 422);
+        if (!in_array($campaign->status, ['DRAFT', 'CANCELLED'])) {
+            return response()->json(['message' => 'Solo se pueden eliminar campañas en estado Borrador o Cancelada.'], 422);
         }
 
         $campaign->delete();
