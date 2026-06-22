@@ -60,6 +60,7 @@ class BackupController extends Controller
             '-h', $dbHost,
             '-P', $dbPort,
             '-u', $dbUser,
+            '--no-tablespaces',
         ];
 
         if (!empty($dbPass)) {
