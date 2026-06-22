@@ -61,6 +61,7 @@ class BackupController extends Controller
             '-P', $dbPort,
             '-u', $dbUser,
             '--no-tablespaces',
+            '--skip-ssl',
         ];
 
         if (!empty($dbPass)) {
