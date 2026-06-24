@@ -263,34 +263,36 @@ export default function Login() {
       {/* RIGHT PANEL */}
       <div className="w-full lg:w-[45%] relative flex items-center justify-center overflow-hidden h-full bg-[#0B1E2A]">
         {/* Fixed Background for smooth scrolling */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 z-0 pointer-events-none transform-gpu">
           <img
             src={loginBg}
             alt="Background"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transform-gpu"
+            loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0B1E2A]/92 via-[#0F2A3A]/90 to-[#0B1E2A]/95 " />
-          <div className="absolute top-10 right-10 w-48 h-48 bg-[#3484A5]/25 rounded-full blur-[80px] hidden md:block" />
-          <div className="absolute bottom-10 left-10 w-64 h-64 bg-[#2CA792]/18 rounded-full blur-[100px] hidden md:block" />
-          <div className="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-[#3484A5]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0B1E2A]/85 via-[#0F2A3A]/80 to-[#0B1E2A]/90 md:from-[#0B1E2A]/92 md:via-[#0F2A3A]/90 md:to-[#0B1E2A]/95" />
+          <div className="absolute top-10 right-10 w-48 h-48 bg-[#3484A5]/25 rounded-full blur-[80px] hidden md:block transform-gpu" />
+          <div className="absolute bottom-10 left-10 w-64 h-64 bg-[#2CA792]/18 rounded-full blur-[100px] hidden md:block transform-gpu" />
+          <div className="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-[#3484A5]/35 to-transparent hidden md:block" />
         </div>
 
+        <Link
+          to="/"
+          className="absolute top-6 left-6 z-50 flex items-center gap-2 text-white/70 hover:text-white transition-colors text-sm font-semibold bg-white/5 hover:bg-white/10 px-4 py-2.5 rounded-xl backdrop-blur-md border border-white/10 shadow-lg"
+        >
+          <ArrowLeft size={18} />
+          <span className="hidden sm:inline">Volver al Muro</span>
+          <span className="sm:hidden">Volver</span>
+        </Link>
+
         {/* Compact Form Container */}
-        <div className="flex-1 flex flex-col justify-center items-center relative z-10 px-4 sm:px-6">
-          <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
-            <Link
-              to="/"
-              className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-opacity-90 border border-white/10"
-            >
-              <ArrowLeft size={16} />
-              Volver al Muro
-            </Link>
-          </div>
-          <div            className="relative z-10 w-full max-w-xl mx-5 my-2"
-          >
-            <div className="bg-white/[0.06] bg-[#0B1E2A]/90 rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-6 sm:p-8">
-              <div                className="flex justify-center mb-4"
-              >
+        <div className="flex-1 flex flex-col justify-center items-center relative z-10 px-4 sm:px-6 w-full">
+          <div className="relative z-10 w-full max-w-[420px] mx-auto mt-10">
+            <div className="bg-gradient-to-b from-[#132E40] to-[#0B1E2A] rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 border-t-white/20 p-6 sm:p-10 relative overflow-hidden">
+              {/* Brillo sutil en la parte superior */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#2CA792]/50 to-transparent" />
+              
+              <div className="flex justify-center mb-4 relative z-10">
                 <img
                   src={logoMunicipalidad}
                   alt="Municipalidad"

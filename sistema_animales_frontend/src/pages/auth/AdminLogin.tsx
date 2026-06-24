@@ -229,16 +229,17 @@ export default function AdminLogin() {
       {/* RIGHT PANEL */}
       <div className="w-full lg:w-[45%] h-full relative flex flex-col overflow-hidden bg-[#0B1E2A]">
         {/* Fixed Background for smooth scrolling */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 z-0 pointer-events-none transform-gpu">
           <img
             src={loginBg}
             alt="Background"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transform-gpu"
+            loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0B1E2A]/92 via-[#0F2A3A]/90 to-[#0B1E2A]/95 backdrop-blur-[3px]" />
-          <div className="absolute top-10 right-10 w-48 h-48 bg-[#3484A5]/25 rounded-full blur-[80px]" />
-          <div className="absolute bottom-10 left-10 w-64 h-64 bg-[#2CA792]/18 rounded-full blur-[100px]" />
-          <div className="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-[#3484A5]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0B1E2A]/98 via-[#0F2A3A]/95 to-[#0B1E2A]/98 md:from-[#0B1E2A]/92 md:via-[#0F2A3A]/90 md:to-[#0B1E2A]/95 md:backdrop-blur-[3px]" />
+          <div className="absolute top-10 right-10 w-48 h-48 bg-[#3484A5]/25 rounded-full blur-[80px] hidden md:block transform-gpu" />
+          <div className="absolute bottom-10 left-10 w-64 h-64 bg-[#2CA792]/18 rounded-full blur-[100px] hidden md:block transform-gpu" />
+          <div className="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-[#3484A5]/35 to-transparent hidden md:block" />
         </div>
 
         {/* Compact Form Container */}
@@ -257,11 +258,14 @@ export default function AdminLogin() {
             transition={{ duration: 0.3, delay: 0.04 }}
             className="w-full max-w-[380px] shrink-0"
           >
-            <div className="bg-white/[0.06] backdrop-blur-2xl rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.28)] border border-white/10 p-6 sm:p-8">
+            <div className="bg-gradient-to-b from-[#132E40] to-[#0B1E2A] rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 border-t-white/20 p-6 sm:p-10 relative overflow-hidden">
+              {/* Brillo sutil en la parte superior */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#2CA792]/50 to-transparent" />
+              
               <motion.div
                 {...fadeUp}
                 transition={{ delay: 0.07, duration: 0.3 }}
-                className="flex justify-center mb-5"
+                className="flex justify-center mb-5 relative z-10"
               >
                 <img
                   src={logoMunicipalidad}

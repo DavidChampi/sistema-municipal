@@ -3,6 +3,7 @@
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&family=Gloria+Hallelujah&family=Alex+Brush&display=swap');
 
 /* =========================================================
    SIRACOM — MUNICIPALIDAD SAN JERÓNIMO
@@ -37,8 +38,25 @@
   --surface:           #FFFFFF;
   --background:        #FFFFFF;
 
+  /* ===== SHADCN / TEMPLATE VARS ===== */
+  --foreground:        #0B1E2A;
+  --card:              #FFFFFF;
+  --card-foreground:   #0B1E2A;
+  --popover:           #FFFFFF;
+  --popover-foreground:#0B1E2A;
+  --primary-foreground:#FFFFFF;
+  --secondary-foreground:#3484A5;
+  --muted:             #F1F5F9;
+  --muted-foreground:  #64748B;
+  --accent-foreground: #0B1E2A;
+  --destructive:       #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --input:             transparent;
+  --input-background:  #F8FAFC;
+  --ring:              #3484A5;
+
   /* ===== BORDES ===== */
-  --border:            #D9E7EE;
+  --border:            #E2E8F0;
   --border-light:      #EDF3F7;
 
   /* ===== TEXTOS ===== */
@@ -64,12 +82,12 @@
   --sidebar-width:     250px;
   --topbar-height:     60px;
 
-  /* ===== RADIOS ===== */
-  --radius-sm:         6px;
-  --radius-md:         10px;
-  --radius-lg:         14px;
-  --radius-xl:         18px;
-  --radius-2xl:        24px;
+  /* ===== RADIOS (Estilo Institucional) ===== */
+  --radius-sm:         4px;
+  --radius-md:         6px;
+  --radius-lg:         8px;
+  --radius-xl:         12px;
+  --radius-2xl:        16px;
 
   /* ===== SOMBRAS ===== */
   --shadow-sm:
@@ -97,6 +115,32 @@
 
   --surface-hover:     #EEF6FA;
   --surface-active:    #DCECF4;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-ring: var(--ring);
+  --font-serif: "Merriweather", serif;
+  --font-signature: "Alex Brush", cursive;
+  --font-hallelujah: "Gloria Hallelujah", cursive;
 }
 
 /* =========================================================
@@ -154,8 +198,6 @@ body {
   -webkit-font-smoothing: antialiased;
 
   line-height: 1.5;
-
-  overflow: hidden;
 }
 
 /* =========================================================

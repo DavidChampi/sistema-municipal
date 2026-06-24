@@ -90,9 +90,6 @@ class CampaignController extends Controller
             'vaccine_catalog_ids.*'=> 'exists:vaccine_catalogs,id',
             'veterinarian_id'  => 'nullable|exists:users,id',
             'banner_url'       => 'nullable|string|max:500',
-            'note_position'    => 'nullable|in:left,center,right',
-            'services_position'=> 'nullable|in:left,center,right',
-            'flyer_layout'     => 'nullable|array',
         ]);
 
         $data['created_by'] = Auth::id();
@@ -139,9 +136,6 @@ class CampaignController extends Controller
             'vaccine_catalog_id'=> 'nullable|exists:vaccine_catalogs,id',
             'veterinarian_id'  => 'nullable|exists:users,id',
             'banner_url'       => 'nullable|string|max:500',
-            'note_position'    => 'nullable|in:left,center,right',
-            'services_position'=> 'nullable|in:left,center,right',
-            'flyer_layout'     => 'nullable|array',
         ]);
 
         DB::transaction(function () use ($campaign, $data) {

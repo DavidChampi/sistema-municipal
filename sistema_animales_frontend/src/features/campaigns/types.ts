@@ -8,9 +8,6 @@ export interface Campaign {
   description?: string;
   scheduled_at: string;
   end_time?: string;
-  note_position?: 'left' | 'center' | 'right';
-  services_position?: 'left' | 'center' | 'right';
-  flyer_layout?: any;
   location?: string;
   google_maps_url?: string;
   capacity?: number;
@@ -36,9 +33,6 @@ export interface CampaignFormData {
   description?: string;
   scheduled_at: string;
   end_time?: string;
-  note_position?: 'left' | 'center' | 'right';
-  services_position?: 'left' | 'center' | 'right';
-  flyer_layout?: any;
   location?: string;
   google_maps_url?: string;
   capacity?: number | string;

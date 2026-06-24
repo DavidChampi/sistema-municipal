@@ -16,6 +16,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\PublicController;
 
 /*
 |--------------------------------------------------------------------------
@@ -165,6 +166,25 @@ Route::prefix('adoptions')->name('adoptions.')->group(function () {
 // ── Servir archivos privados (Público, lectura) ────────────────────────
 Route::get('files', [\App\Http\Controllers\UploadController::class, 'serve'])->name('files.serve');
 
+// ── Estadísticas públicas ──────────────────────────────────────────────
+Route::get('stats', [PublicController::class, 'stats'])->name('public.stats');
+
+// ══════════════════════════════════════════════════════════════════════════
+// MÓDULO: ANIMALES CALLEJEROS  (lectura pública)
+// ══════════════════════════════════════════════════════════════════════════
+Route::prefix('stray-animals')->name('stray-animals.')->group(function () {
+    Route::get('/',                             [StrayAnimalController::class, 'index'])->name('index');
+    Route::get('{strayAnimal}',                 [StrayAnimalController::class, 'show'])->name('show');
+
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::post('/',                            [StrayAnimalController::class, 'store'])->name('store');
+        Route::put('{strayAnimal}',                 [StrayAnimalController::class, 'update'])->name('update');
+        Route::delete('{strayAnimal}',              [StrayAnimalController::class, 'destroy'])->name('destroy');
+        Route::patch('{strayAnimal}/status',        [StrayAnimalController::class, 'updateStatus'])->name('status');
+        Route::post('{strayAnimal}/photos',         [StrayAnimalController::class, 'addPhotos'])->name('photos.store');
+    });
+});
+
 // ══════════════════════════════════════════════════════════════════════════
 // RUTAS PRIVADAS  (auth:sanctum requerido en todo lo que sigue)
 // ══════════════════════════════════════════════════════════════════════════
@@ -238,16 +258,6 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('role:ADMIN|VETERINARIAN|COORDINATOR');
 
 
-    // ── MÓDULO: ANIMALES CALLEJEROS ──────────────────────────────────────
-    Route::prefix('stray-animals')->name('stray-animals.')->group(function () {
-        Route::get('/',                             [StrayAnimalController::class, 'index'])->name('index');
-        Route::post('/',                            [StrayAnimalController::class, 'store'])->name('store');
-        Route::get('{strayAnimal}',                 [StrayAnimalController::class, 'show'])->name('show');
-        Route::put('{strayAnimal}',                 [StrayAnimalController::class, 'update'])->name('update');
-        Route::delete('{strayAnimal}',              [StrayAnimalController::class, 'destroy'])->name('destroy');
-        Route::patch('{strayAnimal}/status',        [StrayAnimalController::class, 'updateStatus'])->name('status');
-        Route::post('{strayAnimal}/photos',         [StrayAnimalController::class, 'addPhotos'])->name('photos.store');
-    });
 
     // ── MÓDULO: NOTIFICACIONES ───────────────────────────────────────────
     Route::prefix('notifications')->name('notifications.')->group(function () {

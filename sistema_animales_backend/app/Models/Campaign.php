@@ -55,15 +55,11 @@ class Campaign extends Model
         'reminded_1_days',
         'reminded_0_days',
         'banner_url',
-        'note_position',
-        'services_position',
-        'flyer_layout',
     ];
 
     protected $casts = [
         'scheduled_at' => 'datetime',
         'end_time' => 'datetime:H:i',
-        'flyer_layout' => 'array',
         'reminded_3_days' => 'boolean',
         'reminded_2_days' => 'boolean',
         'reminded_1_days' => 'boolean',

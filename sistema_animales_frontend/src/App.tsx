@@ -10,6 +10,7 @@ import escudoColor from './assets/ESCUDO COLOR.png';
 import AdminLayout from './layouts/AdminLayout';
 import CitizenLayout from './layouts/CitizenLayout';
 import PublicLayout from './layouts/PublicLayout';
+import PortalLayout from './layouts/PortalLayout';
 import BackupsPage from './pages/admin/BackupsPage';
 import CitizenProfile from './pages/citizen/Profile';
 
@@ -33,6 +34,10 @@ const HealthDashboard  = lazy(() => import('./features/health/HealthDashboard'))
 const Unauthorized     = lazy(() => import('./pages/errors/Unauthorized'));
 const CatalogDashboard = lazy(() => import('./features/catalogs/CatalogDashboard'));
 const LandingPage      = lazy(() => import('./pages/public/LandingPage'));
+const PublicCampaigns  = lazy(() => import('./pages/public/PublicCampaigns'));
+const PublicLost       = lazy(() => import('./pages/public/PublicLost'));
+const PublicAdoptions  = lazy(() => import('./pages/public/PublicAdoptions'));
+const PublicStray      = lazy(() => import('./pages/public/PublicStray'));
 
 const ADMIN_ROLES = ['ADMIN', 'COORDINATOR', 'VETERINARIAN', 'INSPECTOR'];
 
@@ -92,9 +97,16 @@ function App() {
       <Router>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            {/* ═══ Public Routes ═══ */}
-            <Route element={<PublicLayout />}>
+            {/* ═══ Public Portal Routes ═══ */}
+            <Route element={<PortalLayout />}>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/campanas" element={<PublicCampaigns />} />
+              <Route path="/perdidos" element={<PublicLost />} />
+              <Route path="/adopcion" element={<PublicAdoptions />} />
+            </Route>
+
+            {/* ═══ Auth Routes (Clean layout) ═══ */}
+            <Route element={<PublicLayout />}>
               <Route path="/login" element={<Login />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/register" element={<Register />} />

@@ -10,7 +10,7 @@ import {
   Plus,
   Calendar,
   MapPin,
-  Eye,
+  Settings2,
   Megaphone,
   Users,
   ClipboardList,
@@ -151,9 +151,6 @@ const emptyForm: CampaignFormData = {
   campaign_type_id: '',
   scheduled_at: '',
   end_time: '',
-  note_position: 'center',
-  services_position: 'center',
-  flyer_layout: null,
   location: '',
   capacity: '',
   description: '',
@@ -489,9 +486,6 @@ export default function CampaignList() {
         campaign.campaign_type_id.toString(),
       scheduled_at: localScheduledAt,
       end_time: campaign.end_time ? campaign.end_time.slice(0, 5) : '',
-      note_position: campaign.note_position || 'center',
-      services_position: campaign.services_position || 'center',
-      flyer_layout: campaign.flyer_layout || null,
       location: campaign.location || '',
       google_maps_url: campaign.google_maps_url || '',
       capacity: campaign.capacity
@@ -1025,7 +1019,7 @@ export default function CampaignList() {
                 ))}
               </div>
               <div className="hidden md:block overflow-x-auto">
-                <table className="w-full min-w-full lg:min-w-[1000px] text-left text-sm text-slate-600">
+                <table className="w-full text-left text-sm text-slate-600">
                   <thead className="border-b border-[#B7D6E3]/50 bg-gradient-to-r from-[#F8FCFD] via-white to-[#EAF5FA] text-[#5B7290] font-black uppercase text-[11px] tracking-wider">
                     <tr>
                       <th className="px-5 py-4">
@@ -1056,7 +1050,7 @@ export default function CampaignList() {
                         variants={rowVariants}
                         className="bg-white/70 transition-colors hover:bg-gradient-to-r hover:from-[#F8FCFD] hover:to-[#EAF5FA]/80"
                       >
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 max-w-[200px] lg:max-w-[300px]">
                           <div className="flex items-center gap-3">
                             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2CA792]/18 via-[#5CA6C5]/16 to-[#F0C84F]/12 border border-[#B7D6E3]/60 flex items-center justify-center shrink-0 shadow-lg shadow-[#3484A5]/10">
                               <Megaphone
@@ -1064,11 +1058,11 @@ export default function CampaignList() {
                                 className="text-[#3484A5]"
                               />
                             </div>
-                            <div className="min-w-0">
-                              <p className="font-black text-slate-800 truncate">
+                            <div className="min-w-0 flex-1">
+                              <p className="font-black text-slate-800 truncate" title={campaign.title}>
                                 {campaign.title}
                               </p>
-                              <p className="text-xs text-slate-500 font-medium truncate">
+                              <p className="text-xs text-slate-500 font-medium truncate" title={campaign.campaign_type?.name || 'Sin tipo'}>
                                 {campaign.campaign_type
                                   ?.name || 'Sin tipo'}
                               </p>
@@ -1091,13 +1085,13 @@ export default function CampaignList() {
                           </div>
                         </td>
 
-                        <td className="px-5 py-4 hidden lg:table-cell">
-                          <div className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 max-w-[240px]">
+                        <td className="px-5 py-4 hidden lg:table-cell max-w-[150px] lg:max-w-[200px]">
+                          <div className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 w-full">
                             <MapPin
                               size={15}
                               className="shrink-0"
                             />
-                            <span className="truncate">
+                            <span className="truncate flex-1" title={campaign.location || '-'}>
                               {campaign.location || '-'}
                             </span>
                           </div>
@@ -1138,9 +1132,9 @@ export default function CampaignList() {
                               onClick={() =>
                                 fetchDetail(campaign.id)
                               }
-                              title="Ver detalle"
+                              title="Administrar"
                             >
-                              <Eye size={16} />
+                              <Settings2 size={16} />
                             </button>
                           )}
                         </td>

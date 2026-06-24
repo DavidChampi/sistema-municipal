@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../shared/components/Modal';
-import { LogIn, UserPlus, Shield } from 'lucide-react';
+import { LogIn, UserPlus } from 'lucide-react';
+import escudoColor from '../../assets/ESCUDO COLOR.png';
 
 interface AuthPromptModalProps {
   isOpen: boolean;
@@ -19,8 +20,12 @@ export default function AuthPromptModal({ isOpen, onClose, message }: AuthPrompt
       size="sm"
     >
       <div className="flex flex-col gap-6 text-center py-4">
-        <div className="bg-[#EAF5FA] w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2 text-[#3484A5]">
-          <Shield size={32} />
+        <div className="w-20 h-20 mx-auto mb-2 flex items-center justify-center bg-white rounded-full p-2 shadow-sm border border-border/50">
+          <img 
+            src={escudoColor} 
+            alt="Logo Municipalidad" 
+            className="w-full h-full object-contain"
+          />
         </div>
         
         <p className="text-[#0B1E2A] text-lg font-medium leading-relaxed px-2">
