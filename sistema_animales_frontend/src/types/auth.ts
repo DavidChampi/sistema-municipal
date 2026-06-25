@@ -21,6 +21,7 @@ export interface User {
   status: string;
   roles?: UserRole[];
   created_at?: string;
+  deleted_at?: string | null;
   last_login_at?: string;
   has_security_questions?: boolean;
 }

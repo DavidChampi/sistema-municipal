@@ -203,6 +203,7 @@ Route::middleware('auth:sanctum')->group(function () {
             // Acciones administrativas: solo ADMIN o COORDINATOR
             Route::middleware('role:ADMIN|COORDINATOR')->group(function () {
                 Route::delete('{user}',             [UserController::class, 'destroy'])->name('destroy');
+                Route::post('{id}/restore',         [UserController::class, 'restore'])->name('restore');
                 Route::patch('{user}/status',       [UserController::class, 'updateStatus'])->name('status');
             });
 

@@ -34,6 +34,7 @@ class UserResource extends JsonResource
             'animals_count'          => $this->when(isset($this->animals_count), $this->animals_count),
             'has_security_questions' => $this->securityQuestions()->exists(),
             'created_at'             => $this->created_at?->toISOString(),
+            'deleted_at'             => $this->deleted_at?->toISOString(),
         ];
     }
 }

@@ -16,6 +16,7 @@ class UserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
         $usersQuery = User::with('roles')
+            ->when($request->include_deleted, fn($q) => $q->withTrashed())
             ->when($request->search, fn($q) => $q
                 ->where(fn($subQ) => $subQ
                     ->where('first_name', 'like', "%{$request->search}%")
@@ -183,5 +184,15 @@ class UserController extends Controller
         $user->delete();
 
         return response()->json(['message' => 'Usuario eliminado correctamente.']);
+    }
+
+    public function restore($id)
+    {
+        $user = User::withTrashed()->findOrFail($id);
+        Gate::authorize('restore', $user);
+        
+        $user->restore();
+
+        return response()->json(['message' => 'Usuario restaurado correctamente.']);
     }
 }

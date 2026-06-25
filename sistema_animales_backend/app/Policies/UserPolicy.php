@@ -64,4 +64,10 @@ class UserPolicy
         }
         return false;
     }
+
+    /** Restaurar usuarios eliminados: solo ADMIN (ya cubierto por before()) */
+    public function restore(User $user, User $model): bool
+    {
+        return false;
+    }
 }

@@ -26,4 +26,7 @@ export const userService = {
 
   resetPassword: (id: number, data: any) =>
     api.patch(`/users/${id}/reset-password`, data),
+
+  restore: (id: number) =>
+    api.post(`/users/${id}/restore`),
 };

@@ -8,6 +8,7 @@ export interface UserFilters {
   per_page?: number;
   sort?: string;
   type?: 'citizen' | 'institutional';
+  include_deleted?: boolean;
 }
 
 export interface UserFormData {

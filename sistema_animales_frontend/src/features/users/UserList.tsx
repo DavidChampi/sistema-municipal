@@ -86,8 +86,17 @@ const ROLES = [
 // HELPERS
 // ---------------------------------------------------------------
 
-const getStatusDot = (status: string) => {
-  switch (status) {
+const getStatusDot = (user: User) => {
+  if (user.deleted_at) {
+    return (
+      <div className="flex items-center gap-1.5 text-rose-600 text-[12px] font-medium">
+        <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+        Eliminado
+      </div>
+    );
+  }
+
+  switch (user.status) {
     case 'ACTIVE':
       return (
         <div className="flex items-center gap-1.5 text-emerald-600 text-[12px] font-medium">
@@ -213,6 +222,7 @@ export default function UserList() {
         : 'CITIZEN',
       sort: 'newest',
       type: isCurrentUserAdmin ? 'institutional' : undefined,
+      include_deleted: isCurrentUserAdmin,
     });
 
   const [showForm, setShowForm] =
@@ -597,6 +607,26 @@ export default function UserList() {
     }
   };
 
+  const handleRestore = async (userId: number) => {
+    if (!confirm('¿Está seguro de restaurar este usuario?')) {
+      return;
+    }
+
+    try {
+      await userService.restore(userId);
+      fetchUsers();
+      setMessage({
+        text: 'Usuario restaurado correctamente',
+        type: 'success',
+      });
+    } catch (err: any) {
+      setMessage({
+        text: err.response?.data?.message || 'Error al restaurar usuario',
+        type: 'error',
+      });
+    }
+  };
+
   // ---------------------------------------------------------------
   // RENDER
   // ---------------------------------------------------------------
@@ -957,9 +987,7 @@ export default function UserList() {
 
                               <td className="px-3 py-2 text-center">
                                 <div className="flex justify-center">
-                                  {getStatusDot(
-                                    u.status
-                                  )}
+                                  {getStatusDot(u)}
                                 </div>
                               </td>
 
@@ -1091,18 +1119,22 @@ export default function UserList() {
                                       </button>
                                     )}
 
-                                    <button
-                                      className="p-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 transition"
-                                      onClick={() =>
-                                        handleDelete(
-                                          u.id
-                                        )
-                                      }
-                                    >
-                                      <Trash2
-                                        size={16}
-                                      />
-                                    </button>
+                                    {u.deleted_at ? (
+                                      <button
+                                        className="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-700 transition"
+                                        onClick={() => handleRestore(u.id)}
+                                        title="Restaurar usuario"
+                                      >
+                                        <Sparkles size={16} />
+                                      </button>
+                                    ) : (
+                                      <button
+                                        className="p-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 transition"
+                                        onClick={() => handleDelete(u.id)}
+                                      >
+                                        <Trash2 size={16} />
+                                      </button>
+                                    )}
                                   </>
                                 )}
                             </div>
@@ -1668,7 +1700,7 @@ export default function UserList() {
                   </div>
 
                   <div className="mt-3 flex justify-center">
-                    {getStatusDot(showDetail.status)}
+                    {getStatusDot(showDetail)}
                   </div>
                 </div>
               </div>
