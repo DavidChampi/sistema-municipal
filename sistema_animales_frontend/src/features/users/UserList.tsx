@@ -603,12 +603,7 @@ export default function UserList() {
 
   return (
     <div className="relative min-h-screen bg-transparent p-3 sm:p-5">
-      {/* Background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#3484A5]/10 rounded-full blur-3xl" />
-
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-sky-200/20 rounded-full blur-3xl" />
-      </div>
+      {/* Background removed for performance */}
 
       <div className="relative z-10">
         {/* HEADER */}
@@ -1282,6 +1277,7 @@ export default function UserList() {
                 : 'Registrar Nuevo Usuario'
           }
           size="lg"
+          preventOverlayClose
         >
           <div className="max-h-[calc(100vh-220px)] overflow-y-auto px-2 sm:px-4 pb-2">
             {message.text && (

@@ -905,6 +905,7 @@ export default function StrayAnimalList() {
           }}
           title="Reportar Animal Callejero"
           size="md"
+          preventOverlayClose
         >
           <form
             onSubmit={handleSubmit}
