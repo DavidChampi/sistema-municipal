@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { Plus, Trash2, Star, Upload, X, ImageIcon } from 'lucide-react';
+import { Plus, Trash2, Star, Upload, X, ImageIcon, Camera } from 'lucide-react';
 import { photoService } from '../services';
 import type { AnimalPhoto } from '../types';
 import Modal from '../../../shared/components/Modal';
@@ -23,6 +23,7 @@ export default function PhotosTab({ animalId, photos, onUpdate, speciesName }: P
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
   const [isCropping, setIsCropping] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -64,6 +65,7 @@ export default function PhotosTab({ animalId, photos, onUpdate, speciesName }: P
     setPreview(null);
     setError('');
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
   }, []);
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -231,20 +233,61 @@ export default function PhotosTab({ animalId, photos, onUpdate, speciesName }: P
                   </button>
                 </div>
               ) : (
-                <>
-                  <Upload size={28} color="var(--text-muted)" style={{ marginBottom: 8 }} />
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: 4 }}>
-                    Arrastra una imagen aquí o haz clic
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fileInputRef.current?.click();
+                      }}
+                      style={{
+                        width: '64px', height: '64px', backgroundColor: 'white', borderRadius: '16px',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        border: '1px solid var(--border)', color: 'var(--primary)',
+                        cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+                      }}
+                      title="Subir desde galería"
+                    >
+                      <Upload size={28} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        cameraInputRef.current?.click();
+                      }}
+                      style={{
+                        width: '64px', height: '64px', backgroundColor: 'white', borderRadius: '16px',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        border: '1px solid var(--border)', color: 'var(--primary)',
+                        cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
+                      }}
+                      title="Tomar foto con cámara"
+                    >
+                      <Camera size={28} />
+                    </button>
+                  </div>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 600, marginBottom: 4 }}>
+                    Haz clic en una opción
                   </p>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
-                    JPG, PNG o WebP ? Máximo 5MB
+                    JPG, PNG o WebP. Máximo 5MB
                   </p>
-                </>
+                </div>
               )}
               <input
                 ref={fileInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                onChange={handleInputChange}
+                style={{ display: 'none' }}
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
                 onChange={handleInputChange}
                 style={{ display: 'none' }}
               />

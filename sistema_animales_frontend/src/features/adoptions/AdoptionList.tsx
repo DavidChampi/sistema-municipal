@@ -16,8 +16,8 @@ import {
   Sparkles,
   Upload,
   ArrowLeft,
-  CheckCircle2,
   User,
+  Camera,
 } from 'lucide-react';
 
 import { adoptionService } from './services';
@@ -35,10 +35,12 @@ import EmptyState from '../../shared/components/EmptyState';
 import Modal from '../../shared/components/Modal';
 import Pagination from '../../shared/components/Pagination';
 import PageHeaderCard from '../../shared/components/PageHeaderCard';
+import ImageCropperModal from '../../shared/components/ImageCropperModal';
 
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
 import { getThumbnailUrl } from '../../shared/utils/thumbnail';
+import StatusBadge from '../../shared/components/StatusBadge';
 
 type AdoptionPost = {
   id: number;
@@ -74,40 +76,7 @@ const itemVariants: Variants = {
   },
 };
 
-const STATUS_MAP: Record<
-  string,
-  {
-    label: string;
-    dotClass: string;
-    textClass: string;
-    bgClass: string;
-  }
-> = {
-  AVAILABLE: {
-    label: 'Disponible',
-    dotClass: 'bg-emerald-500',
-    textClass: 'text-emerald-700',
-    bgClass: 'bg-emerald-50 border-emerald-100',
-  },
-  IN_PROCESS: {
-    label: 'En Proceso',
-    dotClass: 'bg-amber-500',
-    textClass: 'text-amber-700',
-    bgClass: 'bg-amber-50 border-amber-100',
-  },
-  ADOPTED: {
-    label: 'Adoptado',
-    dotClass: 'bg-[#3484A5]',
-    textClass: 'text-[#3484A5]',
-    bgClass: 'bg-[#3484A5]/10 border-[#3484A5]/15',
-  },
-  WITHDRAWN: {
-    label: 'Retirado',
-    dotClass: 'bg-slate-400',
-    textClass: 'text-slate-600',
-    bgClass: 'bg-slate-50 border-slate-200',
-  },
-};
+
 
 type CatalogItem = {
   id: number;
@@ -362,29 +331,7 @@ function adoptionFromAnimal(
   };
 }
 
-function StatusBadge({
-  status,
-}: {
-  status: string;
-}) {
-  const statusUI =
-    STATUS_MAP[status] || STATUS_MAP.WITHDRAWN;
 
-  return (
-    <div
-      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 ${statusUI.bgClass}`}
-    >
-      <span
-        className={`w-2 h-2 rounded-full ${statusUI.dotClass}`}
-      />
-      <span
-        className={`text-[11px] font-bold uppercase tracking-wider ${statusUI.textClass}`}
-      >
-        {statusUI.label}
-      </span>
-    </div>
-  );
-}
 
 function FieldLabel({
   children,
@@ -496,6 +443,9 @@ export default function AdoptionList() {
 
   const [form, setForm] =
     useState<AdoptionFormData>(emptyForm);
+
+  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+  const [isCropping, setIsCropping] = useState(false);
 
   const resetModal = () => {
     setShowForm(false);
@@ -759,27 +709,41 @@ export default function AdoptionList() {
       .catch(() => setAvailableAnimals([]));
   }, [showForm, hasRole, user?.id]);
 
-  const handleFileUpload = async (
+  const handleImageSelect = (
     e: ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
 
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      setMessage({
+        text: 'Solo se permiten imágenes',
+        type: 'error',
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setCropImageSrc(event.target?.result as string);
+      setIsCropping(true);
+    };
+    reader.readAsDataURL(file);
+    if (e.target) e.target.value = '';
+  };
+
+  const handleCropComplete = async (croppedFile: File) => {
+    setIsCropping(false);
+    setCropImageSrc(null);
+    setSaving(true);
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', croppedFile);
 
     try {
-      const res = await api.post(
-        '/upload',
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        }
-      );
-
+      const res = await api.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
       setForm((current) => ({
         ...current,
         photo_url: res.data.url,
@@ -789,7 +753,14 @@ export default function AdoptionList() {
         text: 'Error al subir la imagen',
         type: 'error',
       });
+    } finally {
+      setSaving(false);
     }
+  };
+
+  const handleCropCancel = () => {
+    setIsCropping(false);
+    setCropImageSrc(null);
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -1911,16 +1882,29 @@ export default function AdoptionList() {
                       Foto de la publicación
                     </FieldLabel>
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center rounded-2xl border border-[#B7D6E3]/60 bg-gradient-to-br from-white via-[#F8FCFD] to-[#EAF5FA]/70 p-4 shadow-sm shadow-[#3484A5]/5">
-                      <label className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold cursor-pointer shadow-lg shadow-[#3484A5]/20 hover:shadow-md hover:shadow-[#3484A5]/30 transition">
-                        <Upload size={18} />
-                        Seleccionar imagen
-                        <input
-                          type="file"
-                          className="hidden"
-                          accept="image/*"
-                          onChange={handleFileUpload}
-                        />
-                      </label>
+                      <div className="flex gap-2">
+                        <label className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-[#3484A5] via-[#2C7290] to-[#21586E] text-white font-semibold cursor-pointer shadow-lg shadow-[#3484A5]/20 hover:shadow-md hover:shadow-[#3484A5]/30 transition">
+                          <Upload size={18} />
+                          Seleccionar
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleImageSelect}
+                          />
+                        </label>
+                        <label className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-[#3484A5]/30 text-[#3484A5] font-semibold cursor-pointer shadow-sm hover:bg-[#3484A5]/5 transition">
+                          <Camera size={18} />
+                          Cámara
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept="image/jpeg,image/png,image/webp"
+                            capture="environment"
+                            onChange={handleImageSelect}
+                          />
+                        </label>
+                      </div>
 
                       <p className="flex-1 text-sm text-slate-500">
                         Opcional. Usa una imagen clara del
@@ -2051,6 +2035,15 @@ export default function AdoptionList() {
             )}
           </form>
         </Modal>
+        {isCropping && cropImageSrc && (
+          <ImageCropperModal
+            isOpen={isCropping}
+            onClose={handleCropCancel}
+            imageSrc={cropImageSrc}
+            onCropComplete={handleCropComplete}
+            aspect={4 / 3}
+          />
+        )}
       </div>
     </div>
   );
