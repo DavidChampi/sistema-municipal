@@ -136,7 +136,7 @@ export default function PublicCampaigns({ isCompact = false }: PublicCampaignsPr
       current: `${current} inscritos`,
       date: formatDate(c.scheduled_at),
       category: finalCategory,
-      status: c.status,
+      status: c.status as string,
     }
   });
 
