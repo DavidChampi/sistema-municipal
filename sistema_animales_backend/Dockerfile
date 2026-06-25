@@ -1,4 +1,4 @@
-FROM php:8.3-fpm
+FROM php:8.4-fpm
 
 # Instalar dependencias del sistema y extensiones de PHP requeridas para Laravel
 RUN apt-get update && apt-get install -y \
