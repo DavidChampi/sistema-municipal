@@ -16,6 +16,7 @@ import {
   Sparkles,
   Upload,
   ArrowLeft,
+  CheckCircle2,
   User,
   Camera,
 } from 'lucide-react';
