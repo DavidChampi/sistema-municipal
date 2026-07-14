@@ -1,0 +1,511 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+\geometry{
+    a4paper,
+    top=2cm,
+    bottom=2cm,
+    left=2cm,
+    right=2cm
+}
+
+\definecolor{azulSiracom}{HTML}{0B2F3A}
+\definecolor{verdeSiracom}{HTML}{0AA88F}
+\definecolor{grisClaro}{HTML}{F3F6F7}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small SIRACOM -- Historias de usuario}
+\rhead{\small Administrador}
+\cfoot{\small \thepage}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\checkbox}{\(\square\)}
+\newcommand{\otro}{\checkbox\ Otro: \rule{7cm}{0.4pt}}
+
+\newcommand{\pregunta}[2]{
+    \vspace{0.4cm}
+    {\color{azulSiracom}\textbf{#1. #2}}
+}
+
+\newenvironment{opciones}{
+    \begin{itemize}[leftmargin=1.2cm,itemsep=0.1cm]
+}{
+    \end{itemize}
+}
+
+\newcommand{\opcion}[1]{\item[\checkbox] #1}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE\bfseries\color{azulSiracom} Cuestionario para Historias de Usuario}\\[0.2cm]
+    {\large\bfseries\color{verdeSiracom} Rol: Administrador del Sistema SIRACOM}\\[0.2cm]
+    {\small Marque las opciones que correspondan. Si ninguna alternativa describe la necesidad, use el campo \textbf{Otro}.}
+\end{center}
+
+\vspace{0.4cm}
+
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{2.3cm}|X|>{\bfseries}p{2.3cm}|X|}
+\hline
+Nombre: & & Cargo: & \\
+\hline
+Fecha: & & Area: & \\
+\hline
+\end{tabularx}
+
+\section*{Usuarios}
+
+\pregunta{1}{Que acciones debe poder realizar el administrador sobre los usuarios?}
+\begin{opciones}
+    \opcion{Registrar nuevos usuarios}
+    \opcion{Consultar usuarios registrados}
+    \opcion{Editar datos de usuarios}
+    \opcion{Activar usuarios}
+    \opcion{Suspender usuarios}
+    \opcion{Desactivar usuarios}
+    \opcion{Eliminar usuarios}
+    \opcion{Cambiar contraseña de usuarios}
+    \opcion{Asignar roles}
+    \opcion{Cambiar roles}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{2}{Que datos de los usuarios debe poder consultar el administrador?}
+\begin{opciones}
+    \opcion{Nombres y apellidos}
+    \opcion{Documento de identidad}
+    \opcion{Telefono}
+    \opcion{Correo electronico}
+    \opcion{Direccion}
+    \opcion{Sector o barrio}
+    \opcion{Estado de la cuenta}
+    \opcion{Rol asignado}
+    \opcion{Fecha de registro}
+    \opcion{Ultimo acceso}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{3}{Que acciones debe poder realizar sobre roles y permisos?}
+\begin{opciones}
+    \opcion{Ver lista de roles}
+    \opcion{Asignar rol a un usuario}
+    \opcion{Cambiar rol de un usuario}
+    \opcion{Quitar rol de un usuario}
+    \opcion{Ver permisos por rol}
+    \opcion{Crear nuevos roles}
+    \opcion{Editar roles existentes}
+    \opcion{Restringir acceso a modulos}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{4}{Que debe pasar si un usuario incumple las reglas del sistema?}
+\begin{opciones}
+    \opcion{Suspender la cuenta temporalmente}
+    \opcion{Desactivar la cuenta definitivamente}
+    \opcion{Registrar una observacion}
+    \opcion{Enviar una notificacion al usuario}
+    \opcion{Bloquear acceso al sistema}
+    \opcion{Solicitar revision administrativa}
+    \opcion{Mantener historial de la accion}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Animales de compania}
+
+\pregunta{5}{Que acciones debe poder realizar el administrador sobre animales registrados?}
+\begin{opciones}
+    \opcion{Registrar animales}
+    \opcion{Consultar animales registrados}
+    \opcion{Editar informacion del animal}
+    \opcion{Cambiar estado del animal}
+    \opcion{Eliminar registro del animal}
+    \opcion{Ver historial del animal}
+    \opcion{Agregar fotografias}
+    \opcion{Eliminar fotografias}
+    \opcion{Generar carnet}
+    \opcion{Ver codigo municipal}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{6}{Que informacion del animal debe poder consultar?}
+\begin{opciones}
+    \opcion{Nombre del animal}
+    \opcion{Codigo municipal}
+    \opcion{Especie}
+    \opcion{Raza}
+    \opcion{Sexo}
+    \opcion{Edad}
+    \opcion{Color}
+    \opcion{Tamaño}
+    \opcion{Estado reproductivo}
+    \opcion{Estado actual}
+    \opcion{Propietario o responsable}
+    \opcion{Fotografias}
+    \opcion{Historial medico}
+    \opcion{Observaciones}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{7}{Que estados del animal debe poder gestionar?}
+\begin{opciones}
+    \opcion{Activo}
+    \opcion{Perdido}
+    \opcion{Encontrado}
+    \opcion{En adopcion}
+    \opcion{Adoptado}
+    \opcion{Fallecido}
+    \opcion{Suspendido}
+    \opcion{Retirado del sistema}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{8}{Que acciones debe poder realizar en el historial del animal?}
+\begin{opciones}
+    \opcion{Ver historial de cambios}
+    \opcion{Ver historial de vacunas}
+    \opcion{Ver historial de procedimientos}
+    \opcion{Ver participacion en campañas}
+    \opcion{Registrar observaciones}
+    \opcion{Corregir datos historicos}
+    \opcion{Exportar historial}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Campañas}
+
+\pregunta{9}{Que acciones debe poder realizar sobre campañas?}
+\begin{opciones}
+    \opcion{Crear campañas}
+    \opcion{Consultar campañas}
+    \opcion{Editar campañas}
+    \opcion{Publicar campañas}
+    \opcion{Cancelar campañas}
+    \opcion{Finalizar campañas}
+    \opcion{Eliminar campañas}
+    \opcion{Registrar participantes}
+    \opcion{Marcar asistencia}
+    \opcion{Registrar vacunas aplicadas}
+    \opcion{Registrar procedimientos realizados}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{10}{Que datos debe registrar en una campaña?}
+\begin{opciones}
+    \opcion{Titulo}
+    \opcion{Tipo de campaña}
+    \opcion{Descripcion}
+    \opcion{Fecha}
+    \opcion{Hora de inicio}
+    \opcion{Hora de fin}
+    \opcion{Lugar}
+    \opcion{Cupo o capacidad}
+    \opcion{Publico objetivo}
+    \opcion{Requisitos}
+    \opcion{Estado de campaña}
+    \opcion{Responsable de campaña}
+    \opcion{Imagen o banner}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{11}{Que tipos de campañas debe gestionar?}
+\begin{opciones}
+    \opcion{Vacunacion}
+    \opcion{Esterilizacion}
+    \opcion{Desparasitacion}
+    \opcion{Charlas informativas}
+    \opcion{Campañas de adopcion}
+    \opcion{Control de animales callejeros}
+    \opcion{Tenencia responsable}
+    \opcion{Atencion veterinaria basica}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{12}{Que acciones debe registrar durante una campaña?}
+\begin{opciones}
+    \opcion{Participantes inscritos}
+    \opcion{Animales inscritos}
+    \opcion{Asistencia de participantes}
+    \opcion{Vacunas aplicadas}
+    \opcion{Procedimientos realizados}
+    \opcion{Observaciones del animal}
+    \opcion{Personal responsable}
+    \opcion{Resultados de la campaña}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Adopciones}
+
+\pregunta{13}{Que acciones debe poder realizar sobre adopciones?}
+\begin{opciones}
+    \opcion{Consultar adopciones}
+    \opcion{Revisar publicaciones de adopcion}
+    \opcion{Aprobar adopciones}
+    \opcion{Rechazar adopciones}
+    \opcion{Observar adopciones}
+    \opcion{Cambiar estado de adopcion}
+    \opcion{Retirar publicacion de adopcion}
+    \opcion{Ver datos del responsable}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{14}{Que informacion debe ver en una adopcion?}
+\begin{opciones}
+    \opcion{Datos del animal}
+    \opcion{Fotografias del animal}
+    \opcion{Datos del responsable actual}
+    \opcion{Datos del posible adoptante}
+    \opcion{Motivo de adopcion}
+    \opcion{Requisitos de adopcion}
+    \opcion{Estado del proceso}
+    \opcion{Fecha de publicacion}
+    \opcion{Observaciones}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Publicaciones y comentarios}
+
+\pregunta{15}{Que acciones debe poder realizar sobre publicaciones?}
+\begin{opciones}
+    \opcion{Crear publicaciones}
+    \opcion{Consultar publicaciones}
+    \opcion{Editar publicaciones}
+    \opcion{Publicar avisos institucionales}
+    \opcion{Ocultar publicaciones}
+    \opcion{Desactivar publicaciones}
+    \opcion{Destacar publicaciones}
+    \opcion{Eliminar publicaciones}
+    \opcion{Revisar publicaciones ciudadanas}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{16}{Que tipos de publicaciones debe gestionar?}
+\begin{opciones}
+    \opcion{Avisos institucionales}
+    \opcion{Campañas}
+    \opcion{Animales perdidos}
+    \opcion{Animales encontrados}
+    \opcion{Adopciones}
+    \opcion{Recomendaciones de salud}
+    \opcion{Comunicados oficiales}
+    \opcion{Noticias de zoonosis}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{17}{Que acciones debe realizar sobre comentarios?}
+\begin{opciones}
+    \opcion{Ver comentarios}
+    \opcion{Revisar comentarios reportados}
+    \opcion{Ocultar comentarios}
+    \opcion{Eliminar comentarios}
+    \opcion{Responder comentarios}
+    \opcion{Bloquear comentarios ofensivos}
+    \opcion{Registrar motivo de moderacion}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Animales callejeros}
+
+\pregunta{18}{Que acciones debe poder realizar sobre animales callejeros?}
+\begin{opciones}
+    \opcion{Registrar animales callejeros}
+    \opcion{Consultar reportes}
+    \opcion{Editar reportes}
+    \opcion{Actualizar estado}
+    \opcion{Agregar fotografias}
+    \opcion{Registrar ubicacion}
+    \opcion{Registrar seguimiento}
+    \opcion{Marcar como rescatado}
+    \opcion{Marcar como fallecido}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{19}{Que informacion debe registrar de un animal callejero?}
+\begin{opciones}
+    \opcion{Codigo del reporte}
+    \opcion{Especie}
+    \opcion{Raza aproximada}
+    \opcion{Sexo aproximado}
+    \opcion{Color}
+    \opcion{Tamaño}
+    \opcion{Ubicacion}
+    \opcion{Estado del animal}
+    \opcion{Fotografias}
+    \opcion{Observaciones}
+    \opcion{Usuario que reporto}
+    \opcion{Fecha del reporte}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{20}{Que estados debe manejar para animales callejeros?}
+\begin{opciones}
+    \opcion{Observado}
+    \opcion{Reportado}
+    \opcion{Rescatado}
+    \opcion{En tratamiento}
+    \opcion{En adopcion}
+    \opcion{Adoptado}
+    \opcion{Devuelto a su responsable}
+    \opcion{Fallecido}
+    \opcion{Cerrado}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Reportes}
+
+\pregunta{21}{Que reportes debe consultar el administrador?}
+\begin{opciones}
+    \opcion{Reporte de usuarios registrados}
+    \opcion{Reporte de animales registrados}
+    \opcion{Reporte de animales por especie}
+    \opcion{Reporte de animales por raza}
+    \opcion{Reporte de animales por estado}
+    \opcion{Reporte de campañas}
+    \opcion{Reporte de participantes}
+    \opcion{Reporte de vacunas}
+    \opcion{Reporte de procedimientos}
+    \opcion{Reporte de animales callejeros}
+    \opcion{Reporte de adopciones}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{22}{Que filtros deben tener los reportes?}
+\begin{opciones}
+    \opcion{Fecha}
+    \opcion{Estado}
+    \opcion{Tipo de campaña}
+    \opcion{Especie}
+    \opcion{Raza}
+    \opcion{Sexo}
+    \opcion{Sector o barrio}
+    \opcion{Usuario responsable}
+    \opcion{Tipo de procedimiento}
+    \opcion{Tipo de vacuna}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{23}{En que formato debe exportar reportes?}
+\begin{opciones}
+    \opcion{PDF}
+    \opcion{Excel}
+    \opcion{CSV}
+    \opcion{Imprimir directamente}
+    \opcion{Ver solo en pantalla}
+    \opcion{Enviar por correo}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Panel principal}
+
+\pregunta{24}{Que informacion debe mostrar el panel principal del administrador?}
+\begin{opciones}
+    \opcion{Total de usuarios registrados}
+    \opcion{Total de animales registrados}
+    \opcion{Total de campañas activas}
+    \opcion{Total de animales perdidos}
+    \opcion{Total de animales en adopcion}
+    \opcion{Total de animales callejeros reportados}
+    \opcion{Vacunas proximas a vencer}
+    \opcion{Ultimas publicaciones}
+    \opcion{Ultimas notificaciones}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{25}{Que indicadores son mas importantes para el administrador?}
+\begin{opciones}
+    \opcion{Animales registrados por especie}
+    \opcion{Animales registrados por sector}
+    \opcion{Campañas proximas}
+    \opcion{Participantes por campaña}
+    \opcion{Vacunas aplicadas}
+    \opcion{Procedimientos realizados}
+    \opcion{Animales callejeros por estado}
+    \opcion{Adopciones activas}
+    \opcion{Usuarios activos e inactivos}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Seguridad, auditoria y validaciones}
+
+\pregunta{26}{Que acciones administrativas deben quedar registradas?}
+\begin{opciones}
+    \opcion{Cambio de roles}
+    \opcion{Cambio de estado de usuarios}
+    \opcion{Eliminacion de registros}
+    \opcion{Creacion de campañas}
+    \opcion{Publicacion de campañas}
+    \opcion{Cambio de estado de animales}
+    \opcion{Moderacion de comentarios}
+    \opcion{Exportacion de reportes}
+    \opcion{Inicio de sesion administrativo}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{27}{Que restricciones debe tener el administrador para evitar errores?}
+\begin{opciones}
+    \opcion{Confirmar antes de eliminar}
+    \opcion{Solicitar contraseña para acciones criticas}
+    \opcion{Mostrar advertencias}
+    \opcion{No permitir campos vacios}
+    \opcion{Validar datos antes de guardar}
+    \opcion{Registrar motivo del cambio}
+    \opcion{Permitir deshacer cambios recientes}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{28}{Que debe hacer el sistema si faltan datos obligatorios?}
+\begin{opciones}
+    \opcion{Mostrar mensaje de error}
+    \opcion{Marcar campos incompletos}
+    \opcion{No permitir guardar}
+    \opcion{Mostrar que dato falta}
+    \opcion{Mantener la informacion ya escrita}
+    \opcion{Redirigir al formulario}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{29}{Que mensaje debe mostrarse cuando una accion se realiza correctamente?}
+\begin{opciones}
+    \opcion{Registro guardado correctamente}
+    \opcion{Cambios actualizados correctamente}
+    \opcion{Operacion realizada con exito}
+    \opcion{Campaña publicada correctamente}
+    \opcion{Usuario actualizado correctamente}
+    \opcion{Animal registrado correctamente}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\pregunta{30}{Que debe pasar si el administrador no tiene permiso para una accion?}
+\begin{opciones}
+    \opcion{Mostrar acceso denegado}
+    \opcion{Ocultar la opcion}
+    \opcion{Redirigir al panel principal}
+    \opcion{Mostrar mensaje de permisos insuficientes}
+    \opcion{Registrar el intento de acceso}
+    \opcion{Cerrar la sesion por seguridad}
+    \item[\checkbox] Otro: \rule{9cm}{0.4pt}
+\end{opciones}
+
+\section*{Observaciones generales}
+
+\rule{\textwidth}{0.4pt}\\[0.6cm]
+\rule{\textwidth}{0.4pt}\\[0.6cm]
+\rule{\textwidth}{0.4pt}\\[0.6cm]
+\rule{\textwidth}{0.4pt}\\[0.6cm]
+\rule{\textwidth}{0.4pt}
+
+\end{document}

@@ -1,0 +1,211 @@
+﻿\documentclass[11pt,a4paper]{article}
+
+% =========================================================
+% INFORME FINAL DE PRACTICAS PRE PROFESIONALES
+% Proyecto: SIRACOM
+% Formato adaptado al esquema universitario proporcionado.
+% =========================================================
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage[htt]{hyphenat}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{eso-pic}
+\usepackage{transparent}
+\usepackage{ragged2e}
+\usepackage{tocloft}
+
+\renewcommand{\familydefault}{\ttdefault}
+
+\geometry{
+    a4paper,
+    left=3cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm,
+    footskip=1cm
+}
+
+\onehalfspacing
+\setlength{\parindent}{1.2cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{0.8em}
+\tolerance=1200
+\hbadness=1200
+\hyphenpenalty=500
+\exhyphenpenalty=500
+\AtBeginDocument{%
+    \justifying
+    \setlength{\rightskip}{0pt}%
+    \setlength{\leftskip}{0pt}%
+}
+
+% Las tablas usan texto alineado a la izquierda para evitar desbordes,
+% mientras que los parrafos normales del informe quedan justificados.
+\setlist[itemize]{leftmargin=1.1cm}
+\setlist[enumerate]{leftmargin=0.9cm,labelsep=0.35cm,itemsep=0.25cm}
+
+\definecolor{azulInstitucional}{HTML}{0B2F3A}
+\definecolor{verdeInstitucional}{HTML}{0AA88F}
+\definecolor{grisTabla}{HTML}{F2F4F7}
+
+% Formato general para tablas: bordes visibles, texto alineado a la izquierda
+% y columnas mas compactas para evitar que se salgan del margen.
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\arrayrulewidth}{0.45pt}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+% Espacio suficiente para numeraciones largas en el indice, por ejemplo 9.28.
+\setlength{\cftsecnumwidth}{2.2em}
+\setlength{\cftsubsecnumwidth}{3.4em}
+\setlength{\cftsubsubsecnumwidth}{4.4em}
+\setlength{\cftsubsecindent}{2.2em}
+\setlength{\cftsubsubsecindent}{5.6em}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azulInstitucional,
+    urlcolor=verdeInstitucional,
+    pdftitle={Informe Final de Practicas Pre Profesionales - SIRACOM},
+    pdfauthor={Quispe Champi David}
+}
+\Urlmuskip=0mu plus 2mu
+
+\pagestyle{fancy}
+\fancyhf{}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\section}
+{\normalfont\bfseries\large\color{azulInstitucional}}
+{\thesection.}{0.6em}{}
+
+\titleformat{\subsection}
+{\normalfont\bfseries\normalsize\color{azulInstitucional}}
+{\thesubsection.}{0.6em}{}
+
+\titleformat{\subsubsection}
+{\normalfont\bfseries\normalsize}
+{\thesubsubsection.}{0.6em}{}
+
+\captionsetup{
+    font=small,
+    labelfont=bf
+}
+
+\newcommand{\pendiente}[1]{\textcolor{red}{\textbf{Pendiente:} #1}}
+
+% El membrete institucional fue retirado para presentar el informe en hoja limpia.
+
+\begin{document}
+\justifying
+
+% =========================================================
+% PORTADA
+% =========================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+
+    \noindent
+    \begin{minipage}[c]{0.22\textwidth}
+        \centering
+        \IfFileExists{escudo_UTEA.jpg}{
+            \includegraphics[width=2.3cm]{escudo_UTEA.jpg}
+        }{
+            \fbox{\parbox[c][2.3cm][c]{2.3cm}{\centering Escudo\\UTEA}}
+        }
+    \end{minipage}
+    \begin{minipage}[c]{0.76\textwidth}
+        \centering
+        {\Large\bfseries UNIVERSIDAD TECNOLOGICA DE LOS ANDES}\\[0.35cm]
+        {\large\bfseries FACULTAD DE INGENIERIA}\\[0.25cm]
+        {\large\bfseries ESCUELA PROFESIONAL DE INGENIERIA DE SISTEMAS E INFORMATICA}
+    \end{minipage}
+
+    \vspace{1.2cm}
+
+    \begin{center}
+        \IfFileExists{escudo_escuela.jpg}{
+            \includegraphics[width=3.2cm]{escudo_escuela.jpg}
+        }{
+            \fbox{\parbox[c][3.2cm][c]{3.2cm}{\centering Escudo\\Escuela}}
+        }
+
+        \vspace{0.9cm}
+
+        {\Large\bfseries INFORME FINAL DE PRACTICAS PRE PROFESIONALES}
+
+        \vspace{0.55cm}
+
+        {\large\bfseries DESARROLLO E IMPLEMENTACION DEL SISTEMA PARA EL REGISTRO Y GESTION DE ANIMALES DE COMPANIA (SIRACOM) EN LA MUNICIPALIDAD DISTRITAL DE SAN JERONIMO -- CUSCO}
+
+        \vspace{0.7cm}
+
+        {\normalsize\bfseries ENTIDAD:}\\
+        Municipalidad Distrital de San Jeronimo -- Cusco
+
+        \vspace{0.5cm}
+
+        Informe de Practicas Pre Profesionales realizado en la organizacion:
+
+        \vspace{0.2cm}
+
+        {\bfseries Municipalidad Distrital de San Jeronimo}
+
+        \vspace{0.45cm}
+
+        {\bfseries SEMESTRE:} X -- 2026-I
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        {\bfseries AUTOR:}\\
+        QUISPE CHAMPI DAVID
+    \end{flushright}
+
+    \vspace{0.25cm}
+
+    \begin{center}
+        {\bfseries CUSCO -- PERU}\\
+        2026
+    \end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\justifying
+
+% =========================================================
+% 1. TITULO DE LA PRACTICA
+% =========================================================
+\input{sections/01_07_contexto}
+\input{sections/08_metodologia}
+\input{sections/09_desarrollo}
+\input{sections/10_conclusiones}
+\input{sections/11_bibliografia}
+\input{sections/12_anexos}
+
+\end{document}
+

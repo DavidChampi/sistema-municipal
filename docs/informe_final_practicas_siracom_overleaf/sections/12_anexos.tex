@@ -1,0 +1,53 @@
+% ANEXOS
+% =========================================================
+\clearpage
+\section*{ANEXOS}
+\addcontentsline{toc}{section}{ANEXOS}
+
+\newcommand{\anexoDiagrama}[3]{%
+    \clearpage
+    \addcontentsline{toc}{subsection}{#1}
+    \begin{landscape}
+        \subsection*{#1}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.96\linewidth,height=0.74\textheight,keepaspectratio]{#2}
+            \caption{#3}
+        \end{figure}
+    \end{landscape}
+}
+
+\anexoDiagrama
+{Anexo 1: Diagrama general de casos de uso del sistema SIRACOM}
+{imagenes/diagramas/casos_uso_general_siracom.png}
+{Diagrama general de casos de uso del sistema SIRACOM.}
+
+\anexoDiagrama
+{Anexo 2: Diagrama de flujo de acceso y autenticacion}
+{imagenes/diagramas/flujo_acceso_autenticacion.png}
+{Diagrama de flujo de acceso y autenticacion del sistema SIRACOM.}
+
+\anexoDiagrama
+{Anexo 3: Diagrama de flujo de registro de animal de compania}
+{imagenes/diagramas/flujo_registro_animal_compania.png}
+{Diagrama de flujo del registro de animales de compania.}
+
+\anexoDiagrama
+{Anexo 4: Diagrama de flujo de gestion de campanas municipales}
+{imagenes/diagramas/flujo_gestion_campanas_municipales.png}
+{Diagrama de flujo de gestion de campanas municipales.}
+
+\anexoDiagrama
+{Anexo 5: Diagrama de flujo de registro de vacunas y procedimientos}
+{imagenes/diagramas/flujo_vacunas_procedimientos.png}
+{Diagrama de flujo del registro de vacunas y procedimientos.}
+
+\anexoDiagrama
+{Anexo 6: Diagrama de flujo de reportes y seguimiento administrativo}
+{imagenes/diagramas/flujo_reportes_seguimiento.png}
+{Diagrama de flujo de reportes y seguimiento administrativo.}
+
+\anexoDiagrama
+{Anexo 7: Diagrama de base de datos principal del sistema SIRACOM}
+{imagenes/diagramas/diagrama_base_datos_siracom.png}
+{Diagrama de base de datos principal del sistema SIRACOM.}

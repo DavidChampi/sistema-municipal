@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{eso-pic}
+\usepackage{ragged2e}
+
+\renewcommand{\familydefault}{\ttdefault}
+
+\geometry{
+    a4paper,
+    left=3cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm,
+    footskip=1cm
+}
+
+\onehalfspacing
+\setlength{\parindent}{1.2cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{4em}
+\tolerance=1800
+\hbadness=1800
+\sloppy
+\setlist[itemize]{leftmargin=1.2cm}
+\setlist[enumerate]{leftmargin=1.0cm}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={Informe Final de Practicas Pre Profesionales - SIRACOM}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Membrete institucional como fondo de todas las paginas.
+\newcommand{\agregarmembrete}[1]{%
+    \AddToShipoutPictureBG{%
+        \AtPageUpperLeft{%
+            \raisebox{-\height}{%
+                \includegraphics[width=\paperwidth,height=\paperheight]{#1}%
+            }%
+        }%
+    }%
+}
+\IfFileExists{Menbrete (1).jpg}{
+    \agregarmembrete{Menbrete (1).jpg}
+}{
+    \IfFileExists{Membrete01jpg.jpg}{
+        \agregarmembrete{Membrete01jpg.jpg}
+    }{}
+}
+
+\begin{document}
+\justifying
+
+\input{sections/01_portada_indice}
+\input{sections/02_contexto_institucional}
+\input{sections/03_problema_objetivos}
+\input{sections/04_marco_teorico}
+\input{sections/05_metodologia}
+\input{sections/06_desarrollo_sistema}
+\input{sections/07_pruebas_resultados}
+\input{sections/08_conclusiones_recomendaciones}
+\input{sections/09_bibliografia}
+\input{sections/10_anexos}
+
+\end{document}

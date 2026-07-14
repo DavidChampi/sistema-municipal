@@ -1,0 +1,976 @@
+﻿% 9. DESARROLLO
+% =========================================================
+\section{DESARROLLO DE LA PRACTICA}
+
+\subsection{Analisis de requerimientos}
+
+La etapa de analisis permitio definir las necesidades principales del sistema. Se identifico que SIRACOM debia permitir el acceso diferenciado de visitantes, ciudadanos y personal municipal. Tambien se establecio que los modulos debian integrarse para evitar duplicidad de datos y permitir trazabilidad.
+
+Los requerimientos funcionales se ampliaron respecto al planteamiento inicial, considerando no solo el registro de animales, sino tambien campanas, salud animal, adopciones, publicaciones, animales callejeros, notificaciones, reportes y gestion administrativa.
+
+El analisis tambien permitio reconocer que el sistema debia atender dos frentes. El primer frente corresponde a la atencion ciudadana, donde el usuario necesita registrar sus datos, registrar animales, consultar informacion publica, revisar campanas, recibir notificaciones y participar en procesos permitidos. El segundo frente corresponde a la administracion municipal, donde el personal autorizado necesita supervisar usuarios, validar informacion, registrar actividades, administrar campanas, consultar reportes y mantener actualizada la informacion del sistema.
+
+Para evitar que el sistema se convierta en un conjunto de pantallas aisladas, se definio que cada modulo debia relacionarse con otros modulos. Por ejemplo, un animal registrado se relaciona con su propietario, su historial, sus vacunas, sus procedimientos, sus fotografias, sus participaciones en campanas y sus posibles estados. De igual manera, una campana se relaciona con participantes, animales atendidos, acciones realizadas y publicaciones visibles para la ciudadania.
+
+\begin{longtable}{|L{3.2cm}|L{5cm}|L{5cm}|}
+    \hline
+    \textbf{Necesidad identificada} & \textbf{Descripcion} & \textbf{Respuesta implementada} \\
+    \hline
+    Registro centralizado & La informacion de ciudadanos y animales debia estar reunida en una sola plataforma. & Modulos de usuarios, ciudadanos y animales de compania. \\
+    \hline
+    Control de acceso & No todos los usuarios debian tener los mismos permisos. & Roles de administrador, coordinador, veterinario, inspector, ciudadano y visitante. \\
+    \hline
+    Comunicacion publica & La municipalidad necesitaba difundir avisos y campanas. & Portal de visitantes y modulo de publicaciones. \\
+    \hline
+    Seguimiento sanitario & Se requeria registrar vacunas, procedimientos y antecedentes. & Modulo de salud animal e historial del animal. \\
+    \hline
+    Gestion de campanas & Las actividades de zoonosis necesitaban organizacion digital. & Modulo de campanas, participantes, asistencia y acciones. \\
+    \hline
+    Identificacion animal & Cada animal debia contar con un identificador municipal. & Generacion de codigo unico y carnet animal. \\
+    \hline
+    Reportes administrativos & El personal municipal necesitaba informacion consolidada. & Modulo de reportes e indicadores principales. \\
+    \hline
+    Seguimiento de casos especiales & Se debian registrar animales perdidos, adopciones y animales callejeros. & Modulos de adopciones, publicaciones y animales callejeros. \\
+    \hline
+\end{longtable}
+
+\subsection{Tecnologias utilizadas}
+
+Para el desarrollo del sistema se utilizaron tecnologias orientadas al desarrollo web moderno:
+
+\begin{itemize}[leftmargin=1.4cm]
+    \item \textbf{React y TypeScript}: desarrollo de la interfaz de usuario.
+    \item \textbf{Vite}: herramienta de construccion del frontend.
+    \item \textbf{Tailwind CSS}: estilos visuales y diseno responsivo.
+    \item \textbf{Laravel}: framework backend para API, reglas de negocio y control de datos.
+    \item \textbf{MySQL}: gestor de base de datos relacional.
+    \item \textbf{Laravel Sanctum}: autenticacion de usuarios.
+    \item \textbf{Spatie Laravel Permission}: administracion de roles y permisos.
+    \item \textbf{Docker y Nginx}: despliegue y publicacion del sistema.
+    \item \textbf{FastAPI y YOLO}: servicio complementario de vision artificial.
+    \item \textbf{GitHub}: control de versiones del proyecto.
+\end{itemize}
+
+\subsection{Diseno general del sistema}
+
+El sistema fue organizado mediante una arquitectura web compuesta por frontend, backend, base de datos y servicios complementarios. El frontend permite la interaccion de los usuarios mediante pantallas publicas, ciudadanas y administrativas. El backend procesa las solicitudes, aplica reglas de negocio, valida permisos y se comunica con la base de datos.
+
+La base de datos fue estructurada de forma relacional, permitiendo organizar la informacion en tablas vinculadas. Esta estructura facilita mantener la integridad de los datos y realizar consultas para reportes y seguimiento.
+
+Desde el punto de vista funcional, el sistema fue dividido en tres espacios principales. El primer espacio es el portal publico, disponible para visitantes sin autenticacion. El segundo espacio es el portal ciudadano, donde los usuarios registrados administran su informacion y la de sus animales. El tercer espacio es el panel administrativo, reservado para personal municipal con permisos asignados segun su rol.
+
+Esta organizacion permite que una misma plataforma atienda necesidades distintas sin mezclar responsabilidades. El visitante observa informacion publica; el ciudadano gestiona registros propios; y el personal municipal administra, supervisa y valida informacion. Esta separacion fue importante para mantener claridad en el flujo de uso y seguridad en el acceso a datos.
+
+\begin{longtable}{|L{3.5cm}|L{5cm}|L{5cm}|}
+    \hline
+    \textbf{Espacio del sistema} & \textbf{Usuarios principales} & \textbf{Funciones disponibles} \\
+    \hline
+    Portal publico & Visitantes y ciudadanos no autenticados. & Visualizacion de avisos, campanas publicas, identidad del sistema, acceso a login y registro. \\
+    \hline
+    Portal ciudadano & Ciudadanos registrados. & Gestion de perfil, animales propios, notificaciones, publicaciones permitidas e inscripcion en campanas. \\
+    \hline
+    Panel administrativo & Administrador, coordinador, veterinario e inspector. & Gestion de usuarios, roles, animales, campanas, salud animal, reportes, publicaciones y seguimiento. \\
+    \hline
+    Servicios internos & Sistema y personal tecnico. & Procesamiento de solicitudes, almacenamiento, autenticacion, permisos y levantamiento del sistema. \\
+    \hline
+\end{longtable}
+
+\subsection{Diseno de la base de datos}
+
+Durante esta etapa se definieron las principales entidades necesarias para el sistema. Entre ellas se encuentran usuarios, especies, razas, animales, fotografias, historial, vacunaciones, procedimientos, campanas, participantes, acciones de campana, adopciones, animales callejeros, publicaciones, comentarios, notificaciones y auditoria.
+
+\begin{longtable}{|L{4cm}|L{9cm}|}
+    \hline
+    \textbf{Tabla} & \textbf{Descripcion} \\
+    \hline
+    \texttt{users} & Almacena informacion de ciudadanos y personal municipal. \\
+    \hline
+    \texttt{animals} & Registra informacion principal de animales de compania. \\
+    \hline
+    \texttt{animal\_photos} & Almacena fotografias asociadas a cada animal. \\
+    \hline
+    \texttt{animal\_history} & Registra cambios y eventos relevantes del animal. \\
+    \hline
+    \texttt{vaccinations} & Registra vacunas aplicadas a animales. \\
+    \hline
+    \texttt{health\_procedures} & Registra procedimientos de salud animal. \\
+    \hline
+    \texttt{campaigns} & Almacena informacion de campanas municipales. \\
+    \hline
+    \texttt{campaign\_participants} & Registra ciudadanos y animales inscritos en campanas. \\
+    \hline
+    \texttt{campaign\_actions} & Registra acciones realizadas durante una campana. \\
+    \hline
+    \texttt{adoptions} & Administra procesos de adopcion. \\
+    \hline
+    \texttt{stray\_animals} & Registra animales callejeros o encontrados. \\
+    \hline
+    \texttt{posts} & Registra publicaciones, avisos y comunicados. \\
+    \hline
+    \texttt{comments} & Almacena comentarios realizados en publicaciones. \\
+    \hline
+    \texttt{notifications} & Almacena notificaciones generadas por el sistema. \\
+    \hline
+    \texttt{audit\_logs} & Registra acciones importantes para trazabilidad. \\
+    \hline
+\end{longtable}
+
+La base de datos fue concebida para conservar informacion historica y no solamente datos actuales. Esto es importante porque en la gestion municipal un animal puede cambiar de estado, participar en campanas, recibir vacunas, ser reportado como perdido, pasar a adopcion o registrar procedimientos de salud. Si el sistema solo conservara el ultimo dato, se perderia la trazabilidad de las acciones realizadas.
+
+Por ese motivo se consideraron tablas de historial y auditoria. El historial permite registrar eventos relacionados con un animal o con un caso operativo. La auditoria permite conservar acciones relevantes del sistema, especialmente cuando se realizan cambios administrativos. Esta informacion contribuye a que el personal municipal pueda revisar antecedentes y explicar como evoluciono un registro.
+
+\begin{longtable}{|L{4cm}|L{4.5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Grupo de datos} & \textbf{Informacion que conserva} & \textbf{Importancia para el municipio} \\
+    \hline
+    Datos de usuario & Identificacion, contacto, acceso, estado y rol. & Permite reconocer responsables y controlar permisos. \\
+    \hline
+    Datos de animales & Identificacion, especie, raza, estado, fotografia y propietario. & Permite mantener un padron municipal de animales. \\
+    \hline
+    Datos sanitarios & Vacunas, procedimientos, fechas y observaciones. & Apoya el control de zoonosis y futuras campanas. \\
+    \hline
+    Datos de campanas & Actividad, fecha, lugar, cupos, participantes y acciones. & Facilita la organizacion y evaluacion de actividades. \\
+    \hline
+    Datos publicos & Publicaciones, avisos, comentarios y contenido visible. & Mejora la comunicacion con la ciudadania. \\
+    \hline
+    Datos de seguimiento & Animales callejeros, adopciones, estados y evidencias. & Permite atender casos especiales y conservar trazabilidad. \\
+    \hline
+    Datos de control & Notificaciones, auditoria y reportes. & Apoya la supervision administrativa. \\
+    \hline
+\end{longtable}
+
+\subsection{Desarrollo del portal de visitantes}
+
+El portal de visitantes fue implementado como una pantalla publica de acceso inicial. Esta vista permite que cualquier ciudadano consulte informacion publicada por la municipalidad sin iniciar sesion.
+
+Entre sus principales funciones se encuentran la visualizacion de avisos, publicaciones, campanas publicadas y accesos hacia el registro o inicio de sesion. Esta pantalla es importante porque sirve como canal de comunicacion entre la Unidad de Zoonosis y la ciudadania.
+
+El portal de visitantes fue considerado dentro del alcance porque el sistema no solamente debe servir al personal municipal, sino tambien a la poblacion que necesita informarse. Antes de autenticarse, el visitante puede conocer el proposito de SIRACOM, revisar avisos publicados, identificar campanas disponibles y acceder a las opciones de ingreso o registro. Esta decision facilita que el sistema tenga una puerta de entrada clara para ciudadanos nuevos.
+
+En la implementacion se cuido que el visitante no pueda realizar acciones privadas sin autenticarse. Por ello, las opciones que implican registrar animales, comentar publicaciones, inscribirse en campanas o modificar informacion se mantienen restringidas. Esta separacion permite combinar informacion publica con seguridad de datos.
+
+\begin{longtable}{|L{3.4cm}|L{5.2cm}|L{4.5cm}|}
+    \hline
+    \textbf{Elemento del portal} & \textbf{Funcion} & \textbf{Resultado esperado} \\
+    \hline
+    Presentacion institucional & Mostrar el nombre del sistema y la identidad de bienestar animal. & El usuario reconoce que se encuentra en el portal oficial. \\
+    \hline
+    Avisos y publicaciones & Presentar informacion publica de zoonosis. & El visitante consulta comunicados sin iniciar sesion. \\
+    \hline
+    Campanas publicadas & Difundir actividades municipales visibles. & La poblacion conoce fechas, lugares y acciones programadas. \\
+    \hline
+    Boton de ingreso & Dirigir al inicio de sesion. & Los usuarios registrados acceden a su cuenta. \\
+    \hline
+    Boton de registro & Dirigir al formulario de registro ciudadano. & Nuevos ciudadanos pueden crear una cuenta. \\
+    \hline
+    Restriccion de acciones privadas & Solicitar autenticacion para modificar datos. & Se protegen registros y procesos internos. \\
+    \hline
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{PortalVisitantes.png}{
+    \includegraphics[width=0.85\textwidth]{PortalVisitantes.png}
+}{
+    \fbox{\parbox[c][5cm][c]{0.85\textwidth}{\centering Evidencia del portal de visitantes\\
+    Subir imagen como \texttt{PortalVisitantes.png}}}
+}
+\caption{Portal publico de visitantes del sistema SIRACOM}
+\end{figure}
+
+\subsection{Desarrollo del modulo de usuarios y roles}
+
+El modulo de usuarios permite registrar ciudadanos, administrar datos personales, iniciar sesion y gestionar roles. Se implementaron accesos diferenciados para ciudadanos y personal administrativo.
+
+Los roles considerados en el sistema son administrador, coordinador, veterinario, inspector, ciudadano y visitante. Cada uno cuenta con permisos especificos, lo cual permite proteger las funciones administrativas y restringir el acceso a informacion sensible.
+
+El desarrollo del modulo de usuarios fue una de las primeras actividades porque los demas modulos dependen del control de acceso. El sistema necesitaba reconocer si el usuario era ciudadano o personal municipal, y tambien determinar que acciones podia realizar. Esta validacion es necesaria para evitar que un ciudadano modifique informacion de otro ciudadano o que un usuario sin permiso ingrese a funciones administrativas.
+
+Dentro del panel administrativo se considero la gestion de roles para que el administrador pueda organizar responsabilidades. Esta funcionalidad permite que el sistema se adapte a la forma de trabajo del municipio, asignando permisos segun la funcion del personal. Por ejemplo, el veterinario puede concentrarse en informacion sanitaria, el coordinador en campanas y el inspector en seguimiento de campo.
+
+\begin{longtable}{|L{3cm}|L{5cm}|L{5cm}|}
+    \hline
+    \textbf{Rol} & \textbf{Responsabilidad principal} & \textbf{Funciones relacionadas} \\
+    \hline
+    Administrador & Supervision general del sistema. & Usuarios, roles, animales, campanas, reportes, publicaciones y configuracion. \\
+    \hline
+    Coordinador & Gestion operativa municipal. & Campanas, participantes, publicaciones, adopciones, animales callejeros y reportes. \\
+    \hline
+    Veterinario & Registro y consulta sanitaria. & Vacunas, procedimientos, acciones en campanas e historial animal. \\
+    \hline
+    Inspector & Seguimiento y verificacion. & Consulta de registros, animales callejeros, reportes de campo y estados. \\
+    \hline
+    Ciudadano & Gestion de informacion propia. & Perfil, animales propios, publicaciones permitidas, notificaciones e inscripciones. \\
+    \hline
+    Visitante & Consulta publica sin cuenta. & Portal publico, avisos, campanas visibles y acceso a registro o login. \\
+    \hline
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Inicio siracom Usuario.png}
+\caption{Inicio de sesion del portal ciudadano}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Inicio siracom Admin.png}
+\caption{Inicio de sesion del panel administrativo}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{ModuloRoles.png}
+\caption{Gestion de usuarios y roles}
+\end{figure}
+
+\subsection{Desarrollo del modulo de animales de compania}
+
+El modulo de animales de compania permite registrar, consultar y administrar informacion de animales asociados a ciudadanos. El formulario de registro solicita datos como nombre, especie, raza, sexo, edad aproximada, color, tamano, estado reproductivo, caracteristicas, fotografia y observaciones.
+
+El modulo se relaciona directamente con el registro de ciudadanos, debido a que cada animal debe estar asociado a un propietario o responsable. Esta relacion permite mantener el control municipal de los animales registrados.
+
+Este modulo representa el centro funcional del sistema. A partir del registro de animales se conectan otros procesos como historial, vacunacion, procedimientos, participacion en campanas, carnet, reportes y cambios de estado. Por ese motivo se implementaron formularios de registro y edicion, listados administrativos, perfil individual del animal y asociacion con fotografias.
+
+La informacion solicitada en el formulario fue organizada para que el registro sea util tanto para el ciudadano como para la municipalidad. El ciudadano puede identificar y actualizar informacion de su animal, mientras que el personal municipal puede consultar registros para actividades de control, campanas y seguimiento sanitario. La fotografia tambien aporta evidencia visual y facilita la identificacion del animal.
+
+\begin{longtable}{|L{3.5cm}|L{4.7cm}|L{4.8cm}|}
+    \hline
+    \textbf{Dato registrado} & \textbf{Finalidad} & \textbf{Uso posterior} \\
+    \hline
+    Nombre del animal & Identificar al animal dentro del registro ciudadano. & Consulta, perfil y carnet. \\
+    \hline
+    Especie y raza & Clasificar el tipo de animal. & Reportes por especie y raza. \\
+    \hline
+    Sexo y edad aproximada & Apoyar la descripcion biologica del animal. & Planificacion sanitaria y filtros. \\
+    \hline
+    Color y tamano & Facilitar reconocimiento visual. & Busqueda, animales perdidos y seguimiento. \\
+    \hline
+    Estado reproductivo & Conocer condicion de esterilizacion u otros estados. & Campanas y reportes sanitarios. \\
+    \hline
+    Fotografia & Evidenciar visualmente al animal. & Perfil, carnet y validacion de identidad. \\
+    \hline
+    Propietario o responsable & Asociar el animal con una persona. & Control municipal y contacto. \\
+    \hline
+    Observaciones & Registrar informacion adicional. & Seguimiento y antecedentes. \\
+    \hline
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Listado de animales.png}
+\caption{Listado administrativo de animales registrados}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{Formulario de registro.png}
+\caption{Formulario de registro de animal de compania}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Perfil del animal.png}
+\caption{Perfil del animal registrado}
+\end{figure}
+
+\subsection{Generacion de codigo unico municipal y carnet}
+
+Se implemento la generacion de un codigo municipal unico para cada animal registrado. Este codigo permite identificar individualmente a cada animal dentro del sistema, evitando duplicidades y facilitando su busqueda.
+
+Asimismo, el sistema permite generar un carnet de identificacion animal, el cual contiene informacion principal del animal y su codigo municipal. Esta funcionalidad fortalece la trazabilidad y el control municipal.
+
+La generacion de codigo unico fue incorporada para que cada animal tenga una referencia permanente dentro de SIRACOM. Este codigo ayuda a ubicar rapidamente el registro y evita depender solamente del nombre del animal, ya que varios animales pueden compartir nombres similares. El codigo tambien puede ser utilizado en documentos, consultas internas, carnets o reportes.
+
+El carnet animal permite presentar de forma resumida los datos principales del registro. Esta salida es util para el ciudadano porque le brinda una constancia de identificacion, y tambien es util para la municipalidad porque estandariza la forma de reconocer animales registrados. Aunque el carnet puede seguir mejorandose en futuras versiones, su implementacion inicial ya permite reforzar la formalizacion del registro.
+
+\begin{longtable}{|L{4cm}|L{4.5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Elemento} & \textbf{Contenido} & \textbf{Utilidad} \\
+    \hline
+    Codigo municipal & Identificador unico asignado al animal. & Busqueda y trazabilidad. \\
+    \hline
+    Datos del animal & Nombre, especie, raza, sexo y fotografia. & Identificacion basica. \\
+    \hline
+    Datos del responsable & Informacion del propietario o ciudadano vinculado. & Contacto y control municipal. \\
+    \hline
+    Estado del animal & Condicion actual del registro. & Seguimiento administrativo. \\
+    \hline
+    Fecha de registro & Momento en que el animal fue incorporado al sistema. & Control historico. \\
+    \hline
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{CodigoAnimal.png}
+\caption{Codigo municipal asignado al animal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{CarnetAnimal.png}
+\caption{Carnet de identificacion animal generado por SIRACOM}
+\end{figure}
+
+\subsection{Desarrollo del modulo de salud animal}
+
+El modulo de salud animal permite registrar vacunaciones y procedimientos realizados a los animales de compania. Esta informacion forma parte del historial del animal y puede ser consultada por ciudadanos y personal municipal autorizado.
+
+El registro de vacunas incluye datos como vacuna aplicada, fecha, proxima fecha, observaciones y evidencia. Los procedimientos de salud permiten registrar atenciones como esterilizacion, desparasitacion, consulta veterinaria u otros procedimientos.
+
+La incorporacion del modulo de salud animal responde a la necesidad de que la gestion municipal no termine en el registro del animal, sino que tambien permita conservar antecedentes sanitarios. En actividades de zoonosis, esta informacion puede ayudar a verificar si un animal ya recibio una vacuna, si participo en una campana o si tiene procedimientos registrados.
+
+El historial sanitario tambien permite que el ciudadano tenga mayor claridad sobre las atenciones de su animal. Asimismo, el personal veterinario puede registrar datos tecnicos de una manera mas ordenada, evitando que la informacion quede dispersa en documentos fisicos o mensajes informales.
+
+\begin{longtable}{|L{3.5cm}|L{5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Registro sanitario} & \textbf{Datos considerados} & \textbf{Uso dentro de SIRACOM} \\
+    \hline
+    Vacunacion & Tipo de vacuna, fecha, proxima fecha y observaciones. & Seguimiento sanitario y planificacion de campanas. \\
+    \hline
+    Procedimiento & Tipo de procedimiento, descripcion, fecha y responsable. & Historial de atenciones y consulta municipal. \\
+    \hline
+    Evidencia & Archivo o dato asociado al registro. & Sustento del procedimiento realizado. \\
+    \hline
+    Observaciones & Comentarios del personal autorizado. & Complemento para seguimiento. \\
+    \hline
+    Historial & Registro acumulado por animal. & Consulta de antecedentes. \\
+    \hline
+\end{longtable}
+
+\subsection{Desarrollo del modulo de campanas}
+
+El modulo de campanas permite registrar actividades municipales relacionadas con vacunacion, esterilizacion, desparasitacion, adopcion, charlas informativas u otras acciones de zoonosis.
+
+Cada campana contiene informacion como titulo, tipo, descripcion, fecha, lugar, cupo, estado, publico objetivo y requisitos. Tambien se permite registrar participantes, marcar asistencia y registrar acciones realizadas durante la campana.
+
+El modulo de campanas fue implementado para ordenar actividades que antes podian depender de registros separados. Con este modulo, la municipalidad puede crear una campana, definir su informacion principal, publicarla para conocimiento ciudadano y registrar la participacion de usuarios y animales. Esto permite que las actividades de zoonosis tengan mayor seguimiento y que sus resultados puedan consultarse posteriormente.
+
+La implementacion considero que una campana no es solamente un aviso, sino un proceso operativo. Por ello, se incluyeron participantes, asistencia y acciones realizadas. Estas funciones permiten registrar que ciudadanos participaron, que animales fueron atendidos y que acciones se ejecutaron durante la actividad.
+
+\begin{longtable}{|L{3.5cm}|L{5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Parte de la campana} & \textbf{Descripcion} & \textbf{Resultado esperado} \\
+    \hline
+    Datos generales & Titulo, descripcion, tipo, fecha, hora y lugar. & Informacion clara de la actividad. \\
+    \hline
+    Publicacion & Estado visible o no visible para ciudadanos. & Difusion controlada de campanas. \\
+    \hline
+    Cupos y requisitos & Condiciones para la participacion. & Organizacion previa de asistentes. \\
+    \hline
+    Participantes & Ciudadanos y animales inscritos. & Registro de participacion. \\
+    \hline
+    Asistencia & Confirmacion de quienes asistieron. & Control de atencion real. \\
+    \hline
+    Acciones realizadas & Vacunas, procedimientos u otras acciones aplicadas. & Evidencia operativa de la campana. \\
+    \hline
+    Reporte & Consulta posterior de resultados. & Apoyo a decisiones municipales. \\
+    \hline
+\end{longtable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{ListadoCampanas.png}
+\caption{Listado de campanas registradas}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{RegistroCampana.png}
+\caption{Registro de campana municipal}
+\end{figure}
+
+\subsection{Desarrollo del modulo de adopciones}
+
+El modulo de adopciones permite gestionar animales disponibles para adopcion. Esta funcionalidad permite publicar informacion del animal, registrar motivo, descripcion, requisitos, datos de contacto y estado del proceso.
+
+La gestion de adopciones permite mantener el historial del animal aun cuando cambia su condicion. De esta manera, el sistema conserva la trazabilidad del registro y facilita su seguimiento.
+
+El modulo de adopciones fue considerado como parte del componente social del sistema. La municipalidad puede usar esta funcionalidad para apoyar la difusion de animales que necesitan un nuevo hogar, manteniendo informacion organizada y consultable. En lugar de manejar publicaciones aisladas, el sistema permite vincular la adopcion con el registro del animal y su historial.
+
+La adopcion no elimina ni reemplaza el registro anterior del animal. El sistema conserva los datos y permite actualizar el estado del proceso. Esto es importante porque evita perder informacion sanitaria, fotografias, observaciones y antecedentes ya registrados.
+
+\subsection{Desarrollo del modulo de animales callejeros}
+
+El modulo de animales callejeros permite registrar reportes de animales encontrados o en condicion de abandono. Estos registros incluyen informacion como especie, raza aproximada, color, tamano, ubicacion, fotografias, estado y observaciones.
+
+Este modulo es importante porque permite a la Unidad de Zoonosis realizar seguimiento a casos que no poseen un propietario identificado. El sistema permite actualizar el estado del animal y conservar informacion historica del caso.
+
+El registro de animales callejeros responde a una necesidad distinta al registro de animales de compania. En estos casos puede no existir propietario identificado, pero si es necesario conservar ubicacion, fotografia, estado y observaciones. Esta informacion permite que el personal municipal pueda hacer seguimiento a casos reportados dentro de la jurisdiccion.
+
+El modulo tambien permite diferenciar los estados de seguimiento. Un animal callejero puede ser observado, rescatado, puesto en tratamiento, derivado a adopcion o registrado con otro estado segun el criterio institucional. Mantener estos cambios dentro del sistema ayuda a evitar perdida de informacion entre reportes y acciones de campo.
+
+\begin{longtable}{|L{3.5cm}|L{5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Dato de seguimiento} & \textbf{Descripcion} & \textbf{Uso municipal} \\
+    \hline
+    Ubicacion & Lugar donde fue observado o reportado el animal. & Planificacion de intervencion o verificacion. \\
+    \hline
+    Fotografia & Evidencia visual del caso. & Reconocimiento del animal. \\
+    \hline
+    Estado & Condicion actual del seguimiento. & Control de avance del caso. \\
+    \hline
+    Reportante & Usuario o personal que registro la informacion. & Trazabilidad del reporte. \\
+    \hline
+    Observaciones & Detalles adicionales del caso. & Apoyo a decisiones de campo. \\
+    \hline
+    Historial & Cambios registrados durante el seguimiento. & Consulta de antecedentes. \\
+    \hline
+\end{longtable}
+
+\subsection{Desarrollo del modulo de publicaciones y comentarios}
+
+El sistema permite crear publicaciones informativas, avisos institucionales, avisos de animales perdidos, adopciones, recomendaciones de salud y comunicados. Las publicaciones visibles se muestran en el portal publico y en el portal ciudadano.
+
+Tambien se implemento la posibilidad de registrar comentarios en publicaciones, considerando la moderacion por parte del personal autorizado. Esta funcionalidad permite mejorar la comunicacion entre la municipalidad y los ciudadanos.
+
+Las publicaciones cumplen una funcion de comunicacion institucional. Mediante este modulo se pueden difundir campanas, avisos, recomendaciones y comunicados relacionados con bienestar animal y zoonosis. El contenido visible puede aparecer en el portal publico o en el portal ciudadano, segun el estado y configuracion de la publicacion.
+
+Los comentarios permiten cierta interaccion con la ciudadania, pero deben ser controlados para evitar informacion inadecuada. Por ello se considero la moderacion por personal autorizado. Esta medida permite que la plataforma sea participativa sin perder control institucional.
+
+\subsection{Desarrollo del modulo de notificaciones}
+
+El modulo de notificaciones permite informar a los usuarios sobre eventos importantes, como publicacion de campanas, avisos relevantes, confirmaciones o cambios administrativos. Las notificaciones ayudan a mantener informados a los ciudadanos y reducen la necesidad de comunicacion externa.
+
+Las notificaciones se integran como un mecanismo de apoyo a la comunicacion interna del sistema. Cuando se publican campanas, se generan avisos o se realizan acciones importantes, el usuario puede recibir informacion dentro de la plataforma. Esta funcionalidad es especialmente util para ciudadanos registrados, porque centraliza los mensajes relacionados con sus animales y actividades municipales.
+
+En el contexto administrativo, las notificaciones tambien ayudan a recordar eventos pendientes o cambios relevantes. Aunque pueden ampliarse en versiones futuras, su implementacion inicial contribuye a que SIRACOM sea una herramienta mas activa y no solamente un repositorio de datos.
+
+\subsection{Desarrollo del modulo de reportes}
+
+El modulo de reportes permite obtener informacion consolidada sobre usuarios, animales registrados, campanas, participantes, vacunas, procedimientos, animales callejeros y otros datos relevantes.
+
+Estos reportes apoyan la toma de decisiones del personal municipal y permiten contar con indicadores para planificar actividades de zoonosis.
+
+La implementacion de reportes fue orientada a brindar una vision general del estado de los registros. El personal municipal puede consultar cantidades, clasificaciones y resumenes que ayudan a conocer el avance del registro municipal, la participacion en campanas y la informacion sanitaria disponible.
+
+Los reportes tambien sirven como base para futuras ampliaciones. A partir de la informacion registrada se podrian generar reportes por periodo, por sector, por especie, por campana o por estado del animal. En esta etapa se dejaron implementadas consultas principales que permiten validar el valor administrativo del sistema.
+
+\begin{longtable}{|L{4cm}|L{5cm}|L{4cm}|}
+    \hline
+    \textbf{Reporte} & \textbf{Informacion consultada} & \textbf{Utilidad} \\
+    \hline
+    Animales registrados & Cantidad de animales por estado, especie u otros criterios. & Conocer el padron animal municipal. \\
+    \hline
+    Usuarios registrados & Ciudadanos y personal dado de alta. & Control de cuentas y responsables. \\
+    \hline
+    Campanas & Actividades registradas, publicadas y ejecutadas. & Planificacion y evaluacion de acciones. \\
+    \hline
+    Participantes & Ciudadanos y animales inscritos en campanas. & Medicion de cobertura. \\
+    \hline
+    Vacunas y procedimientos & Atenciones sanitarias registradas. & Seguimiento de zoonosis y salud animal. \\
+    \hline
+    Animales callejeros & Casos registrados y estados de seguimiento. & Control de casos de campo. \\
+    \hline
+    Publicaciones & Avisos y comunicados difundidos. & Revision de comunicacion institucional. \\
+    \hline
+\end{longtable}
+
+\subsection{Implementacion y despliegue}
+
+El sistema fue preparado para su despliegue mediante Docker Compose, organizando los servicios de base de datos, backend, servidor web y servicio de vision artificial. Esta forma de despliegue facilita la instalacion y administracion del sistema en un entorno institucional.
+
+El sistema considera el uso de Nginx como servidor web, Laravel como backend, React como frontend, MySQL como base de datos y un servicio complementario de vision artificial construido con FastAPI y YOLO.
+
+La implementacion del despliegue tuvo como finalidad que SIRACOM pueda ejecutarse como un sistema integrado y no solamente como componentes separados en desarrollo. Para ello se organizaron los servicios necesarios, se revisaron variables de entorno, se preparo la comunicacion entre frontend, backend y base de datos, y se considero el uso de un servidor web para publicar la aplicacion.
+
+El levantamiento del sistema comprende el proceso mediante el cual los servicios se inician y quedan disponibles para los usuarios. Este proceso requiere que la base de datos este activa, que el backend pueda ejecutar migraciones y atender solicitudes, que el frontend pueda cargar correctamente la interfaz y que Nginx dirija las peticiones hacia los servicios correspondientes.
+
+\begin{longtable}{|L{3.5cm}|L{5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Servicio} & \textbf{Funcion dentro del despliegue} & \textbf{Verificacion realizada} \\
+    \hline
+    Base de datos MySQL & Conserva la informacion persistente del sistema. & Conexion desde backend y existencia de tablas. \\
+    \hline
+    Backend Laravel & Atiende solicitudes, valida permisos y aplica reglas de negocio. & Respuesta de rutas principales y autenticacion. \\
+    \hline
+    Frontend React & Presenta la interfaz publica, ciudadana y administrativa. & Carga de pantallas y navegacion. \\
+    \hline
+    Nginx & Publica la aplicacion y dirige el trafico web. & Acceso desde navegador al sistema. \\
+    \hline
+    Servicio FastAPI & Procesa funciones complementarias de vision artificial. & Disponibilidad del servicio independiente. \\
+    \hline
+    Docker Compose & Orquesta los servicios del sistema. & Inicio, reinicio y estado de contenedores. \\
+    \hline
+\end{longtable}
+
+\subsection{Preparacion del entorno institucional}
+
+Antes del levantamiento del sistema se considero la preparacion del entorno donde SIRACOM podria ejecutarse. Esta etapa incluyo la organizacion de archivos del proyecto, variables de configuracion, dependencias, credenciales, rutas de acceso y servicios necesarios. La finalidad fue reducir problemas al momento de ejecutar el sistema fuera del entorno de desarrollo.
+
+La preparacion del entorno tambien implica revisar que los componentes se encuentren alineados. El backend debe reconocer la base de datos configurada, el frontend debe consumir la direccion correcta de la API, las rutas protegidas deben requerir autenticacion y los archivos cargados deben conservarse en el almacenamiento correspondiente.
+
+\begin{longtable}{|L{4cm}|L{5cm}|L{4cm}|}
+    \hline
+    \textbf{Actividad} & \textbf{Descripcion} & \textbf{Resultado esperado} \\
+    \hline
+    Revision de archivos & Verificacion de estructura del proyecto y carpetas necesarias. & Proyecto ordenado para ejecucion. \\
+    \hline
+    Configuracion de variables & Definicion de datos de conexion, claves y rutas. & Servicios conectados correctamente. \\
+    \hline
+    Revision de dependencias & Instalacion o preparacion de paquetes requeridos. & Aplicacion lista para construir y ejecutar. \\
+    \hline
+    Preparacion de base de datos & Creacion de tablas y datos iniciales necesarios. & Persistencia disponible. \\
+    \hline
+    Configuracion de permisos & Verificacion de roles y accesos iniciales. & Usuarios autorizados con permisos correctos. \\
+    \hline
+    Revision de archivos publicos & Verificacion de imagenes, evidencias y recursos visibles. & Interfaz con recursos cargados. \\
+    \hline
+\end{longtable}
+
+\subsection{Proceso de levantamiento del sistema}
+
+El levantamiento del sistema corresponde a la puesta en ejecucion de SIRACOM mediante los servicios preparados. Este proceso inicia con la revision del entorno, continua con el inicio de contenedores o servicios, y finaliza con la verificacion de acceso desde el navegador. La finalidad es confirmar que la plataforma pueda ser usada por los usuarios previstos.
+
+Durante el levantamiento se verifico que el portal de visitantes cargue correctamente, que el login ciudadano y administrativo funcionen, que las credenciales permitan ingresar segun el rol correspondiente, y que las pantallas principales puedan consultar informacion desde el backend. Tambien se reviso que la base de datos responda y que las funcionalidades principales no presenten errores inmediatos.
+
+\begin{longtable}{|L{2.5cm}|L{5.2cm}|L{5.2cm}|}
+    \hline
+    \textbf{Paso} & \textbf{Actividad} & \textbf{Criterio de aceptacion} \\
+    \hline
+    1 & Verificar archivos del proyecto y configuraciones. & El proyecto contiene frontend, backend, base de datos y archivos de despliegue. \\
+    \hline
+    2 & Iniciar servicios del sistema. & Los servicios se ejecutan sin errores criticos. \\
+    \hline
+    3 & Confirmar conexion con base de datos. & El backend puede consultar y registrar informacion. \\
+    \hline
+    4 & Ejecutar migraciones o preparar tablas. & La estructura de datos esta disponible. \\
+    \hline
+    5 & Cargar portal de visitantes. & La pagina publica se muestra correctamente. \\
+    \hline
+    6 & Probar inicio de sesion ciudadano. & El ciudadano ingresa a su portal. \\
+    \hline
+    7 & Probar inicio de sesion administrativo. & El personal autorizado ingresa al panel. \\
+    \hline
+    8 & Revisar registros principales. & Usuarios, animales y campanas se consultan correctamente. \\
+    \hline
+    9 & Probar acciones de escritura. & El sistema permite registrar y actualizar datos autorizados. \\
+    \hline
+    10 & Revisar comportamiento por roles. & Cada usuario visualiza solo las funciones permitidas. \\
+    \hline
+\end{longtable}
+
+\subsection{Validacion con relacion a la entrega municipal}
+
+La validacion del sistema se relaciono con las funciones que debian ser presentadas como avance para la municipalidad. Se verifico que el sistema pueda mostrar el portal publico, permitir ingreso ciudadano, permitir ingreso administrativo, gestionar registros de animales, generar codigo y carnet, administrar campanas y consultar modulos complementarios.
+
+Esta validacion no reemplaza una auditoria formal de software, pero si permite demostrar que los procesos principales fueron implementados y que el sistema cuenta con una base funcional para su uso y mejora continua. La validacion tambien permitio identificar ajustes de presentacion, nombres de modulos, imagenes, espacios visuales y organizacion de la documentacion.
+
+\begin{longtable}{|L{4cm}|L{4.5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Elemento validado} & \textbf{Evidencia revisada} & \textbf{Resultado} \\
+    \hline
+    Portal de visitantes & Pantalla publica con identidad institucional y publicaciones. & Implementado. \\
+    \hline
+    Login ciudadano & Pantalla de acceso para usuarios registrados. & Implementado. \\
+    \hline
+    Login administrativo & Pantalla de acceso para personal municipal. & Implementado. \\
+    \hline
+    Gestion de roles & Modulo de usuarios y asignacion de permisos. & Implementado. \\
+    \hline
+    Registro de animales & Formulario, listado y perfil del animal. & Implementado. \\
+    \hline
+    Codigo animal & Generacion de identificador municipal. & Implementado. \\
+    \hline
+    Carnet animal & Visualizacion de carnet de identificacion. & Implementado. \\
+    \hline
+    Campanas & Registro y listado de campanas municipales. & Implementado. \\
+    \hline
+    Salud animal & Vacunas y procedimientos vinculados al animal. & Implementado. \\
+    \hline
+    Animales callejeros & Registro y seguimiento de casos. & Implementado. \\
+    \hline
+    Adopciones & Gestion de animales disponibles para adopcion. & Implementado. \\
+    \hline
+    Publicaciones & Avisos, comunicados y contenido publico. & Implementado. \\
+    \hline
+    Notificaciones & Avisos internos para usuarios. & Implementado. \\
+    \hline
+    Reportes & Consultas consolidadas para administracion. & Implementado como base funcional. \\
+    \hline
+\end{longtable}
+
+\subsection{Entrega funcional del sistema}
+
+La entrega funcional del sistema comprende la presentacion de SIRACOM como una plataforma web organizada para la gestion de animales de compania y procesos de zoonosis. En esta etapa se muestra el recorrido principal del sistema, iniciando por el portal de visitantes, continuando con el acceso ciudadano y finalizando con el panel administrativo.
+
+Durante la entrega se puede explicar que el sistema centraliza informacion que antes podria encontrarse dispersa. Tambien se puede demostrar que el registro de animales se vincula con ciudadanos, que el codigo municipal identifica individualmente al animal, que el carnet resume datos importantes y que los modulos de campanas, salud animal, publicaciones y reportes complementan el control municipal.
+
+La entrega no debe entenderse como el cierre definitivo de todas las mejoras posibles. Como todo sistema institucional, SIRACOM puede seguir ampliandose con nuevas funciones, reportes mas avanzados, integraciones externas, carga masiva de datos, exportaciones formales y mejoras de accesibilidad. Sin embargo, la version implementada cubre los procesos principales definidos para la practica y deja una base funcional para continuidad.
+
+\begin{longtable}{|L{3.5cm}|L{5.5cm}|L{4cm}|}
+    \hline
+    \textbf{Momento de entrega} & \textbf{Contenido mostrado} & \textbf{Proposito} \\
+    \hline
+    Presentacion inicial & Portal de visitantes e identidad del sistema. & Mostrar acceso publico. \\
+    \hline
+    Acceso ciudadano & Login, perfil y registros propios. & Mostrar uso por parte de ciudadanos. \\
+    \hline
+    Registro animal & Formulario, listado, perfil, codigo y carnet. & Evidenciar el nucleo del sistema. \\
+    \hline
+    Gestion municipal & Roles, usuarios, animales, campanas y reportes. & Mostrar administracion interna. \\
+    \hline
+    Comunicacion publica & Publicaciones, avisos y campanas visibles. & Mostrar difusion ciudadana. \\
+    \hline
+    Seguimiento complementario & Salud animal, adopciones y animales callejeros. & Mostrar ampliacion funcional. \\
+    \hline
+    Cierre de entrega & Pruebas, observaciones y recomendaciones. & Dejar constancia de avances y mejoras. \\
+    \hline
+\end{longtable}
+
+\subsection{Pruebas realizadas}
+
+Durante el desarrollo se realizaron pruebas funcionales orientadas a verificar el correcto comportamiento de los modulos principales. Se probaron acciones como registro de usuarios, inicio de sesion, registro de animales, carga de fotografias, generacion de codigo, gestion de campanas, publicaciones, notificaciones y consulta de reportes.
+
+Tambien se realizaron pruebas de permisos para verificar que los ciudadanos solo puedan administrar sus propios registros y que las acciones administrativas esten restringidas al personal autorizado.
+
+\begin{longtable}{|L{4cm}|L{5cm}|L{4cm}|}
+    \hline
+    \textbf{Modulo} & \textbf{Prueba realizada} & \textbf{Resultado} \\
+    \hline
+    Autenticacion & Inicio de sesion ciudadano y administrativo & Correcto \\
+    \hline
+    Usuarios & Registro, consulta y actualizacion & Correcto \\
+    \hline
+    Animales & Registro, consulta, fotografias y estado & Correcto \\
+    \hline
+    Codigo municipal & Generacion de identificador unico & Correcto \\
+    \hline
+    Campanas & Registro, publicacion y asistencia & Correcto \\
+    \hline
+    Publicaciones & Creacion, consulta y comentarios & Correcto \\
+    \hline
+    Reportes & Consulta de indicadores principales & Correcto \\
+    \hline
+    Permisos & Restriccion segun rol asignado & Correcto \\
+    \hline
+\end{longtable}
+
+\subsection{Pruebas detalladas por flujo de uso}
+
+Ademas de las pruebas resumidas, se organizaron pruebas por flujo de uso para verificar que las operaciones principales puedan realizarse de forma continua. Estas pruebas permiten revisar el comportamiento desde la perspectiva de un visitante, un ciudadano y un usuario administrativo.
+
+\begin{longtable}{|L{2.2cm}|L{3.8cm}|L{4.2cm}|L{3.2cm}|}
+    \hline
+    \textbf{Caso} & \textbf{Flujo evaluado} & \textbf{Acciones realizadas} & \textbf{Resultado} \\
+    \hline
+    FU-01 & Visitante consulta portal publico. & Ingresar al portal, revisar avisos y ubicar botones de acceso. & Correcto. \\
+    \hline
+    FU-02 & Visitante intenta accion privada. & Seleccionar opcion que requiere autenticacion. & Solicita inicio de sesion. \\
+    \hline
+    FU-03 & Ciudadano se registra. & Completar datos personales y crear cuenta. & Cuenta creada. \\
+    \hline
+    FU-04 & Ciudadano inicia sesion. & Ingresar credenciales y acceder al portal. & Acceso permitido. \\
+    \hline
+    FU-05 & Ciudadano registra animal. & Completar formulario con datos y fotografia. & Animal registrado. \\
+    \hline
+    FU-06 & Ciudadano consulta perfil animal. & Abrir registro del animal desde listado. & Perfil visible. \\
+    \hline
+    FU-07 & Sistema genera codigo animal. & Registrar animal y consultar identificador. & Codigo asignado. \\
+    \hline
+    FU-08 & Sistema muestra carnet. & Abrir vista de carnet del animal. & Carnet visible. \\
+    \hline
+    FU-09 & Administrador inicia sesion. & Acceder con usuario administrativo. & Panel disponible. \\
+    \hline
+    FU-10 & Administrador gestiona roles. & Consultar usuarios y permisos. & Roles visibles. \\
+    \hline
+    FU-11 & Coordinador registra campana. & Crear campana con fecha, lugar y descripcion. & Campana guardada. \\
+    \hline
+    FU-12 & Campana se publica. & Cambiar estado de campana a visible. & Campana visible en portal. \\
+    \hline
+    FU-13 & Veterinario registra vacuna. & Agregar vacuna al historial del animal. & Registro sanitario guardado. \\
+    \hline
+    FU-14 & Inspector registra caso callejero. & Crear reporte con ubicacion y observaciones. & Caso registrado. \\
+    \hline
+    FU-15 & Usuario consulta notificaciones. & Abrir bandeja de notificaciones. & Lista visible. \\
+    \hline
+    FU-16 & Administrador revisa reportes. & Consultar panel o indicadores. & Informacion consolidada visible. \\
+    \hline
+\end{longtable}
+
+\subsection{Observaciones encontradas y ajustes realizados}
+
+Durante la implementacion y validacion se identificaron observaciones que fueron corregidas progresivamente. Algunas estuvieron relacionadas con la presentacion visual, otras con la organizacion de modulos y otras con la necesidad de hacer mas clara la navegacion para usuarios no tecnicos. Estas observaciones permitieron mejorar el sistema y tambien enriquecer la documentacion final.
+
+\begin{longtable}{|L{4cm}|L{5cm}|L{4cm}|}
+    \hline
+    \textbf{Observacion} & \textbf{Ajuste realizado} & \textbf{Beneficio} \\
+    \hline
+    Necesidad de acceso publico claro. & Incorporacion del portal de visitantes. & Mejora el ingreso inicial al sistema. \\
+    \hline
+    Diferenciacion entre ciudadano y administrador. & Separacion de login ciudadano y administrativo. & Evita confusion de roles. \\
+    \hline
+    Registro animal necesitaba identificacion formal. & Generacion de codigo municipal y carnet. & Fortalece trazabilidad. \\
+    \hline
+    Campanas requerian visibilidad publica. & Publicacion de campanas en portal. & Mejora comunicacion ciudadana. \\
+    \hline
+    Informacion sanitaria debia conservarse. & Incorporacion de vacunas y procedimientos. & Facilita seguimiento. \\
+    \hline
+    Casos sin propietario requerian control. & Modulo de animales callejeros. & Ordena seguimiento de campo. \\
+    \hline
+    Necesidad de sustento visual del sistema. & Incorporacion de capturas en el informe. & Evidencia el avance implementado. \\
+    \hline
+    Documentacion inicial era limitada. & Ampliacion del informe con desarrollo detallado. & Facilita presentacion academica e institucional. \\
+    \hline
+\end{longtable}
+
+\subsection{Matriz ampliada de funcionalidades implementadas}
+
+Con la finalidad de dejar constancia del alcance desarrollado, se elaboro una matriz ampliada de funcionalidades. Esta matriz permite observar que SIRACOM no se limita al registro de animales, sino que integra procesos ciudadanos, administrativos, sanitarios, comunicacionales y de seguimiento municipal.
+
+\begin{longtable}{|L{1.6cm}|L{3.2cm}|L{5cm}|L{3.2cm}|}
+    \hline
+    \textbf{Codigo} & \textbf{Modulo} & \textbf{Funcionalidad implementada} & \textbf{Estado} \\
+    \hline
+    F-01 & Portal publico & Presentacion institucional del sistema SIRACOM. & Implementado \\
+    \hline
+    F-02 & Portal publico & Visualizacion de avisos y publicaciones visibles. & Implementado \\
+    \hline
+    F-03 & Portal publico & Visualizacion de campanas publicadas. & Implementado \\
+    \hline
+    F-04 & Portal publico & Acceso al inicio de sesion ciudadano. & Implementado \\
+    \hline
+    F-05 & Portal publico & Acceso al registro ciudadano. & Implementado \\
+    \hline
+    F-06 & Autenticacion & Registro de usuario ciudadano. & Implementado \\
+    \hline
+    F-07 & Autenticacion & Inicio de sesion de ciudadano. & Implementado \\
+    \hline
+    F-08 & Autenticacion & Inicio de sesion administrativo. & Implementado \\
+    \hline
+    F-09 & Autenticacion & Proteccion de rutas privadas. & Implementado \\
+    \hline
+    F-10 & Autenticacion & Cierre de sesion. & Implementado \\
+    \hline
+    F-11 & Usuarios & Registro de informacion personal. & Implementado \\
+    \hline
+    F-12 & Usuarios & Consulta de perfil de usuario. & Implementado \\
+    \hline
+    F-13 & Usuarios & Actualizacion de datos del ciudadano. & Implementado \\
+    \hline
+    F-14 & Usuarios & Administracion de usuarios desde panel interno. & Implementado \\
+    \hline
+    F-15 & Usuarios & Gestion de estados de usuarios. & Implementado \\
+    \hline
+    F-16 & Roles & Asignacion de roles administrativos. & Implementado \\
+    \hline
+    F-17 & Roles & Control de permisos segun rol. & Implementado \\
+    \hline
+    F-18 & Roles & Separacion entre ciudadano y personal municipal. & Implementado \\
+    \hline
+    F-19 & Animales & Registro de animal de compania. & Implementado \\
+    \hline
+    F-20 & Animales & Listado de animales registrados. & Implementado \\
+    \hline
+    F-21 & Animales & Edicion de datos del animal. & Implementado \\
+    \hline
+    F-22 & Animales & Consulta de perfil individual del animal. & Implementado \\
+    \hline
+    F-23 & Animales & Carga de fotografia del animal. & Implementado \\
+    \hline
+    F-24 & Animales & Asociacion del animal con propietario. & Implementado \\
+    \hline
+    F-25 & Animales & Cambio de estado del animal. & Implementado \\
+    \hline
+    F-26 & Animales & Consulta de animales propios por ciudadano. & Implementado \\
+    \hline
+    F-27 & Codigo animal & Generacion de codigo municipal unico. & Implementado \\
+    \hline
+    F-28 & Codigo animal & Consulta del identificador del animal. & Implementado \\
+    \hline
+    F-29 & Carnet & Generacion de carnet de identificacion animal. & Implementado \\
+    \hline
+    F-30 & Carnet & Presentacion de datos principales del animal. & Implementado \\
+    \hline
+    F-31 & Historial & Registro de cambios relevantes del animal. & Implementado \\
+    \hline
+    F-32 & Historial & Consulta de antecedentes del animal. & Implementado \\
+    \hline
+    F-33 & Salud animal & Registro de vacunas aplicadas. & Implementado \\
+    \hline
+    F-34 & Salud animal & Registro de fecha de proxima vacuna. & Implementado \\
+    \hline
+    F-35 & Salud animal & Registro de procedimientos de salud. & Implementado \\
+    \hline
+    F-36 & Salud animal & Consulta de informacion sanitaria. & Implementado \\
+    \hline
+    F-37 & Campanas & Registro de campana municipal. & Implementado \\
+    \hline
+    F-38 & Campanas & Edicion de datos de campana. & Implementado \\
+    \hline
+    F-39 & Campanas & Publicacion de campana visible. & Implementado \\
+    \hline
+    F-40 & Campanas & Listado de campanas administrativas. & Implementado \\
+    \hline
+    F-41 & Campanas & Consulta de campanas por ciudadanos. & Implementado \\
+    \hline
+    F-42 & Campanas & Registro de participantes. & Implementado \\
+    \hline
+    F-43 & Campanas & Control de asistencia. & Implementado \\
+    \hline
+    F-44 & Campanas & Registro de acciones realizadas. & Implementado \\
+    \hline
+    F-45 & Adopciones & Registro de animal disponible para adopcion. & Implementado \\
+    \hline
+    F-46 & Adopciones & Consulta de adopciones disponibles. & Implementado \\
+    \hline
+    F-47 & Adopciones & Cambio de estado del proceso de adopcion. & Implementado \\
+    \hline
+    F-48 & Adopciones & Conservacion de trazabilidad del animal. & Implementado \\
+    \hline
+    F-49 & Animales callejeros & Registro de animal sin propietario identificado. & Implementado \\
+    \hline
+    F-50 & Animales callejeros & Registro de ubicacion y observaciones. & Implementado \\
+    \hline
+    F-51 & Animales callejeros & Carga de fotografia del caso. & Implementado \\
+    \hline
+    F-52 & Animales callejeros & Actualizacion de estado de seguimiento. & Implementado \\
+    \hline
+    F-53 & Publicaciones & Registro de avisos y comunicados. & Implementado \\
+    \hline
+    F-54 & Publicaciones & Publicacion de contenido visible para ciudadanos. & Implementado \\
+    \hline
+    F-55 & Publicaciones & Asociacion de publicaciones con informacion municipal. & Implementado \\
+    \hline
+    F-56 & Comentarios & Registro de comentarios en publicaciones permitidas. & Implementado \\
+    \hline
+    F-57 & Comentarios & Moderacion de comentarios por personal autorizado. & Implementado \\
+    \hline
+    F-58 & Notificaciones & Generacion de avisos internos. & Implementado \\
+    \hline
+    F-59 & Notificaciones & Consulta de notificaciones por usuario. & Implementado \\
+    \hline
+    F-60 & Notificaciones & Control de notificaciones leidas o pendientes. & Implementado \\
+    \hline
+    F-61 & Reportes & Consulta de indicadores principales. & Implementado \\
+    \hline
+    F-62 & Reportes & Reporte de animales registrados. & Implementado \\
+    \hline
+    F-63 & Reportes & Reporte de campanas y participantes. & Implementado \\
+    \hline
+    F-64 & Reportes & Reporte de animales callejeros. & Implementado \\
+    \hline
+    F-65 & Reportes & Resumen para apoyo administrativo. & Implementado \\
+    \hline
+    F-66 & Seguridad & Validacion de acceso por rol. & Implementado \\
+    \hline
+    F-67 & Seguridad & Restriccion de acciones no autorizadas. & Implementado \\
+    \hline
+    F-68 & Seguridad & Proteccion de informacion privada. & Implementado \\
+    \hline
+    F-69 & Auditoria & Registro de acciones importantes. & Implementado \\
+    \hline
+    F-70 & Despliegue & Preparacion de servicios para ejecucion institucional. & Implementado \\
+    \hline
+    F-71 & Despliegue & Configuracion de base de datos, backend y frontend. & Implementado \\
+    \hline
+    F-72 & Despliegue & Levantamiento del sistema mediante servicios organizados. & Implementado \\
+    \hline
+\end{longtable}
+
+\subsection{Recorrido funcional para presentacion al municipio}
+
+Para la presentacion del sistema ante personal municipal se recomienda seguir un recorrido funcional que muestre el valor del sistema desde lo mas visible hasta lo mas administrativo. Este recorrido permite explicar el sistema a personas que no necesariamente conocen programacion, enfocando la exposicion en los procesos que resuelve SIRACOM.
+
+\begin{longtable}{|L{1.2cm}|L{3.3cm}|L{5.7cm}|L{2.8cm}|}
+    \hline
+    \textbf{Orden} & \textbf{Pantalla o modulo} & \textbf{Mensaje a explicar} & \textbf{Usuario} \\
+    \hline
+    1 & Portal de visitantes & SIRACOM tiene una entrada publica para informar a la ciudadania sobre bienestar animal, avisos y campanas. & Visitante \\
+    \hline
+    2 & Registro ciudadano & El ciudadano puede crear una cuenta para administrar su informacion y la de sus animales. & Ciudadano \\
+    \hline
+    3 & Login ciudadano & El acceso privado permite proteger la informacion personal y los registros propios. & Ciudadano \\
+    \hline
+    4 & Perfil ciudadano & El usuario puede revisar y actualizar sus datos. & Ciudadano \\
+    \hline
+    5 & Registro animal & El ciudadano o personal autorizado puede registrar animales de compania. & Ciudadano \\
+    \hline
+    6 & Listado de animales & El sistema permite consultar animales registrados y realizar busquedas. & Ciudadano y administrador \\
+    \hline
+    7 & Perfil del animal & Cada animal conserva informacion propia, fotografia, estado e historial. & Ciudadano y administrador \\
+    \hline
+    8 & Codigo municipal & Cada animal obtiene un identificador unico para evitar confusiones. & Sistema \\
+    \hline
+    9 & Carnet animal & El sistema genera una constancia visual con datos principales del animal. & Ciudadano \\
+    \hline
+    10 & Login administrativo & El personal municipal accede a funciones internas con permisos. & Administrador \\
+    \hline
+    11 & Gestion de roles & Los accesos se organizan segun la responsabilidad del personal. & Administrador \\
+    \hline
+    12 & Salud animal & El sistema registra vacunas y procedimientos vinculados al animal. & Veterinario \\
+    \hline
+    13 & Campanas & La municipalidad puede crear, publicar y controlar actividades de zoonosis. & Coordinador \\
+    \hline
+    14 & Participantes & Las campanas pueden registrar ciudadanos y animales atendidos. & Coordinador \\
+    \hline
+    15 & Publicaciones & La municipalidad puede difundir avisos y comunicados. & Administrador \\
+    \hline
+    16 & Adopciones & El sistema apoya la difusion y seguimiento de animales disponibles. & Coordinador \\
+    \hline
+    17 & Animales callejeros & Los casos sin propietario se registran con ubicacion, fotografia y estado. & Inspector \\
+    \hline
+    18 & Notificaciones & Los usuarios reciben avisos internos dentro del sistema. & Usuario \\
+    \hline
+    19 & Reportes & El personal municipal consulta informacion consolidada para decisiones. & Administrador \\
+    \hline
+    20 & Cierre & Se explica que el sistema queda preparado para mantenimiento y nuevas mejoras. & Municipio \\
+    \hline
+\end{longtable}
+
+Este recorrido permite demostrar que el sistema cubre el ciclo completo: informacion publica, registro ciudadano, registro animal, control municipal, actividades de zoonosis, comunicacion, reportes y levantamiento institucional. En una presentacion practica, cada punto puede acompanarse con una pantalla del sistema para evidenciar el avance implementado.
+
+\subsection{Mantenimiento y continuidad}
+
+Como parte del cierre de la practica se considera importante dejar recomendaciones para el mantenimiento de SIRACOM. Un sistema institucional requiere actualizaciones, respaldo de informacion, control de usuarios, revision de permisos y seguimiento a nuevas necesidades que puedan aparecer durante su uso.
+
+El mantenimiento debe incluir la revision periodica de cuentas administrativas, actualizacion de dependencias, respaldo de base de datos, verificacion de espacio de almacenamiento para imagenes, revision de registros duplicados y evaluacion de reportes solicitados por el area usuaria. Estas actividades permiten que el sistema se mantenga operativo y util para la municipalidad.
+
+\begin{longtable}{|L{4cm}|L{5cm}|L{4cm}|}
+    \hline
+    \textbf{Actividad de mantenimiento} & \textbf{Descripcion} & \textbf{Frecuencia sugerida} \\
+    \hline
+    Respaldo de base de datos & Guardar copia de la informacion registrada. & Semanal o segun politica municipal. \\
+    \hline
+    Revision de usuarios & Verificar cuentas activas y roles asignados. & Mensual. \\
+    \hline
+    Revision de permisos & Confirmar que cada rol mantenga accesos adecuados. & Mensual o ante cambios de personal. \\
+    \hline
+    Revision de imagenes & Controlar almacenamiento de fotografias y archivos. & Mensual. \\
+    \hline
+    Actualizacion del sistema & Aplicar mejoras y correcciones validadas. & Segun necesidad. \\
+    \hline
+    Revision de reportes & Validar que los indicadores respondan a necesidades reales. & Trimestral. \\
+    \hline
+    Pruebas despues de cambios & Revisar modulos principales luego de actualizaciones. & Cada vez que se despliegue una version. \\
+    \hline
+    Documentacion de cambios & Registrar nuevas funcionalidades o ajustes. & Permanente. \\
+    \hline
+\end{longtable}
+
+\subsection{Riesgos y medidas de mitigacion}
+
+Durante la implementacion se identificaron riesgos que pueden afectar la continuidad del sistema si no se gestionan adecuadamente. Estos riesgos no invalidan el desarrollo, sino que permiten reconocer puntos que deben ser atendidos durante la operacion institucional.
+
+\begin{longtable}{|L{4cm}|L{4.5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Riesgo} & \textbf{Impacto posible} & \textbf{Medida de mitigacion} \\
+    \hline
+    Perdida de informacion & Afectaria registros de ciudadanos, animales y campanas. & Realizar respaldos periodicos. \\
+    \hline
+    Uso de cuentas compartidas & Dificulta la trazabilidad de acciones. & Asignar cuentas personales por usuario. \\
+    \hline
+    Roles mal asignados & Usuarios podrian acceder a funciones no permitidas. & Revisar permisos mensualmente. \\
+    \hline
+    Crecimiento de fotografias & Puede ocupar demasiado almacenamiento. & Definir limites y politicas de archivos. \\
+    \hline
+    Cambios sin pruebas & Puede generar fallas en modulos existentes. & Probar antes de levantar nuevas versiones. \\
+    \hline
+    Falta de capacitacion & Usuarios podrian registrar datos incompletos. & Realizar induccion basica al personal. \\
+    \hline
+    Caida del servidor & Interrumpe el acceso al sistema. & Documentar reinicio y monitoreo de servicios. \\
+    \hline
+    Reportes insuficientes & Limita toma de decisiones. & Ampliar indicadores segun necesidades del area. \\
+    \hline
+\end{longtable}
+

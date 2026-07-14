@@ -1,0 +1,659 @@
+﻿% 8. METODOLOGIA
+% =========================================================
+\section{METODOLOGIA DE DESARROLLO DE LA PRACTICA}
+
+\subsection{Planificacion}
+
+\subsubsection{Analisis preliminar del sistema}
+
+Para el desarrollo del sistema SIRACOM se hizo uso de la metodologia XP, conocida como Programacion Extrema. Esta metodologia esta conformada por cinco fases principales: planificacion, diseno, codificacion, pruebas y lanzamiento. El desarrollo de la practica se organizo tomando en cuenta dichas fases, con la finalidad de mantener una secuencia ordenada para la puesta en marcha del proyecto denominado: ``Sistema de Registro de Animales de Compania y Zoonosis (SIRACOM)''.
+
+En esta etapa se realizo el analisis preliminar de la problematica identificada en la Municipalidad Distrital de San Jeronimo, especificamente en los procesos relacionados con el registro de ciudadanos, registro de animales de compania, gestion de campanas municipales, control sanitario, publicaciones, adopciones, animales callejeros, notificaciones y reportes. A partir de este analisis se determino que era necesario contar con una plataforma web que centralice la informacion y facilite el seguimiento de los procesos de la Unidad de Zoonosis y Tenencia Responsable.
+
+El analisis preliminar permitio comprender que SIRACOM no debia limitarse a un formulario de registro, sino que debia funcionar como un sistema integrado. Por ello, se identificaron actores, modulos, restricciones, prioridades y entregables necesarios para orientar el desarrollo de la practica.
+
+\subsubsection{Metodologia aplicada}
+
+La metodologia aplicada fue XP, conocida como Programacion Extrema, adaptada al contexto de practicas pre profesionales. XP es una metodologia agil de desarrollo de software orientada a la entrega rapida, progresiva y funcional de sistemas informaticos. Se basa en valores, principios y practicas que permiten desarrollar software de calidad, adaptarse a cambios y mantener una comunicacion constante con el usuario o area solicitante.
+
+Esta metodologia resulta adecuada para proyectos donde los requerimientos pueden ajustarse durante el proceso de desarrollo. En lugar de esperar a construir todo el sistema para recien validarlo, XP propone trabajar mediante iteraciones cortas, entregas pequenas y retroalimentacion frecuente. De esta manera, el sistema puede mejorar conforme se implementan y revisan sus funcionalidades.
+
+La aplicacion de XP permitio dividir el trabajo en iteraciones, priorizando primero las funcionalidades principales y posteriormente los modulos complementarios. Esto fue importante porque SIRACOM esta compuesto por diversos modulos relacionados entre si, tales como usuarios, roles, animales de compania, salud animal, campanas, adopciones, animales callejeros, publicaciones, notificaciones, reportes y portal de visitantes.
+
+Debido a que el proyecto fue desarrollado de manera individual, no se aplicaron algunas practicas propias de XP, como la programacion en parejas. Sin embargo, si se tomaron como referencia principios importantes como la planificacion incremental, el diseno simple, la retroalimentacion continua, las pruebas frecuentes, la integracion progresiva y la mejora constante del sistema.
+
+Los valores principales de XP considerados en el proyecto fueron:
+
+\begin{itemize}[leftmargin=1.4cm]
+    \item \textbf{Simplicidad:} se busco implementar funcionalidades claras, necesarias y comprensibles para los usuarios del sistema.
+    \item \textbf{Comunicacion:} se considero la relacion entre las necesidades de la Unidad de Zoonosis y las funcionalidades desarrolladas.
+    \item \textbf{Retroalimentacion:} se revisaron avances y se realizaron ajustes conforme se identificaban observaciones.
+    \item \textbf{Respeto:} se diferenciaron las responsabilidades de cada usuario mediante roles y permisos.
+    \item \textbf{Calidad:} se realizaron pruebas funcionales para verificar el comportamiento de los modulos principales.
+\end{itemize}
+
+Entre los principios de XP aplicados al desarrollo de SIRACOM se consideran la planificacion incremental, el cambio progresivo, la simplicidad en el diseno, las pruebas frecuentes y la mejora continua. Estos principios permitieron avanzar desde funciones basicas, como autenticacion y registro de animales, hasta modulos complementarios como campanas, publicaciones, animales callejeros y reportes.
+
+Las fases de XP tomadas como referencia fueron las siguientes:
+
+\begin{longtable}{|L{4cm}|L{9cm}|}
+    \hline
+    \textbf{Fase XP} & \textbf{Aplicacion en SIRACOM} \\
+    \hline
+    Planificacion & Identificacion de necesidades, actores, requerimientos, prioridades e iteraciones de trabajo. \\
+    \hline
+    Diseno & Organizacion funcional del sistema, definicion de modulos, roles, flujos y estructura de datos. \\
+    \hline
+    Codificacion & Implementacion progresiva del portal de visitantes, modulo ciudadano, panel administrativo y modulos municipales. \\
+    \hline
+    Pruebas & Verificacion de registros, accesos, permisos, campanas, reportes, notificaciones y funcionalidades principales. \\
+    \hline
+    Lanzamiento & Preparacion del entorno, levantamiento del sistema y entrega funcional para revision institucional. \\
+    \hline
+\end{longtable}
+
+Como parte de la organizacion de la metodologia XP, tambien se identificaron los roles que intervinieron durante el desarrollo de la practica. Debido a que el proyecto fue desarrollado de manera individual, algunos roles fueron asumidos por el practicante, mientras que la orientacion tecnica y academica fue apoyada por el profesional responsable.
+
+\begin{longtable}{|L{4cm}|L{4.5cm}|L{4.5cm}|}
+    \hline
+    \textbf{Rol XP} & \textbf{Responsable} & \textbf{Funcion dentro del proyecto} \\
+    \hline
+    Cliente & Municipalidad Distrital de San Jeronimo, representada por la Unidad de Zoonosis y Tenencia Responsable. & Brinda las necesidades del sistema, valida la utilidad de los modulos y representa al area usuaria beneficiaria. \\
+    \hline
+    Programador & David Quispe Champi. & Desarrolla las funcionalidades del sistema SIRACOM, implementando los modulos definidos durante la practica. \\
+    \hline
+    Encargado de pruebas & David Quispe Champi. & Verifica el funcionamiento de los modulos, revisa registros, accesos, validaciones y comportamiento general del sistema. \\
+    \hline
+    Encargado de seguimiento & David Quispe Champi. & Realiza el control del avance del proyecto, organiza actividades pendientes y registra observaciones encontradas durante el desarrollo. \\
+    \hline
+    Entrenador & Ing. Adrian Valer Bellota. & Orienta el proceso de desarrollo, brinda recomendaciones tecnicas y apoya la mejora del trabajo realizado. \\
+    \hline
+    Consultor & Ing. Adrian Valer Bellota. & Absuelve consultas relacionadas con el desarrollo del sistema, la metodologia aplicada y la organizacion del informe. \\
+    \hline
+    Gestor & David Quispe Champi. & Organiza las entregas, prioriza actividades, administra el tiempo de trabajo y coordina el avance general de la practica. \\
+    \hline
+\end{longtable}
+
+\subsubsection{Historias de usuario}
+
+Las historias de usuario permitieron describir las funcionalidades esperadas desde la perspectiva de los principales actores del sistema. En la metodologia XP, estas historias ayudan a comprender que necesita el usuario, para que lo necesita y que resultado debe obtenerse al finalizar la implementacion.
+
+Para el sistema SIRACOM, las historias de usuario fueron redactadas considerando el formato utilizado en XP, agregando informacion de prioridad, riesgo, puntos estimados, iteracion asignada y programador responsable. Esta presentacion permite revisar cada funcionalidad como una ficha de trabajo, facilitando su seguimiento durante el desarrollo de la practica.
+
+Los requerimientos funcionales del sistema se obtuvieron durante el levantamiento de informacion realizado para la practica. Para ello se revisaron los procesos que necesitaba atender la Unidad de Zoonosis y Tenencia Responsable, se identificaron los actores que participarian en el sistema, se analizaron los datos que debian registrarse mediante formularios y se organizaron las necesidades en modulos funcionales. A partir de este analisis se definieron cincuenta y cinco requerimientos funcionales, los cuales no se presentaron como cincuenta y cinco historias independientes, sino que fueron agrupados por modulo y finalidad. De esta manera, se mantiene la trazabilidad con los requerimientos levantados sin hacer repetitiva la metodologia.
+
+\begin{longtable}{|L{1.8cm}|L{4.1cm}|L{7.1cm}|}
+    \hline
+    \textbf{Codigo} & \textbf{Requerimiento funcional} & \textbf{Descripcion resumida} \\
+    \hline
+    RF-01 & Registro de usuario & Permitir el registro de usuarios ciudadanos mediante un formulario con datos personales. \\
+    \hline
+    RF-02 & Datos personales del usuario & Registrar nombres, apellidos, documento, fecha de nacimiento, sexo, telefono, correo, direccion, sector y contrasena. \\
+    \hline
+    RF-03 & Inicio de sesion & Permitir el ingreso al sistema mediante credenciales seguras. \\
+    \hline
+    RF-04 & Recuperacion de acceso & Permitir la recuperacion o restablecimiento de contrasena. \\
+    \hline
+    RF-05 & Gestion de perfil & Permitir que el usuario visualice y actualice sus datos personales y direccion. \\
+    \hline
+    RF-06 & Estado del usuario & Permitir activar, suspender o desactivar cuentas desde la administracion. \\
+    \hline
+    RF-07 & Registro de animales de compania & Permitir que un usuario registre uno o mas animales asociados a su cuenta. \\
+    \hline
+    RF-08 & Datos del animal de compania & Registrar codigo, nombre, especie, raza, sexo, edad, color, tamano, estado reproductivo, condicion y observaciones. \\
+    \hline
+    RF-09 & Identificador unico del animal & Generar o validar un identificador unico municipal para cada animal registrado. \\
+    \hline
+    RF-10 & Fotografias del animal & Permitir adjuntar una o varias fotografias del animal de compania. \\
+    \hline
+    RF-11 & Administracion de animales & Permitir editar, actualizar y consultar informacion de animales registrados. \\
+    \hline
+    RF-12 & Cambio de condicion del animal & Permitir modificar la condicion del animal, como activo, perdido, en adopcion o fallecido. \\
+    \hline
+    RF-13 & Registro de fallecimiento & Permitir registrar el fallecimiento del animal indicando fecha y observaciones. \\
+    \hline
+    RF-14 & Historial del animal & Conservar cambios relevantes del animal, incluyendo estado, vacunas, procedimientos y campanas. \\
+    \hline
+    RF-15 & Publicacion para adopcion & Permitir marcar un animal como disponible para adopcion. \\
+    \hline
+    RF-16 & Informacion de adopcion & Registrar motivo, descripcion, requisitos, condiciones y datos de contacto para adopcion. \\
+    \hline
+    RF-17 & Visualizacion de animales en adopcion & Permitir consultar animales disponibles para adopcion. \\
+    \hline
+    RF-18 & Gestion administrativa de adopciones & Permitir supervisar, aprobar, observar o retirar publicaciones de adopcion. \\
+    \hline
+    RF-19 & Registro de vacunas & Permitir registrar vacunas aplicadas a un animal de compania. \\
+    \hline
+    RF-20 & Datos de vacuna & Registrar nombre de vacuna, fecha de aplicacion, proxima fecha, observaciones y archivo opcional. \\
+    \hline
+    RF-21 & Registro de procedimientos de salud & Permitir registrar esterilizacion, desparasitacion, cirugia, tratamiento, consulta veterinaria u otros procedimientos. \\
+    \hline
+    RF-22 & Datos de procedimiento & Registrar tipo, fecha, descripcion, observaciones y evidencia opcional del procedimiento. \\
+    \hline
+    RF-23 & Consulta de historial de salud & Permitir consultar vacunas y procedimientos asociados a cada animal. \\
+    \hline
+    RF-24 & Registro de animales callejeros & Permitir registrar animales callejeros identificados dentro de la jurisdiccion. \\
+    \hline
+    RF-25 & Datos de animal callejero & Registrar codigo, especie, raza aproximada, sexo, color, tamano, ubicacion, estado, fotografias y observaciones. \\
+    \hline
+    RF-26 & Responsable del registro & Registrar que usuario o administrador realizo el registro del animal callejero. \\
+    \hline
+    RF-27 & Seguimiento de animal callejero & Permitir actualizar el estado del animal callejero, como observado, rescatado, en tratamiento, en adopcion o fallecido. \\
+    \hline
+    RF-28 & Registro de campanas & Permitir crear campanas de vacunacion, esterilizacion, desparasitacion, charlas u otras actividades de zoonosis. \\
+    \hline
+    RF-29 & Datos de campana & Registrar titulo, tipo, descripcion, fecha, hora, lugar, cupo, estado, publico objetivo y requisitos. \\
+    \hline
+    RF-30 & Publicacion de campanas & Permitir publicar una campana para que sea visible a los usuarios. \\
+    \hline
+    RF-31 & Notificacion por campana & Enviar notificaciones a usuarios registrados cuando se publique una campana. \\
+    \hline
+    RF-32 & Inscripcion en campana & Permitir registrar la participacion de personas y animales en una campana. \\
+    \hline
+    RF-33 & Registro de asistencia & Permitir registrar la asistencia efectiva de participantes a la campana. \\
+    \hline
+    RF-34 & Acciones realizadas en campana & Registrar procedimientos o atenciones recibidas por cada animal durante una campana. \\
+    \hline
+    RF-35 & Consulta de campanas & Permitir visualizar campanas activas, proximas y finalizadas. \\
+    \hline
+    RF-36 & Publicaciones informativas & Permitir crear avisos o publicaciones relacionadas con animales de compania y zoonosis. \\
+    \hline
+    RF-37 & Tipos de publicaciones & Permitir publicaciones de avisos institucionales, campanas, animales perdidos, encontrados, adopciones, salud y comunicados. \\
+    \hline
+    RF-38 & Publicacion de animal perdido & Permitir publicar avisos de perdida de animales de compania. \\
+    \hline
+    RF-39 & Datos del aviso de perdida & Registrar animal asociado, fecha, lugar, descripcion, fotografias y datos de contacto. \\
+    \hline
+    RF-40 & Comentarios en publicaciones & Permitir comentarios en publicaciones o avisos segun permisos definidos. \\
+    \hline
+    RF-41 & Moderacion de comentarios & Permitir moderar, ocultar o eliminar comentarios inapropiados. \\
+    \hline
+    RF-42 & Gestion de visibilidad & Permitir activar, desactivar o destacar publicaciones. \\
+    \hline
+    RF-43 & Visualizacion global de registros & Permitir que el administrador consulte todos los usuarios y animales registrados. \\
+    \hline
+    RF-44 & Busqueda y filtros & Permitir busquedas por usuario, documento, animal, especie, raza, estado, sector, campana y fecha. \\
+    \hline
+    RF-45 & Edicion administrativa & Permitir corregir, actualizar o complementar informacion de usuarios y animales cuando corresponda. \\
+    \hline
+    RF-46 & Gestion de estados & Permitir gestionar estados de campanas, animales, publicaciones y registros. \\
+    \hline
+    RF-47 & Panel de control & Contar con un panel administrativo con indicadores basicos. \\
+    \hline
+    RF-48 & Notificaciones a usuarios & Generar notificaciones por campanas, confirmaciones, avisos u observaciones administrativas. \\
+    \hline
+    RF-49 & Consulta de notificaciones & Permitir visualizar el historial de notificaciones dentro del sistema. \\
+    \hline
+    RF-50 & Reportes de usuarios & Permitir generar reportes de usuarios registrados. \\
+    \hline
+    RF-51 & Reportes de animales & Generar reportes de animales por especie, raza, sexo, estado y ubicacion. \\
+    \hline
+    RF-52 & Reportes de campanas & Emitir reportes de campanas, participantes y atenciones realizadas. \\
+    \hline
+    RF-53 & Reportes de salud animal & Generar reportes sobre vacunas y procedimientos registrados. \\
+    \hline
+    RF-54 & Reportes de animales callejeros & Emitir reportes de animales callejeros reportados y su estado. \\
+    \hline
+    RF-55 & Exportacion de reportes & Permitir exportar reportes en formatos PDF y Excel. \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{2.2cm}|L{5.2cm}|L{5.6cm}|}
+    \hline
+    \textbf{Historia} & \textbf{Modulo o funcionalidad agrupada} & \textbf{Requerimientos relacionados} \\
+    \hline
+    HU-01 & Portal publico, consulta de avisos, campanas y publicaciones visibles. & RF-17, RF-35, RF-36, RF-37 \\
+    \hline
+    HU-02 & Registro, inicio de sesion y recuperacion de acceso ciudadano. & RF-01, RF-02, RF-03, RF-04 \\
+    \hline
+    HU-03 & Perfil ciudadano, datos personales y estado del usuario. & RF-02, RF-05, RF-06 \\
+    \hline
+    HU-04 & Registro, datos, fotografias, administracion y condicion del animal. & RF-07, RF-08, RF-10, RF-11, RF-12, RF-13 \\
+    \hline
+    HU-05 & Identificador unico municipal e historial del animal. & RF-09, RF-14 \\
+    \hline
+    HU-06 & Gestion administrativa, busquedas, filtros, estados y panel de control. & RF-43, RF-44, RF-45, RF-46, RF-47 \\
+    \hline
+    HU-07 & Registro de vacunas, procedimientos e historial de salud animal. & RF-19, RF-20, RF-21, RF-22, RF-23 \\
+    \hline
+    HU-08 & Gestion de campanas de zoonosis, participacion, asistencia y acciones. & RF-28, RF-29, RF-30, RF-31, RF-32, RF-33, RF-34, RF-35 \\
+    \hline
+    HU-09 & Publicaciones, avisos, animales perdidos, comentarios y moderacion. & RF-36, RF-37, RF-38, RF-39, RF-40, RF-41, RF-42 \\
+    \hline
+    HU-10 & Registro y seguimiento de animales callejeros. & RF-24, RF-25, RF-26, RF-27 \\
+    \hline
+    HU-11 & Publicacion, informacion y gestion administrativa de adopciones. & RF-15, RF-16, RF-17, RF-18 \\
+    \hline
+    HU-12 & Notificaciones, consulta de notificaciones, reportes y exportacion. & RF-48, RF-49, RF-50, RF-51, RF-52, RF-53, RF-54, RF-55 \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 1 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Visitante} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Portal publico de visitantes} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-17, RF-35, RF-36, RF-37} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Alta & \textbf{Riesgo en desarrollo:} & Baja \\
+    \hline
+    \textbf{Puntos estimados:} & 2 & \textbf{Iteracion asignada:} & 1 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar el portal publico para que los visitantes puedan consultar avisos, publicaciones y campanas visibles de la municipalidad sin iniciar sesion.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 2 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Ciudadano} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Registro de ciudadano} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-01, RF-02, RF-03, RF-04} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Alta & \textbf{Riesgo en desarrollo:} & Media \\
+    \hline
+    \textbf{Puntos estimados:} & 3 & \textbf{Iteracion asignada:} & 2 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar el formulario de registro ciudadano para crear cuentas de usuarios y permitir el acceso a las funciones privadas del sistema.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 3 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Ciudadano} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Perfil ciudadano} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-02, RF-05, RF-06} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Alta & \textbf{Riesgo en desarrollo:} & Baja \\
+    \hline
+    \textbf{Puntos estimados:} & 2 & \textbf{Iteracion asignada:} & 2 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar la consulta y actualizacion del perfil ciudadano para mantener vigente la informacion personal y de contacto del usuario.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 4 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Ciudadano} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Registro de animal de compania} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-07, RF-08, RF-10, RF-11, RF-12, RF-13} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Alta & \textbf{Riesgo en desarrollo:} & Media \\
+    \hline
+    \textbf{Puntos estimados:} & 4 & \textbf{Iteracion asignada:} & 3 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar el registro de animales de compania, asociando cada animal con su ciudadano responsable y permitiendo guardar datos principales y fotografia.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 5 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Ciudadano / Administrador} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Codigo municipal y carnet animal} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-09, RF-14} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Alta & \textbf{Riesgo en desarrollo:} & Media \\
+    \hline
+    \textbf{Puntos estimados:} & 3 & \textbf{Iteracion asignada:} & 3 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar la generacion de codigo municipal unico y carnet animal para facilitar la identificacion y trazabilidad de cada animal registrado.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 6 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Administrador} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Gestion de usuarios, roles y permisos} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-43, RF-44, RF-45, RF-46, RF-47; RNF-01} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Alta & \textbf{Riesgo en desarrollo:} & Alta \\
+    \hline
+    \textbf{Puntos estimados:} & 5 & \textbf{Iteracion asignada:} & 2 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar la administracion de usuarios, roles y permisos para controlar el acceso a las funciones del sistema segun la responsabilidad de cada usuario.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 7 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Veterinario} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Registro sanitario del animal} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-19, RF-20, RF-21, RF-22, RF-23} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Media & \textbf{Riesgo en desarrollo:} & Media \\
+    \hline
+    \textbf{Puntos estimados:} & 4 & \textbf{Iteracion asignada:} & 4 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar el registro de vacunas y procedimientos de salud para mantener actualizado el historial sanitario de los animales registrados.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 8 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Coordinador municipal} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Gestion de campanas municipales} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-28, RF-29, RF-30, RF-31, RF-32, RF-33, RF-34, RF-35} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Media & \textbf{Riesgo en desarrollo:} & Media \\
+    \hline
+    \textbf{Puntos estimados:} & 4 & \textbf{Iteracion asignada:} & 5 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar la gestion de campanas municipales para registrar actividades de vacunacion, esterilizacion, desparasitacion y sensibilizacion.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 9 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Administrador / Coordinador municipal} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Publicaciones y avisos} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-36, RF-37, RF-38, RF-39, RF-40, RF-41, RF-42} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Media & \textbf{Riesgo en desarrollo:} & Baja \\
+    \hline
+    \textbf{Puntos estimados:} & 3 & \textbf{Iteracion asignada:} & 5 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar publicaciones y avisos para difundir comunicados, campanas y recomendaciones relacionadas con bienestar animal y zoonosis.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 10 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Inspector / Coordinador municipal} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Seguimiento de animales callejeros} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-24, RF-25, RF-26, RF-27} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Media & \textbf{Riesgo en desarrollo:} & Media \\
+    \hline
+    \textbf{Puntos estimados:} & 4 & \textbf{Iteracion asignada:} & 5 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar el registro y seguimiento de animales callejeros, considerando ubicacion, fotografia, estado y observaciones del caso.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 11 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Coordinador municipal} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Gestion de adopciones} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-15, RF-16, RF-17, RF-18} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Media & \textbf{Riesgo en desarrollo:} & Baja \\
+    \hline
+    \textbf{Puntos estimados:} & 3 & \textbf{Iteracion asignada:} & 5 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar la gestion de adopciones para registrar animales disponibles, publicar informacion permitida y conservar la trazabilidad del proceso.} \\
+    \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.1cm}|L{3.4cm}|L{3.1cm}|L{3.4cm}|}
+    \hline
+    \multicolumn{4}{|r|}{\textbf{HISTORIA DE USUARIO}} \\
+    \hline
+    \textbf{Numero:} 12 & \multicolumn{3}{L{9.9cm}|}{\textbf{Usuario:} Administrador} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Nombre de historia:} Reportes administrativos} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Requerimientos relacionados:} RF-48, RF-49, RF-50, RF-51, RF-52, RF-53, RF-54, RF-55} \\
+    \hline
+    \textbf{Prioridad en negocio:} & Media & \textbf{Riesgo en desarrollo:} & Media \\
+    \hline
+    \textbf{Puntos estimados:} & 4 & \textbf{Iteracion asignada:} & 6 \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Programador responsable:} David Quispe Champi} \\
+    \hline
+    \multicolumn{4}{|L{13cm}|}{\textbf{Descripcion:} Implementar reportes administrativos para consultar informacion consolidada sobre usuarios, animales, campanas, registros sanitarios y casos de seguimiento.} \\
+    \hline
+\end{longtable}
+
+Las historias presentadas fueron utilizadas para priorizar las entregas del proyecto. Las historias de prioridad alta se consideraron indispensables para el funcionamiento inicial del sistema, mientras que las historias de prioridad media complementaron la gestion municipal y permitieron ampliar el alcance funcional de SIRACOM.
+
+Ademas de los requerimientos funcionales, se consideraron los requerimientos no funcionales del sistema, debido a que estos definen condiciones de calidad que deben cumplirse durante el desarrollo, las pruebas y el levantamiento del sistema. Estos requerimientos no se convierten necesariamente en pantallas independientes, pero si orientan decisiones importantes sobre seguridad, usabilidad, rendimiento, disponibilidad y mantenimiento.
+
+\begin{longtable}{|L{2.2cm}|L{3.8cm}|L{7cm}|}
+    \hline
+    \textbf{Codigo} & \textbf{Requerimiento no funcional} & \textbf{Aplicacion dentro de SIRACOM} \\
+    \hline
+    RNF-01 & Seguridad & Autenticacion segura, control de acceso por roles y proteccion de datos personales. \\
+    \hline
+    RNF-02 & Usabilidad & Formularios claros, navegacion comprensible y pantallas diferenciadas para ciudadanos y personal municipal. \\
+    \hline
+    RNF-03 & Accesibilidad & Uso de interfaces comprensibles para distintos tipos de usuarios. \\
+    \hline
+    RNF-04 & Disponibilidad & Preparacion del sistema para consulta y registro durante los horarios operativos definidos por la municipalidad. \\
+    \hline
+    RNF-05 & Rendimiento & Respuesta adecuada en registros, consultas, listados y generacion de reportes. \\
+    \hline
+    RNF-06 & Escalabilidad & Organizacion modular que permite futuras ampliaciones, como mapas, fichas veterinarias o modulos moviles. \\
+    \hline
+    RNF-07 & Trazabilidad & Registro de acciones relevantes mediante historial, auditoria y seguimiento de cambios. \\
+    \hline
+    RNF-08 & Soporte de archivos & Carga controlada de imagenes, fotografias y evidencias asociadas a animales, vacunas, procedimientos o casos. \\
+    \hline
+    RNF-09 & Compatibilidad & Funcionamiento en computadoras y dispositivos moviles mediante una interfaz web adaptable. \\
+    \hline
+    RNF-10 & Proteccion de datos & Tratamiento responsable de datos personales de ciudadanos y registros vinculados a animales. \\
+    \hline
+\end{longtable}
+
+\subsubsection{Plan de entregas del proyecto}
+
+Tomando en cuenta las historias de usuario y la prioridad de los modulos, se preparo un plan de entregas progresivas. Cada entrega agrupo funcionalidades relacionadas, permitiendo obtener avances verificables durante el desarrollo de la practica.
+
+\begin{longtable}{|L{2.2cm}|L{5.5cm}|L{2.5cm}|L{2.5cm}|}
+    \hline
+    \textbf{Entrega} & \textbf{Funcionalidades consideradas} & \textbf{Prioridad} & \textbf{Periodo} \\
+    \hline
+    Entrega 1 & Analisis preliminar, actores, requerimientos, autenticacion inicial y roles. & Alta & Semanas 1 a 3 \\
+    \hline
+    Entrega 2 & Registro de ciudadanos, perfil de usuario y modulo de animales de compania. & Alta & Semanas 4 a 6 \\
+    \hline
+    Entrega 3 & Codigo municipal, carnet animal, historial, vacunas y procedimientos. & Media & Semanas 7 a 8 \\
+    \hline
+    Entrega 4 & Campanas municipales, participantes, publicaciones y portal de visitantes. & Media & Semanas 9 a 10 \\
+    \hline
+    Entrega 5 & Adopciones, animales callejeros, notificaciones, reportes y validaciones. & Media & Semanas 11 a 12 \\
+    \hline
+    Entrega 6 & Pruebas finales, preparacion del entorno, levantamiento del sistema y documentacion. & Alta & Semanas 13 a 14 \\
+    \hline
+\end{longtable}
+
+\subsubsection{Iteraciones de desarrollo}
+
+El desarrollo se organizo en iteraciones progresivas. Cada iteracion considero actividades de analisis, diseno, codificacion, pruebas y ajustes. Esta forma de trabajo permitio avanzar de manera ordenada y validar las funcionalidades conforme eran implementadas.
+
+\begin{longtable}{|L{3.5cm}|L{9.5cm}|}
+    \hline
+    \textbf{Iteracion} & \textbf{Actividades principales} \\
+    \hline
+    Primera iteracion & Analisis de requerimientos, revision del alcance, identificacion de actores y diseno inicial de la base de datos. \\
+    \hline
+    Segunda iteracion & Desarrollo de autenticacion, registro de usuarios, perfil y gestion de roles. \\
+    \hline
+    Tercera iteracion & Desarrollo del modulo de animales de compania, fotografias, codigo municipal y carnet. \\
+    \hline
+    Cuarta iteracion & Desarrollo de salud animal, vacunas, procedimientos y participacion en campanas. \\
+    \hline
+    Quinta iteracion & Desarrollo de campanas municipales, publicaciones, portal de visitantes, adopciones y animales callejeros. \\
+    \hline
+    Sexta iteracion & Desarrollo de reportes, notificaciones, pruebas funcionales, preparacion del despliegue y documentacion final. \\
+    \hline
+\end{longtable}
+
+\subsection{Diseno}
+
+\subsubsection{Diseno funcional del sistema}
+
+El diseno funcional del sistema consistio en organizar las funciones principales de SIRACOM segun los actores que intervienen en la plataforma. Se definio un portal publico para visitantes, un portal ciudadano para usuarios registrados y un panel administrativo para el personal municipal autorizado.
+
+\begin{longtable}{|L{3.5cm}|L{5cm}|L{5cm}|}
+    \hline
+    \textbf{Espacio funcional} & \textbf{Usuario principal} & \textbf{Funciones consideradas} \\
+    \hline
+    Portal publico & Visitante & Consulta de avisos, publicaciones, campanas visibles y acceso a registro o inicio de sesion. \\
+    \hline
+    Portal ciudadano & Ciudadano & Registro de datos personales, registro de animales, consulta de notificaciones y participacion en procesos permitidos. \\
+    \hline
+    Panel administrativo & Administrador, coordinador, veterinario e inspector & Gestion de usuarios, roles, animales, campanas, salud animal, publicaciones, reportes y seguimiento. \\
+    \hline
+\end{longtable}
+
+\subsubsection{Diseno de modulos}
+
+El sistema fue dividido en modulos para facilitar su implementacion, mantenimiento y validacion. Cada modulo responde a una necesidad identificada durante la planificacion.
+
+\begin{longtable}{|L{4cm}|L{9cm}|}
+    \hline
+    \textbf{Modulo} & \textbf{Descripcion funcional} \\
+    \hline
+    Usuarios y roles & Permite registrar usuarios, administrar perfiles y controlar permisos de acceso. \\
+    \hline
+    Animales de compania & Permite registrar, editar, consultar y administrar informacion de animales asociados a ciudadanos. \\
+    \hline
+    Salud animal & Permite registrar vacunas, procedimientos y antecedentes sanitarios del animal. \\
+    \hline
+    Campanas municipales & Permite crear campanas, publicar actividades, registrar participantes y controlar asistencia. \\
+    \hline
+    Portal de visitantes & Permite mostrar informacion publica, avisos, campanas y accesos al sistema. \\
+    \hline
+    Adopciones & Permite gestionar animales disponibles para adopcion y conservar su trazabilidad. \\
+    \hline
+    Animales callejeros & Permite registrar animales sin propietario, ubicacion, fotografias, estado y seguimiento. \\
+    \hline
+    Publicaciones y notificaciones & Permite difundir comunicados y generar avisos internos para los usuarios. \\
+    \hline
+    Reportes & Permite consultar informacion consolidada para apoyo administrativo. \\
+    \hline
+\end{longtable}
+
+\subsubsection{Diseno de base de datos}
+
+El diseno de base de datos se realizo considerando un modelo relacional, debido a que la informacion del sistema se encuentra vinculada entre ciudadanos, animales, vacunas, procedimientos, campanas, publicaciones, adopciones, animales callejeros, notificaciones y reportes.
+
+\begin{longtable}{|L{4cm}|L{9cm}|}
+    \hline
+    \textbf{Grupo de tablas} & \textbf{Informacion considerada} \\
+    \hline
+    Usuarios y permisos & Datos personales, credenciales, roles, permisos y estados de acceso. \\
+    \hline
+    Animales & Datos de animales, fotografias, propietario, estado, codigo municipal e historial. \\
+    \hline
+    Salud animal & Vacunas, procedimientos, fechas, observaciones y antecedentes sanitarios. \\
+    \hline
+    Campanas & Datos de campanas, participantes, asistencia y acciones realizadas. \\
+    \hline
+    Publicaciones & Avisos, comunicados, comentarios, animales perdidos y contenido visible. \\
+    \hline
+    Seguimiento municipal & Adopciones, animales callejeros, notificaciones, reportes y auditoria. \\
+    \hline
+\end{longtable}
+
+\subsection{Codificacion}
+
+\subsubsection{Implementacion del portal de visitantes}
+
+Se implemento el portal de visitantes como la primera vista publica del sistema. Esta pantalla permite que cualquier persona pueda revisar informacion institucional, avisos, publicaciones y campanas visibles sin iniciar sesion. Tambien permite acceder a las opciones de ingreso al sistema y registro ciudadano.
+
+\subsubsection{Implementacion del modulo ciudadano}
+
+El modulo ciudadano permite que los usuarios registrados administren su informacion personal y los animales de compania asociados a su cuenta. Desde este modulo se puede registrar animales, consultar perfiles, revisar informacion propia y acceder a las funciones permitidas para ciudadanos.
+
+\subsubsection{Implementacion del panel administrativo}
+
+El panel administrativo fue implementado para el personal municipal autorizado. Este espacio permite gestionar usuarios, roles, animales registrados, campanas, publicaciones, reportes y otros procesos internos. El acceso a sus funciones se encuentra controlado mediante roles y permisos.
+
+\subsubsection{Implementacion de modulos municipales}
+
+Los modulos municipales implementados permiten apoyar los procesos de la Unidad de Zoonosis y Tenencia Responsable. Entre ellos se encuentran salud animal, campanas municipales, adopciones, animales callejeros, publicaciones, notificaciones y reportes. Estos modulos permiten registrar informacion, realizar seguimiento y consultar datos para la gestion municipal.
+
+\subsection{Pruebas}
+
+\subsubsection{Pruebas funcionales}
+
+Las pruebas funcionales se realizaron para verificar que las principales acciones del sistema respondan correctamente. Se reviso el registro de usuarios, inicio de sesion, registro de animales, carga de fotografias, generacion de codigo municipal, carnet animal, gestion de campanas, publicaciones, notificaciones y reportes.
+
+\subsubsection{Pruebas por roles de usuario}
+
+Las pruebas por roles permitieron verificar que cada usuario acceda solamente a las funciones que le corresponden. Se reviso el comportamiento del visitante, ciudadano, administrador, coordinador, veterinario e inspector. Esta validacion fue importante para proteger la informacion del sistema y mantener separadas las responsabilidades.
+
+\subsubsection{Pruebas de validacion del sistema}
+
+Las pruebas de validacion permitieron comprobar que el sistema cumpla con los requerimientos principales definidos durante la planificacion. Se verifico que SIRACOM pueda centralizar informacion, permitir el registro de animales, administrar campanas, conservar historial sanitario, mostrar informacion publica y generar reportes basicos para apoyo municipal.
+
+\subsection{Lanzamiento}
+
+\subsubsection{Preparacion del entorno}
+
+La preparacion del entorno consistio en organizar los archivos del proyecto, configurar variables necesarias, preparar la base de datos y revisar los servicios requeridos para la ejecucion del sistema. Esta etapa fue necesaria para que SIRACOM pueda levantarse de forma ordenada en un entorno institucional.
+
+\subsubsection{Levantamiento del sistema}
+
+El levantamiento del sistema consistio en iniciar los servicios necesarios para ejecutar la plataforma, verificando el funcionamiento del frontend, backend, base de datos y servidor web. Tambien se reviso el acceso al portal publico, login ciudadano, login administrativo y modulos principales.
+
+\subsubsection{Entrega funcional al municipio}
+
+La entrega funcional al municipio comprendio la presentacion de los modulos implementados y la explicacion del recorrido principal del sistema. Se mostro el portal de visitantes, registro ciudadano, registro de animales, codigo municipal, carnet animal, gestion de roles, campanas, publicaciones, animales callejeros, notificaciones y reportes. Esta entrega permitio evidenciar el avance desarrollado durante la practica pre profesional.
+
+

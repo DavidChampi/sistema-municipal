@@ -1,0 +1,9 @@
+Visual QA
+- PPTX existe y fue exportado.
+- Diapositivas esperadas: 9.
+- Se renderizaron las 9 diapositivas como PNG.
+- Se elimino la diapositiva de arquitectura tecnica.
+- Logo presente en todas las diapositivas.
+- Caratula ajustada con OTI y Municipalidad debajo del escudo.
+- Se agregaron capturas de portal visitante, login ciudadano y login administrador.
+- Se agregaron diapositivas de transicion a demo y gracias.

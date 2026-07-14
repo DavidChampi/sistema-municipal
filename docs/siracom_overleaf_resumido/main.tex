@@ -1,0 +1,554 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================
+% DOCUMENTACION RESUMIDA DEL SISTEMA SIRACOM
+% =========================================================
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{eso-pic}
+
+\geometry{
+    a4paper,
+    top=4.8cm,
+    bottom=3.8cm,
+    left=2.7cm,
+    right=2.7cm
+}
+
+\definecolor{azulInstitucional}{HTML}{2386A6}
+\definecolor{verdeInstitucional}{HTML}{22A79A}
+\definecolor{fondoCodigo}{HTML}{F4F7F8}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azulInstitucional,
+    urlcolor=verdeInstitucional,
+    pdftitle={Documentacion Tecnica Resumida del Sistema SIRACOM},
+    pdfauthor={Municipalidad Distrital de San Jeronimo}
+}
+
+% Si se usa el membrete institucional en Overleaf, mantener este archivo.
+% Si no se desea fondo, comentar el bloque AddToShipoutPictureBG.
+\AddToShipoutPictureBG{
+    \AtPageLowerLeft{
+        \includegraphics[
+            width=\paperwidth,
+            height=\paperheight
+        ]{membrete.jpg}
+    }
+}
+
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+
+\titleformat{\chapter}[display]
+{\normalfont\bfseries\color{azulInstitucional}}
+{\filleft\Large\chaptername\ \thechapter}
+{0.5ex}
+{\titlerule\vspace{1ex}\Huge}
+
+\titleformat{\section}
+{\Large\bfseries\color{azulInstitucional}}
+{\thesection}{0.7em}{}
+
+\titleformat{\subsection}
+{\large\bfseries\color{verdeInstitucional}}
+{\thesubsection}{0.7em}{}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{fondoCodigo},
+    frame=single,
+    rulecolor=\color{azulInstitucional!35},
+    breaklines=true,
+    showstringspaces=false
+}
+
+\newcommand{\pendiente}[1]{\textcolor{red!70!black}{\textbf{Pendiente:} #1}}
+
+\begin{document}
+
+% =========================================================
+% PORTADA
+% =========================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \vspace*{3.6cm}
+
+    \begin{center}
+        {\Huge\bfseries\color{azulInstitucional}
+        DOCUMENTACION TECNICA\\[0.3cm]
+        SISTEMA SIRACOM}
+
+        \vspace{0.8cm}
+
+        {\Large Sistema de Registro y Administracion de Control Municipal}
+
+        \vspace{1.2cm}
+        \rule{0.75\textwidth}{1pt}
+        \vspace{1cm}
+
+        \begin{tabular}{>{\bfseries}p{4.5cm}p{7.5cm}}
+            Institucion: & Municipalidad Distrital de San Jeronimo \\
+            Area responsable: & \pendiente{Indicar area o gerencia} \\
+            Responsable: & \pendiente{Indicar nombres y apellidos} \\
+            Version: & 1.0 \\
+            Fecha: & \today \\
+        \end{tabular}
+
+        \vfill
+        {\large Cusco -- Peru}
+    \end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% =========================================================
+% CAPITULO 1
+% =========================================================
+\chapter{Introduccion}
+
+\section{Descripcion general}
+
+SIRACOM es una plataforma web municipal orientada al registro de animales de compania y al control de actividades vinculadas con zoonosis en la Municipalidad Distrital de San Jeronimo. El sistema centraliza informacion sobre ciudadanos, mascotas, animales callejeros, vacunaciones, procedimientos de salud, campanas, adopciones, publicaciones, notificaciones y reportes.
+
+La aplicacion esta dirigida a dos grupos principales: ciudadanos, quienes registran y administran informacion de sus mascotas, y personal municipal autorizado, quienes gestionan los procesos administrativos y sanitarios del sistema.
+
+\section{Problematica}
+
+La administracion manual o dispersa de informacion sobre mascotas, campanas, vacunas y reportes dificulta el seguimiento oportuno de los casos, genera duplicidad de datos y limita la capacidad de consulta y reporte. SIRACOM responde a esta necesidad mediante una plataforma centralizada, trazable y accesible desde la web.
+
+\section{Objetivo general}
+
+Implementar una plataforma web que permita centralizar y optimizar la gestion municipal de animales de compania, animales callejeros y procesos de control de zoonosis.
+
+\section{Objetivos especificos}
+
+\begin{itemize}[itemsep=0.2em]
+    \item Registrar ciudadanos, mascotas y datos sanitarios asociados.
+    \item Gestionar campanas municipales, participantes y vacunaciones.
+    \item Registrar reportes de animales callejeros y avisos relacionados.
+    \item Administrar adopciones, publicaciones, comentarios y notificaciones.
+    \item Controlar el acceso mediante roles y permisos.
+    \item Generar reportes que apoyen la toma de decisiones municipales.
+\end{itemize}
+
+\section{Alcance}
+
+El sistema incluye autenticacion, gestion de usuarios, roles, animales de compania, fotografias, historial, vacunaciones, procedimientos de salud, animales callejeros, campanas, adopciones, publicaciones, notificaciones, catalogos, reportes y un servicio complementario de vision artificial.
+
+% =========================================================
+% CAPITULO 2
+% =========================================================
+\chapter{Actores, Roles y Permisos}
+
+\section{Actores del sistema}
+
+\begin{longtable}{p{4cm}p{9cm}}
+    \toprule
+    \textbf{Actor} & \textbf{Descripcion} \\
+    \midrule
+    Ciudadano & Usuario que registra su informacion personal, administra sus mascotas, consulta campanas, publica avisos y revisa notificaciones. \\
+    Personal de zoonosis & Usuario municipal encargado de gestionar procesos administrativos, sanitarios y operativos del sistema. \\
+    Visitante & Persona no autenticada que consulta informacion publica, como publicaciones o campanas visibles. \\
+    \bottomrule
+\end{longtable}
+
+\section{Roles implementados}
+
+El sistema implementa los roles \texttt{ADMIN}, \texttt{COORDINATOR}, \texttt{VETERINARIAN}, \texttt{INSPECTOR} y \texttt{CITIZEN}. La autenticacion se realiza con Laravel Sanctum y el control de roles se apoya en Spatie Laravel Permission.
+
+\section{Resumen de permisos por rol}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{p{4cm}XXXXX}
+    \toprule
+    \textbf{Modulo} & \textbf{ADM} & \textbf{COO} & \textbf{VET} & \textbf{INS} & \textbf{CIU} \\
+    \midrule
+    Usuarios y roles & Total & Parcial & Consulta & Consulta & Propio \\
+    Animales de compania & Total & Total & Total & Total & Propios \\
+    Vacunas y procedimientos & Total & Total & Total & No & Consulta \\
+    Campanas & Total & Total & Total & No & Participa \\
+    Adopciones & Total & Total & Consulta & Consulta & Propias \\
+    Animales callejeros & Total & Total & Reporta & Total & Propios \\
+    Publicaciones y comentarios & Total & Total & Parcial & No & Propios \\
+    Reportes & Total & Total & Total & No & No \\
+    \bottomrule
+\end{tabularx}
+\caption{Resumen general de permisos por rol}
+\end{table}
+
+\section{Reglas principales de autorizacion}
+
+\begin{itemize}[itemsep=0.2em]
+    \item El ciudadano solo administra informacion asociada a su cuenta.
+    \item Las funciones administrativas requieren autenticacion y rol autorizado.
+    \item Las campanas no publicadas no son visibles para ciudadanos ni visitantes.
+    \item Las acciones relevantes generan historial o trazabilidad segun el modulo.
+    \item La eliminacion de determinados registros se maneja mediante borrado logico.
+\end{itemize}
+
+% =========================================================
+% CAPITULO 3
+% =========================================================
+\chapter{Requerimientos del Sistema}
+
+\section{Requerimientos funcionales agrupados}
+
+Para reducir la extension del documento, los requerimientos se presentan agrupados por modulo funcional. La trazabilidad detallada puede mantenerse como anexo cuando sea necesario.
+
+\begin{longtable}{p{4cm}p{8.8cm}}
+    \toprule
+    \textbf{Modulo} & \textbf{Funciones principales} \\
+    \midrule
+    Autenticacion y usuarios & Registro, inicio de sesion ciudadano y administrativo, recuperacion de contrasena, preguntas de seguridad, perfil, estados de usuario y asignacion de roles. \\
+    Animales de compania & Registro, edicion, consulta, fotografias, historial, codigo municipal, estado del animal y carnet de identificacion. \\
+    Salud animal & Registro y consulta de vacunaciones, procedimientos medicos, catalogos de vacunas y alertas de proximas aplicaciones. \\
+    Campanas de zoonosis & Creacion, publicacion, edicion, inscripcion de participantes, control de asistencia y aplicacion de vacunas. \\
+    Animales callejeros & Registro de reportes, ubicacion, fotografias, estado, seguimiento e historial de atencion. \\
+    Adopciones & Publicacion de animales disponibles, seguimiento de solicitudes y cambio de estado del proceso. \\
+    Publicaciones & Avisos, mascotas perdidas, comentarios, reacciones y moderacion segun rol. \\
+    Notificaciones & Generacion, consulta, marcado como leido y eliminacion de notificaciones. \\
+    Reportes & Indicadores y consultas consolidadas para apoyo a la gestion municipal. \\
+    Catalogos & Administracion de especies, razas, tipos de campana, tipos de procedimiento, tipos de publicacion y vacunas. \\
+    \bottomrule
+\end{longtable}
+
+\section{Requerimientos no funcionales}
+
+\begin{itemize}[itemsep=0.2em]
+    \item Acceso web desde navegadores modernos.
+    \item Arquitectura modular separando frontend, backend, base de datos y servicio de IA.
+    \item Seguridad mediante autenticacion, roles, permisos y politicas.
+    \item Despliegue reproducible mediante Docker Compose.
+    \item Persistencia de datos en MySQL.
+    \item Interfaz responsiva para usuarios ciudadanos y administrativos.
+    \item Uso de HTTPS en el acceso publico mediante dominio institucional.
+\end{itemize}
+
+% =========================================================
+% CAPITULO 4
+% =========================================================
+\chapter{Arquitectura del Sistema}
+
+\section{Descripcion general}
+
+SIRACOM utiliza una arquitectura web cliente-servidor organizada en cuatro componentes principales: frontend React, backend Laravel, base de datos MySQL y servicio de vision artificial con FastAPI y YOLO.
+
+\section{Componentes tecnologicos}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{p{4cm}X}
+    \toprule
+    \textbf{Componente} & \textbf{Tecnologia} \\
+    \midrule
+    Frontend & React, TypeScript, Vite, Tailwind CSS \\
+    Backend & Laravel, PHP, Laravel Sanctum, Spatie Permission \\
+    Base de datos & MySQL 8.0 \\
+    Servicio IA & FastAPI, Python, YOLO11 \\
+    Servidor web & Nginx \\
+    Despliegue & Docker Compose \\
+    \bottomrule
+\end{tabularx}
+\caption{Componentes tecnologicos de SIRACOM}
+\end{table}
+
+\section{Flujo de comunicacion}
+
+\begin{enumerate}[itemsep=0.2em]
+    \item El usuario interactua con la interfaz web del frontend.
+    \item El frontend consume la API REST del backend mediante rutas \texttt{/api/v1}.
+    \item El backend valida autenticacion, permisos y reglas de negocio.
+    \item La informacion se almacena en MySQL.
+    \item Para analisis de imagenes, el backend puede comunicarse con el servicio de vision artificial.
+\end{enumerate}
+
+\section{Servicios Docker}
+
+\begin{longtable}{p{3.5cm}p{4cm}p{5.3cm}}
+    \toprule
+    \textbf{Servicio} & \textbf{Contenedor} & \textbf{Funcion} \\
+    \midrule
+    \texttt{db} & \texttt{siracom\_db} & Base de datos MySQL. \\
+    \texttt{backend} & \texttt{siracom\_backend} & API Laravel y reglas de negocio. \\
+    \texttt{web} & \texttt{siracom\_web} & Nginx y entrega del frontend. \\
+    \texttt{ia\_vision} & \texttt{siracom\_ia\_vision} & Analisis de imagenes con YOLO. \\
+    \bottomrule
+\end{longtable}
+
+% =========================================================
+% CAPITULO 5
+% =========================================================
+\chapter{Implementacion y Despliegue}
+
+\section{Entorno de despliegue}
+
+El sistema puede desplegarse en un servidor Linux, por ejemplo dentro de una maquina virtual administrada con Proxmox. El despliegue utiliza Docker y Docker Compose para construir y ejecutar los servicios.
+
+\section{Proceso resumido de despliegue}
+
+\begin{lstlisting}[language=bash]
+git clone -b funcional-local git@github.com:Zttxw/SIRACOM.git siracom_app
+cd siracom_app
+
+cd sistema_animales_backend
+cp .env.example .env
+cd ..
+
+docker compose up -d --build
+docker compose exec backend composer install --no-interaction --prefer-dist --optimize-autoloader
+docker compose exec backend php artisan key:generate
+docker compose exec backend php artisan migrate --force
+docker compose exec backend php artisan db:seed --force
+docker compose exec backend chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+\end{lstlisting}
+
+\section{Acceso publico}
+
+El sistema puede publicarse mediante IP publica o dominio institucional. Durante la validacion se utilizo el dominio:
+
+\begin{center}
+\url{https://siracom.sistema01.munisanjeronimocusco.gob.pe}
+\end{center}
+
+\section{Comandos de administracion}
+
+\begin{lstlisting}[language=bash]
+docker compose ps
+docker compose logs -f
+docker compose restart
+docker compose up -d --build
+docker compose down
+\end{lstlisting}
+
+% =========================================================
+% CAPITULO 6
+% =========================================================
+\chapter{Pruebas y Validacion}
+
+\section{Tipos de pruebas realizadas}
+
+\begin{itemize}[itemsep=0.2em]
+    \item Pruebas funcionales por modulo.
+    \item Pruebas de autenticacion e inicio de sesion.
+    \item Pruebas de permisos por rol.
+    \item Pruebas de registro, consulta, edicion y cambio de estado.
+    \item Verificacion de despliegue mediante Docker.
+    \item Verificacion de acceso publico mediante dominio institucional.
+\end{itemize}
+
+\section{Resumen de validacion}
+
+\begin{longtable}{p{4cm}p{3cm}p{6cm}}
+    \toprule
+    \textbf{Area evaluada} & \textbf{Resultado} & \textbf{Observacion} \\
+    \midrule
+    Funcionalidades principales & Alto & Los modulos centrales se encuentran operativos. \\
+    Roles y permisos & Alto & El acceso se restringe segun rol y propiedad del recurso. \\
+    Despliegue & Correcto & Los servicios se ejecutan mediante Docker Compose. \\
+    Reportes & Parcial & Existen reportes base; se recomienda ampliar filtros y exportaciones. \\
+    Accesibilidad y rendimiento & Pendiente & Requiere evaluacion formal posterior. \\
+    \bottomrule
+\end{longtable}
+
+\section{Hallazgos principales}
+
+\begin{itemize}[itemsep=0.2em]
+    \item El sistema diferencia correctamente el acceso ciudadano y administrativo.
+    \item El registro de animales permite asociar propietario, fotografias, estado y codigo municipal.
+    \item El modulo de campanas permite publicar actividades, registrar participantes y controlar asistencia.
+    \item El sistema genera carnet de identificacion animal.
+    \item El despliegue por contenedores facilita instalacion y mantenimiento.
+\end{itemize}
+
+% =========================================================
+% CAPITULO 7
+% =========================================================
+\chapter{Manual de Usuario Resumido}
+
+\section{Acceso al sistema}
+
+El usuario debe ingresar al dominio institucional del sistema. Segun el tipo de cuenta, accedera al portal ciudadano o al panel administrativo.
+
+\section{Ciudadano}
+
+\begin{enumerate}[itemsep=0.2em]
+    \item Registrarse con sus datos personales.
+    \item Iniciar sesion con documento de identidad y contrasena.
+    \item Completar o actualizar su perfil.
+    \item Registrar sus animales de compania.
+    \item Consultar el perfil, historial, vacunas, procedimientos, codigo y carnet del animal.
+    \item Inscribirse en campanas disponibles y revisar notificaciones.
+    \item Publicar avisos o reportes permitidos por el sistema.
+\end{enumerate}
+
+\section{Personal administrativo}
+
+\begin{enumerate}[itemsep=0.2em]
+    \item Iniciar sesion desde el panel administrativo.
+    \item Gestionar usuarios, animales, campanas, adopciones, reportes o catalogos segun rol.
+    \item Revisar informacion registrada por ciudadanos.
+    \item Actualizar estados y registrar acciones operativas.
+    \item Consultar reportes e indicadores disponibles.
+\end{enumerate}
+
+% =========================================================
+% CAPITULO 8
+% =========================================================
+\chapter{Administracion, Seguridad y Mantenimiento}
+
+\section{Mantenimiento}
+
+\begin{itemize}[itemsep=0.2em]
+    \item Revisar periodicamente el estado de los contenedores.
+    \item Aplicar migraciones despues de actualizar el codigo.
+    \item Verificar logs del backend, base de datos y servidor web.
+    \item Realizar respaldos periodicos de la base de datos y archivos cargados.
+\end{itemize}
+
+\section{Seguridad}
+
+\begin{itemize}[itemsep=0.2em]
+    \item Mantener archivos \texttt{.env} fuera del repositorio.
+    \item Usar contrasenas seguras y cambiar credenciales iniciales.
+    \item Aplicar el principio de minimo privilegio.
+    \item Mantener actualizado el servidor y las dependencias.
+    \item Usar HTTPS para el acceso publico.
+    \item Conservar respaldos y procedimientos de restauracion.
+\end{itemize}
+
+\section{Actualizacion desde GitHub}
+
+\begin{lstlisting}[language=bash]
+cd ~/siracom_app
+git status
+git pull origin funcional-local
+docker compose up -d --build
+docker compose exec backend php artisan migrate --force
+\end{lstlisting}
+
+% =========================================================
+% CAPITULO 9
+% =========================================================
+\chapter{Conclusiones y Recomendaciones}
+
+\section{Conclusiones}
+
+SIRACOM centraliza los procesos principales relacionados con el registro municipal de animales de compania y actividades de control de zoonosis. La plataforma integra gestion ciudadana, administracion municipal, control sanitario, campanas, adopciones, publicaciones, notificaciones y reportes.
+
+El uso de Laravel, React, MySQL, Docker y un servicio independiente de vision artificial permite mantener una arquitectura modular, escalable y adecuada para su despliegue institucional.
+
+\section{Recomendaciones}
+
+\begin{itemize}[itemsep=0.2em]
+    \item Capacitar al personal responsable antes del uso en produccion.
+    \item Formalizar politicas de respaldo y recuperacion.
+    \item Ampliar reportes con exportacion a PDF o Excel.
+    \item Realizar pruebas formales de carga, rendimiento y accesibilidad.
+    \item Documentar cambios futuros en un control de versiones del documento.
+\end{itemize}
+
+% =========================================================
+% ANEXOS
+% =========================================================
+\appendix
+
+\chapter{Evidencias Visuales}
+
+Esta seccion conserva solo las capturas principales. Las demas imagenes pueden mantenerse como respaldo en Overleaf sin incluirlas todas en el cuerpo del documento.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/Inicio siracom Usuario.png}
+\caption{Inicio de sesion del portal ciudadano}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/Inicio siracom Admin.png}
+\caption{Inicio de sesion del panel administrativo}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/Registro siracom.png}
+\caption{Formulario de registro ciudadano}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/Listado de animales.png}
+\caption{Listado administrativo de animales de compania}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/Perfil del animal.png}
+\caption{Perfil del animal de compania}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/CarnetAnimal.png}
+\caption{Carnet de identificacion animal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/ListadoCampanias.png}
+\caption{Listado de campanas de zoonosis}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{imagenes/evidencias/ModuloRoles.png}
+\caption{Gestion de usuarios y roles}
+\end{figure}
+
+\chapter{Glosario}
+
+\begin{description}
+    \item[API] Interfaz de programacion de aplicaciones.
+    \item[Docker] Plataforma para ejecutar aplicaciones en contenedores.
+    \item[Laravel Sanctum] Mecanismo de autenticacion usado por el backend.
+    \item[Rol] Perfil de acceso que determina las funciones disponibles.
+    \item[SIRACOM] Sistema de Registro y Administracion de Control Municipal.
+    \item[YOLO] Modelo de vision artificial usado para deteccion en imagenes.
+\end{description}
+
+\chapter{Control de Cambios}
+
+\begin{longtable}{p{2cm}p{2.5cm}p{5.5cm}p{3cm}}
+    \toprule
+    \textbf{Version} & \textbf{Fecha} & \textbf{Descripcion} & \textbf{Responsable} \\
+    \midrule
+    1.0 & \today & Version resumida de la documentacion tecnica de SIRACOM. & \pendiente{Nombre} \\
+    \bottomrule
+\end{longtable}
+
+\end{document}
